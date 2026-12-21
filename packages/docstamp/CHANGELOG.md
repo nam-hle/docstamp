@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.8.0](https://github.com/nam-hle/docstamp/compare/v0.7.0...v0.8.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* stamp one section of a doc through a Part Key ([#186](https://github.com/nam-hle/docstamp/issues/186))
+
+### Features
+
+* declare dependencies by a naming rule ([#184](https://github.com/nam-hle/docstamp/issues/184)) ([442e829](https://github.com/nam-hle/docstamp/commit/442e829b6fd14516e715b2735d051f2c7b08c232))
+* fail check for a file of coverage that no declaration depends on ([#182](https://github.com/nam-hle/docstamp/issues/182)) ([a38f7d6](https://github.com/nam-hle/docstamp/commit/a38f7d6155bdf2fb655e87ca39aee11ce9eee2de))
+* stamp one section of a doc through a Part Key ([#186](https://github.com/nam-hle/docstamp/issues/186)) ([13a524f](https://github.com/nam-hle/docstamp/commit/13a524fea585f23760e5a57d6e69988448ccf2fc))
+
 ## [0.7.0](https://github.com/nam-hle/docstamp/compare/v0.6.0...v0.7.0) (2026-11-08)
 
 
