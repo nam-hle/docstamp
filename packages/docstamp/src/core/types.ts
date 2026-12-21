@@ -26,6 +26,7 @@ export type Code =
   | 'E_HISTORY'
   | 'W_ORPHAN'
   | 'W_EMPTY_EXCLUSION'
+  | 'W_EMPTY_RULE'
   | 'W_DUPLICATE_PATTERN'
   | 'W_SHADOWED_EXCLUSION'
   | 'W_SELECT'
@@ -73,6 +74,17 @@ export interface Declaration {
   readonly inline?: { readonly recorded: string | null };
   readonly selected?: readonly SelectedEntry[];
   readonly shorthands?: readonly Shorthand[];
+  // SPEC §5.1: set when a Rule made it (§9.7); the note is advisory and never hashed
+  readonly rule?: string;
+  readonly note?: string;
+}
+
+// SPEC §9.7.1
+export interface Rule {
+  readonly key: string;
+  readonly dependencies: readonly string[];
+  readonly use?: readonly string[];
+  readonly note?: string;
 }
 
 // SPEC §5.2
@@ -84,6 +96,7 @@ export interface Config {
   readonly defaultPresets: readonly string[];
   readonly undeclaredIgnore: readonly string[];
   readonly coverage: readonly string[];
+  readonly rules: readonly Rule[];
   readonly declarations: readonly Declaration[];
 }
 
@@ -131,6 +144,8 @@ export interface Result {
   readonly dependencies: readonly string[];
   readonly use?: readonly string[];
   readonly origins?: readonly (string | null)[];
+  readonly rule?: string;
+  readonly note?: string;
   readonly selected?: readonly SelectedEntry[];
   readonly state: State;
   readonly reasons: readonly Reason[];

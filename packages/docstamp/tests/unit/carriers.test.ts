@@ -77,6 +77,7 @@ describe('§9.3 discovery', () => {
       defaultPresets: [],
       undeclaredIgnore: [],
       coverage: [],
+      rules: [],
       declarations: [],
     });
   });

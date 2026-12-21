@@ -79,8 +79,9 @@ export const DIAGNOSTIC_HELP: Record<Code, { meaning: string; fix: string }> = {
       'use and hash: <64 hex> alone on its line; see docstamp help inline.',
   },
   E_DUPLICATE_DECLARATION: {
-    meaning: 'A file is declared both under files in the configuration file and inline.',
-    fix: 'Declare it once: remove the entry under files or the docstamp block.',
+    meaning:
+      'A file is declared by more than one of: an entry under files, a docstamp block, a rule.',
+    fix: 'Declare it once: remove the entry under files, the docstamp block or the rule, or narrow the rules.',
   },
   E_FILE_MISSING: {
     meaning: 'A file listed under files does not exist under that exact name.',
@@ -178,6 +179,11 @@ export const DIAGNOSTIC_HELP: Record<Code, { meaning: string; fix: string }> = {
   W_EMPTY_EXCLUSION: {
     meaning: 'An exclusion (!) matches no file, so it excludes nothing. Nothing else changes.',
     fix: 'Correct or remove it, or keep it for files that do not exist yet.',
+  },
+  W_EMPTY_RULE: {
+    meaning:
+      'A rule under rules fits no file yet, so it declares nothing. A warning; the run goes on.',
+    fix: 'Correct the key, or keep the rule until its first file exists.',
   },
   W_SHADOWED_EXCLUSION: {
     meaning: 'A later pattern selects again files that an exclusion removed.',

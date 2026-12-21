@@ -37,6 +37,7 @@ Topics:
   inline       Declaring dependencies in the frontmatter of a Markdown file.
   patterns     The pattern language: paths, globs, ! exclusions, last match wins, escapes.
   presets      Named pattern lists shared by many files (presets and use).
+  rules        Declare dependencies by a naming rule: each translated page depends on its source.
   states       The states ok, stale and invalid, and the reasons unrecorded and content-changed.
   exit-codes   What each exit code means.
   json         The shape of the --json output of every command.

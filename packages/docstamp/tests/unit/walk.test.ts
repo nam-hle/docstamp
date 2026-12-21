@@ -19,6 +19,7 @@ const config = (over: Partial<Config> = {}): Config => ({
   defaultPresets: [],
   undeclaredIgnore: [],
   coverage: [],
+  rules: [],
   declarations: [],
   ...over,
 });

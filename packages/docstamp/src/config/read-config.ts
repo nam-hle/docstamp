@@ -3,9 +3,10 @@ import { Raised, diag } from '../core/diagnostics.ts';
 import { comparePaths } from '../core/order.ts';
 import { closestKey, unknownKeyMessage } from '../core/did-you-mean.ts';
 import { isRepoPath } from '../core/repo-path.ts';
-import type { Declaration, Config, Diagnostic } from '../core/types.ts';
+import type { Declaration, Config, Diagnostic, Rule } from '../core/types.ts';
 import type { Host } from '../host/host.ts';
 import { parsePattern } from '../pattern/parse.ts';
+import { parseTemplate, placeholdersOf, probeOf } from '../pattern/rule.ts';
 import { validatePlugins } from '../plugin/plugins.ts';
 import type { DocstampPlugin } from '../plugin/types.ts';
 import { fromYaml, isYamlMap } from './from-yaml.ts';
@@ -25,12 +26,15 @@ const TOP_KEYS = [
   'default-presets',
   'undeclared',
   'coverage',
+  'rules',
   'files',
 ];
 const UNDECLARED_KEYS = ['ignore'];
 const DEFAULT_INCLUDE: readonly string[] = ['**/*.md'];
 
 const FILE_KEYS = ['dependencies', 'use'];
+const RULE_KEYS = ['dependencies', 'use', 'note'];
+const CONTROL = /[\u0000-\u001f\u007f]/u;
 
 const EMPTY_USE_MESSAGE =
   'An empty "use" opts out of default presets, and the configuration file names none ' +
@@ -145,6 +149,72 @@ function collectDeclaration(
       : {}),
     ...(isStrings(use) ? { use } : {}),
   });
+}
+
+// SPEC §9.7.4 step 2.4: the Diagnostics of one dependency String of a Rule
+function ruleDependencyProblem(text: string, template: string, names: Set<string>): Diagnostic[] {
+  const subject = `rules.${template}`;
+  const unknown = placeholdersOf(text).find((name) => !names.has(name));
+  if (unknown !== undefined) {
+    const message = `"${text}" writes {${unknown}}, which the rule key does not capture.`;
+    return [diag('E_CONFIG', { subject, message })];
+  }
+  const probe = probeOf(text);
+  if (splitDependency(probe) !== null) {
+    const message = `"${text}" is a path:selector; a rule takes patterns only.`;
+    return [diag('E_CONFIG', { subject, message })];
+  }
+  return parsePattern(probe) ? [] : [diag('E_PATTERN', { subject: text })];
+}
+
+// SPEC §9.7.4
+function collectRules(rules: Value, defaults: boolean, fatal: Diagnostic[]): Rule[] {
+  if (!isMap(rules)) {
+    fatal.push(diag('E_CONFIG', { subject: 'rules' }));
+    return [];
+  }
+  const found: Rule[] = [];
+  for (const [key, value] of rules) {
+    const subject = `rules.${key}`;
+    const template = parseTemplate(key);
+    if (typeof template === 'string') {
+      const message = `The rule key is not a valid template: ${template}.`;
+      fatal.push(diag('E_CONFIG', { subject, message }));
+      continue;
+    }
+    const items = isMap(value) ? value.get('dependencies') : undefined;
+    if (!isMap(value) || !isStrings(items) || items.length === 0) {
+      const message = 'A rule is a mapping with "dependencies", a non-empty list of patterns.';
+      fatal.push(diag('E_CONFIG', { subject, message }));
+      continue;
+    }
+    for (const k of value.keys()) {
+      if (RULE_KEYS.includes(k)) continue;
+      const message = unknownKeyMessage(k, RULE_KEYS);
+      fatal.push(diag('E_UNKNOWN_KEY', { subject: `${subject}.${k}`, ...optional(message) }));
+    }
+    const use = value.get('use');
+    const note = value.get('note');
+    if (use !== undefined && !isNameList(use)) fatal.push(diag('E_CONFIG', { subject }));
+    else if (use !== undefined && use.length === 0 && !defaults) {
+      fatal.push(diag('E_CONFIG', { subject, message: EMPTY_USE_MESSAGE }));
+    }
+    if (note !== undefined && (typeof note !== 'string' || note === '' || CONTROL.test(note))) {
+      const message = 'A "note" is a non-empty single line of text.';
+      fatal.push(diag('E_CONFIG', { subject, message }));
+    }
+    const names = new Set(
+      template.parts.flatMap((part) => (part.kind === 'capture' ? [part.name] : [])),
+    );
+    fatal.push(...items.flatMap((text) => ruleDependencyProblem(text, key, names)));
+    found.push({
+      key,
+      dependencies: items,
+      ...(isStrings(use) ? { use } : {}),
+      ...(typeof note === 'string' ? { note } : {}),
+    });
+  }
+  return found.sort((a, b) => comparePaths(a.key, b.key));
 }
 
 // SPEC §9.3 step 6
@@ -269,6 +339,7 @@ export function readConfig(
       defaultPresets: [],
       undeclaredIgnore: [],
       coverage: [],
+      rules: [],
       declarations: [],
     };
     return { config, attached: [], present: false, plugins: [] };
@@ -335,6 +406,8 @@ export function readConfig(
       collectDeclaration(key, value, top.has('default-presets'), fatal, attached, declarations);
     }
   }
+  const ruled = top.get('rules');
+  const rules = ruled === undefined ? [] : collectRules(ruled, top.has('default-presets'), fatal);
   if (fatal.length > 0) throw new Raised(fatal);
   declarations.sort((a, b) => comparePaths(a.file, b.file));
   return {
@@ -346,6 +419,7 @@ export function readConfig(
       defaultPresets,
       undeclaredIgnore,
       coverage,
+      rules,
       declarations,
     },
     attached,

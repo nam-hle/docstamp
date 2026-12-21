@@ -1,0 +1,64 @@
+$ docstamp --json
+exit: 1
+--- stdout ---
+{
+  "version": 2,
+  "mode": "check",
+  "exitCode": 1,
+  "summary": {
+    "ok": 0,
+    "stale": 2,
+    "invalid": 0
+  },
+  "files": [
+    {
+      "file": "docs/de/guide/install.md",
+      "state": "stale",
+      "reasons": [
+        "unrecorded"
+      ],
+      "dependencies": [
+        "docs/en/guide/install.md"
+      ],
+      "rule": "docs/de/{path}.md",
+      "note": "The English page changed; update this translation to match.",
+      "changes": null,
+      "diagnostics": []
+    },
+    {
+      "file": "docs/de/guide/upgrade.md",
+      "state": "stale",
+      "reasons": [
+        "unrecorded"
+      ],
+      "dependencies": [
+        "docs/en/guide/upgrade.md"
+      ],
+      "rule": "docs/de/{path}.md",
+      "note": "The English page changed; update this translation to match.",
+      "changes": null,
+      "diagnostics": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "W_EMPTY_RULE",
+      "severity": "warning",
+      "file": null,
+      "subject": "po/{lang}/messages.po",
+      "message": "No file fits the rule yet, so it declares nothing: correct its key, or keep it."
+    }
+  ],
+  "next": [
+    {
+      "state": "stale",
+      "command": [
+        "docstamp",
+        "update",
+        "docs/de/guide/install.md",
+        "docs/de/guide/upgrade.md"
+      ]
+    }
+  ]
+}
+--- stderr ---

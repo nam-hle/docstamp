@@ -484,6 +484,16 @@ scenario('§9.3 steps 4 and 7 a first configuration file is told what to add', a
   );
 });
 
+scenario('§9.7.5 W_EMPTY_RULE: a rule that fits no file', async (repo) => {
+  base(repo);
+  repo.write(
+    'docstamp.yaml',
+    'version: 2\nfiles: {}\nrules:\n  "po/{lang}.po":\n    dependencies: ["pot/{lang}.pot"]\n',
+  );
+  const result = await run(repo, 'a rule with no file', [], 0, ['W_EMPTY_RULE']);
+  expect(result.stderr).toContain('warning: W_EMPTY_RULE: po/{lang}.po');
+});
+
 scenario('§15 E_UNREVIEWED: update --all over a changed dependency', async (repo) => {
   base(repo);
   repo.write('docstamp.yaml', config({ 'DOC.md': ['src/**'] }));

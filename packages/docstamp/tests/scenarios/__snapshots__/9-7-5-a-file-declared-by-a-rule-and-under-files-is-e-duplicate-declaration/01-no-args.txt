@@ -1,0 +1,14 @@
+$ docstamp
+exit: 2
+--- stdout ---
+INVALID  docs/de/guide/install.md
+STALE    docs/de/guide/upgrade.md  (unrecorded)
+  rule      docs/de/{path}.md
+  note      The English page changed; update this translation to match.
+  depends   docs/en/guide/upgrade.md
+0 ok, 1 stale, 1 invalid
+next: review each stale file against its dependencies, then run: docstamp update docs/de/guide/upgrade.md
+  run update only after the review, never --all just to pass; see docstamp help agents
+next: fix the configuration of each invalid file, then run: docstamp check docs/de/guide/install.md
+--- stderr ---
+error: E_DUPLICATE_DECLARATION: docs/de/guide/install.md: Declare the file once: remove its entry under "files", its docstamp block or the rule that also declares it.

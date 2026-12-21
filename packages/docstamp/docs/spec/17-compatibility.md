@@ -230,6 +230,13 @@ The following are not breaking:
   than reading them differently. The pattern dialect (§8.1) is unchanged, which is why no new pattern
   form carries a Preset. Hash inputs are unchanged too: the Dependency Hash depends on the resolved
   files only (§10.4), and the vectors of §17.7 stay as they are.
+- Rules (§9.7): the optional key `rules` of the Configuration file (§9.3), the members `rule` and
+  `note` of an element of `files` of `check`, `update` and `list-dependencies` for a file a Rule
+  made, and the rule lines of §14.3 and §14.6. No existing input uses them: an old release refuses
+  `rules` with `E_UNKNOWN_KEY`, so a Configuration file that has it never passes unnoticed on one,
+  and a Root without it behaves exactly as before. `{name}` in a pattern was invalid and is
+  now a placeholder only inside a Rule. Hash inputs, the pattern dialect and the Lockfile are
+  unchanged: a made Declaration is hashed as one written under `files`;
 - default Presets (§8.6): the optional key `default-presets` of the Configuration file (§9.3), the
   empty `use` that opts out of them, and `E_UNKNOWN_PRESET` as a global Diagnostic for one of their
   names. No existing input uses them: an old release refuses `default-presets` with

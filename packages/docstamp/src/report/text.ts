@@ -211,6 +211,13 @@ export function reviewLine(r: Result, cwdArg?: string, rootFromCwd = ''): string
   return `${review}  untracked: ${git} add -N -- ${added}\n`;
 }
 
+// SPEC §14.3: the Rule that made the Declaration, and its advisory note
+function ruleLines(r: Result): string {
+  if (r.rule === undefined) return '';
+  const note = r.note === undefined ? '' : `  note      ${r.note}\n`;
+  return `  rule      ${shown(r.rule)}\n${note}`;
+}
+
 // SPEC §14.3.3: the rule line follows the stale next: line
 const RULE_LINE =
   '  run update only after the review, never --all just to pass; ' + 'see docstamp help agents\n';
@@ -271,6 +278,7 @@ export function checkChunks(
       let block = `${LABEL[r.state].padEnd(9)}${shown(r.file)}`;
       block += r.state === 'stale' ? `  (${r.reasons.join(', ')})\n` : '\n';
       if (r.state === 'stale') {
+        block += ruleLines(r);
         if (
           r.changes &&
           (r.changes.length > 0 ||
@@ -357,7 +365,7 @@ export function listText(selected: readonly Result[]): string {
   for (const r of selected) {
     out += `${shown(r.file)}\n`;
     if (r.state === 'invalid') continue;
-    out += dependsLines(r);
+    out += ruleLines(r) + dependsLines(r);
     for (const f of r.resolved) out += `  resolved  ${shown(f)}\n`;
   }
   return out;

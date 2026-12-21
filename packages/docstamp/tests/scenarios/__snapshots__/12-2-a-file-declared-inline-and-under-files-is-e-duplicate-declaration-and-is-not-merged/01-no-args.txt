@@ -9,7 +9,7 @@ next: review each stale file against its dependencies, then run: docstamp update
   run update only after the review, never --all just to pass; see docstamp help agents
 next: fix the configuration of each invalid file, then run: docstamp check README.md
 --- stderr ---
-error: E_DUPLICATE_DECLARATION: README.md: Declare the file once: remove its entry under "files" or its docstamp block.
+error: E_DUPLICATE_DECLARATION: README.md: Declare the file once: remove its entry under "files", its docstamp block or the rule that also declares it.
 --- setup: docstamp.yaml ---
 version: 2
 files:

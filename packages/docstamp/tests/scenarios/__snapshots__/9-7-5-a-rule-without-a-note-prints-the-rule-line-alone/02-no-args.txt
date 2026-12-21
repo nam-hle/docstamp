@@ -1,0 +1,11 @@
+$ docstamp
+exit: 1
+--- stdout ---
+STALE    docs/de/guide/upgrade.md  (content-changed)
+  rule      docs/de/{path}.md
+  modified  docs/en/guide/upgrade.md
+  review: git diff -M 9cc821ab26838d81bff7d1a3c44020ca02d84086 -- docs/en/guide/upgrade.md
+1 ok, 1 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update docs/de/guide/upgrade.md
+  run update only after the review, never --all just to pass; see docstamp help agents
+--- stderr ---

@@ -82,7 +82,7 @@ raises:
    `dependents`, and otherwise (a first configuration file) says to add `version: 2`.
 5. If step 3 returned a `plugins` member (§9.5) that is not a valid List of Plugins, collect its
    `E_PLUGIN` into *fatal*. Then, for each key of *value* other than `version`, `gitignore`,
-   `ignore`, `include`, `presets`, `default-presets`, `undeclared`, `coverage` and `files`, collect
+   `ignore`, `include`, `presets`, `default-presets`, `undeclared`, `coverage`, `rules` and `files`, collect
    `E_UNKNOWN_KEY` into *fatal*, `[[Subject]]` the key.
 6. If `gitignore` is present and not a Boolean, or `ignore` is present and not a List of
    Strings, collect `E_CONFIG` into *fatal*, `[[Subject]]` the key. If `include` is present and
@@ -129,10 +129,12 @@ raises:
       `dependencies`, `[[Selected]]`: its Maps as Selected Dependencies (§8.7), each in order of
       appearance, `[[Use]]`: the strings of `use`, or none if it is absent, `[[Origin]]`:
       `config`, `[[Recorded]]`: none }.
-9. If *fatal* is not empty, raise *fatal*.
-10. Return the Config, with defaults (§5.2) for absent keys, `[[Presets]]` from `presets`,
+9. If `rules` is present, collect into *fatal* the Diagnostics of `ReadRules(rules, defaults)`
+   (§9.7.4), *defaults* being whether `default-presets` is present.
+10. If *fatal* is not empty, raise *fatal*.
+11. Return the Config, with defaults (§5.2) for absent keys, `[[Presets]]` from `presets`,
     `[[DefaultPresets]]` from `default-presets`, `[[UndeclaredIgnore]]` from `undeclared.ignore`,
-    `[[Coverage]]` from `coverage`, and the Declarations in path order, *attached* and
+    `[[Coverage]]` from `coverage`, `[[Rules]]` from `rules`, and the Declarations in path order, *attached* and
     *present* true.
 
 NOTE: An empty `use` means "none of the default Presets" (§8.6), so it is accepted only where there
@@ -177,8 +179,8 @@ NOTE: `plugins` is accepted only in a script Carrier (§9.5), which removes it f
 step 3. In `docstamp.yaml` it is `E_UNKNOWN_KEY` (step 5), and its message says that Plugins are
 registered in a script Carrier.
 
-NOTE: Steps 5 to 10 never see the Carrier. Key order in a Map is not significant: the Declarations are
-in path order (step 10).
+NOTE: Steps 5 to 11 never see the Carrier. Key order in a Map is not significant: the Declarations are
+in path order (step 11).
 
 NOTE: The `[[Message]]` of `E_UNKNOWN_KEY` is informative (§5.5), and SHOULD name the *near key*
 of the unknown key when there is one: among the keys of its level, in the order listed by step 5
@@ -440,3 +442,132 @@ them, but a comment inside it is not; the marker line, with its own comment, is.
 safety net: a frontmatter this clause cannot extend with certainty (for
 example one that is not strict YAML, §9.2, or already has a quoted `"docstamp"` key) is
 refused, never rewritten.
+
+### 9.7 Rules
+
+A *Rule* declares dependencies by a naming rule instead of one entry per file: every file of the
+Universe whose path fits the Rule's template gets a Declaration of its own, whose dependencies are
+written with the parts of the path that the template captured. It is for links that follow a
+naming scheme, such as each translated page and its source page:
+
+```yaml
+version: 2
+rules:
+  "docs/de/{path}.md":
+    dependencies:
+      - "docs/en/{path}.md"
+    note: The English page changed; update this translation to match.
+files: {}
+```
+
+With this Rule, `docs/de/guide/install.md` depends on `docs/en/guide/install.md`, and is `stale`
+when that page changes. A new translation needs no new entry.
+
+#### 9.7.1 Syntax
+
+A Rule is an entry of the Map `rules`: its key is a *template*, and its value is a Map with
+`dependencies` (a non-empty List of Strings), and, optionally, `use` (as in §9.3 step 8.3) and
+`note` (a String). A Rule is { `[[Key]]`: the template, `[[Dependencies]]`: the Strings of
+`dependencies`, `[[Use]]`: the strings of `use`, or none, `[[Note]]`: the `note`, or none }.
+
+```
+Template ::= Segment ( "/" Segment )*
+Segment  ::= ( Literal | Capture )+
+Capture  ::= "{" Name "}"
+Name     ::= [a-z] [a-z0-9_]*
+```
+
+*Literal* is as in §8.1, so a template has no `*`, `?`, Class or Alternation, and writes a literal
+`* ? [ ] { } ,` as `\*`, `\?`, `\[`, `\]`, `\{`, `\}`, `\,`. A template is valid iff all of these hold:
+
+- it has at least one Capture, and no Name occurs twice;
+- two Captures are never adjacent: a Literal, a `/` included, lies between them;
+- the String made of its Literals, each Capture replaced by `x`, is a RepoPath (§4).
+
+A *placeholder* is a Capture (`{`, a Name, `}`) in a String of `dependencies`, not the second
+code point of an Escape. An Alternation (§8.1) holds a `,`, so it is never one. Every placeholder
+MUST name a Capture of the template. The String, each placeholder replaced by `x`, MUST be a valid Pattern
+(§8.1) that `SplitDependency` (§8.7) does not split: a Rule takes patterns only, never a Shorthand
+or a Selected Dependency Map.
+
+NOTE: `{name}` is free syntax in a pattern, since an Alternation has two or more Alts and so a `,`:
+no pattern valid before Rules reads differently now. A literal `{name}` in a pattern is
+`\{name\}`.
+
+#### 9.7.2 Matching
+
+`MatchTemplate(template, path)` returns the *bindings*, a Map from each Name to a String, or none:
+
+1. *path* matches iff a binding gives every Capture a non-empty String of code points, a `/`
+   included, such that the Literals and the Captures, in order, spell *path* exactly. The match is
+   anchored at both ends and case-sensitive, and has no directory semantics (§8.3 step 3 does not
+   apply): a Rule selects files by their own path.
+2. When more than one binding does, take the one whose first Capture is the shortest, then, among
+   those, the one whose second Capture is the shortest, and so on.
+
+NOTE: `docs/de/{path}.md` binds `path` to `guide/install` for `docs/de/guide/install.md`: a Capture
+spans `/`. The bindings are the same on every machine and every run.
+
+#### 9.7.3 Substitution
+
+`Substitute(text, bindings)` returns *text* with each placeholder (§9.7.1) replaced by the bound
+String, in which every `\`, `*`, `?`, `[`, `]`, `{`, `}`, `,`, `!` and `:` is preceded by `\`; every
+Escape of *text* is kept as it is.
+
+NOTE: What a Capture bound is a file name, never a pattern: a file named `a*b.md` yields the
+literal `a\*b.md`, so the substituted Pattern selects that path and no other, and is never read as
+a Negation or a Shorthand.
+
+#### 9.7.4 Reading
+
+`ReadRules(rules, defaults)` returns the List of Rule in path order of their templates, and the
+Diagnostics it collects, all with an empty `[[File]]`:
+
+1. If *rules* is not a Map, collect `E_CONFIG`, `[[Subject]]` `rules`.
+2. For each (*key*, *value*) of *rules*, with *name* `rules.` followed by *key*:
+   1. If *key* is not a valid template (§9.7.1), collect `E_CONFIG`, `[[Subject]]` *name*, and
+      continue.
+   2. If *value* is not a Map, or has no `dependencies`, or `dependencies` is not a non-empty List
+      of Strings, collect `E_CONFIG`, `[[Subject]]` *name*, and continue.
+   3. For each key *k* of *value* other than `dependencies`, `use` and `note`, collect
+      `E_UNKNOWN_KEY`, `[[Subject]]` *name*, `.` and *k*. If `use` is present and is not a List of
+      Strings without a repeated element, or is empty while *defaults* is false, collect `E_CONFIG`,
+      `[[Subject]]` *name*. If `note` is present and is not a non-empty String without a code point
+      below U+0020 or equal to U+007F, collect `E_CONFIG`, `[[Subject]]` *name*.
+   4. For each String *s* of `dependencies`: if a placeholder of it names no Capture of *key*, or
+      *s* is split by `SplitDependency`, collect `E_CONFIG`, `[[Subject]]` *name*, naming *s* in its
+      message; otherwise, if *s* with each placeholder replaced by `x` is not a valid Pattern
+      (§8.1), collect `E_PATTERN`, `[[Subject]]` *s*.
+
+#### 9.7.5 Expansion
+
+`ExpandRules(rules, universe)` returns the Declarations that the Rules make and a List of warnings:
+
+1. Let *made* be an empty List, *warnings* an empty List and *unmatched* an empty List.
+2. For each *rule* of *rules*, in order, and for each *path* of *universe* in path order: let
+   *bindings* be `MatchTemplate(rule.[[Key]], path)`; if it is none, continue. Append to *made* the
+   Declaration { `[[File]]`: *path*, `[[Dependencies]]`: `Substitute(s, bindings)` for each *s* of
+   `rule.[[Dependencies]]`, in order, `[[Shorthands]]` and `[[Selected]]`: « », `[[Use]]`:
+   `rule.[[Use]]`, `[[Origin]]`: `config`, `[[Recorded]]`: none, `[[Rule]]`: `rule.[[Key]]`,
+   `[[Note]]`: `rule.[[Note]]` }. If no *path* matched, append *rule* to *unmatched*.
+3. For each *rule* of *unmatched*, append `W_EMPTY_RULE` to *warnings*, with an empty `[[File]]` and
+   `[[Subject]]` the template (a global Diagnostic).
+4. Return *made* and *warnings*.
+
+NOTE: A Rule that fits no file declares nothing and is warned, as an exclusion that matches nothing
+is (`W_EMPTY_EXCLUSION`, §8.5): a Rule may be written before its first file exists, or survive the
+deletion of its last. The warning changes no state, Hash or exit code, and the run goes on.
+
+NOTE: A file is a candidate only if it is in the Universe (§7), so an ignored file, the
+Configuration file and the Lockfile are never made a Declaration. The file need not be a text file.
+
+NOTE: A substituted dependency that matches no file is an ordinary `E_EMPTY_PATTERN` of that file
+(§8.5 step 3): a translation whose source page does not exist is `invalid`, and the others are
+unaffected. The Declarations are ordinary from here on: Presets (§8.6), resolution (§8.5), the
+Dependency Hash (§10.4) and the Lockfile entry (§11) treat them as those of a `files` entry. The
+Hash never sees the template, a `note` or the Rule, so editing a `note` changes no verdict.
+
+NOTE: A file that a Rule and an entry of `files`, an inline block, or a second Rule all declare is
+`E_DUPLICATE_DECLARATION` (§12.2 step 5), the same error as for a file declared under `files` and
+inline: the declaration of the file itself is not silently preferred (Principle 6), and which of two
+Rules wins is not a question to answer by order.

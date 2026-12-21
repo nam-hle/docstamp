@@ -1,0 +1,10 @@
+$ docstamp list-dependencies docs/de/guide/install.md
+exit: 0
+--- stdout ---
+docs/de/guide/install.md
+  rule      docs/de/{path}.md
+  note      The English page changed; update this translation to match.
+  depends   docs/en/guide/install.md
+  resolved  docs/en/guide/install.md
+--- stderr ---
+warning: W_EMPTY_RULE: po/{lang}/messages.po: No file fits the rule yet, so it declares nothing: correct its key, or keep it.

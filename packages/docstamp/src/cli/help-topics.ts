@@ -128,6 +128,9 @@ E_CONFIG_AMBIGUOUS. Without one, only inline declarations exist (docstamp help i
     undeclared:
       ignore:
         - LICENSE
+    rules:
+      "docs/de/{path}.md":
+        dependencies: ["docs/en/{path}.md"]
     files:
       docs/guide.md:
         dependencies:
@@ -141,6 +144,7 @@ E_CONFIG_AMBIGUOUS. Without one, only inline declarations exist (docstamp help i
 - include: the patterns of the files searched for docstamp blocks (default "**/*.md").
 - presets: named pattern lists that a file includes with use.
 - default-presets: presets every file without its own use gets (docstamp help presets).
+- rules: declare by a naming rule instead of one entry per file (docstamp help rules).
 - undeclared: { ignore: [patterns] } lists paths that check --undeclared never reports, as patterns (docstamp help patterns). A tracked file, one with its own declaration, is never reported.
 - coverage: a list of patterns (docstamp help patterns) of files that some declaration must depend on, for example src/elements/* with "!src/elements/internal". docstamp check then lists each such file that none does as UNCOVERED and exits 1. A dependency on part of a file (a selected one) covers the whole file. Skipped when files are named. Absent or empty: nothing is checked.
 - Any other key is E_UNKNOWN_KEY. In YAML, quote a pattern that starts with ! or *.
@@ -257,6 +261,33 @@ default-presets names presets that every file gets, configured or inline, when i
 - Editing default-presets is like editing a preset: only files whose selection changes go stale.
 - In JSON a file that gets them has "use": [] and the preset names in origins.`,
   },
+  rules: {
+    summary: 'Declare dependencies by a naming rule: each translated page depends on its source.',
+    body: `
+When links follow a naming scheme, write the scheme once under rules in the configuration file,
+in docstamp.yaml or a script. The key is a template with named captures in braces; every file
+whose path fits it gets a declaration of its own, with the captures filled into dependencies:
+
+    rules:
+      "docs/de/{path}.md":
+        dependencies: ["docs/en/{path}.md"]
+        note: The English page changed; update this translation to match.
+
+Here docs/de/guide/install.md depends on docs/en/guide/install.md, and goes stale when it changes.
+A new translation needs no new entry.
+
+- A capture is {name}, with name [a-z][a-z0-9_]*. It matches one or more characters, / included, so {path} binds guide/install above. A template needs at least one capture, a name once, and a literal between two captures. It has no * ? [ ] , or alternation: write a literal one as \\* and so on.
+- With several captures, the first matches as little as it can, then the next.
+- dependencies is a non-empty list of patterns (docstamp help patterns); {name} in one is replaced by what the capture bound, taken literally. A name the key does not capture is E_CONFIG. A rule takes no path:selector.
+- A file name with * or [ in it never widens the pattern: the capture is escaped.
+- use works as in a files entry (docstamp help presets). note is one line of advice; check and list-dependencies print it under a rule line, and it changes no verdict or hash.
+- A dependency that matches no file is E_EMPTY_PATTERN for that file alone: a translation without its source page is invalid, the others are unaffected.
+- A rule that fits no file is only the warning W_EMPTY_RULE, so a rule can be written before its first file.
+- A file declared by a rule and also under files, inline, or by another rule is E_DUPLICATE_DECLARATION. A rule never overrides a declaration of the file itself.
+- Only files of the universe fit a rule; ignored files do not.
+- check (for a stale file) and list-dependencies print rule and note lines; --json has rule and note members. list-dependents shows a made declaration like any other, with the substituted path as via.
+- check names an edit of a rule's dependency list only through the files that entered or left the selection, never as an edited line.`,
+  },
   states: {
     summary: 'The states ok, stale and invalid, and the reasons unrecorded and content-changed.',
     body: `
@@ -304,7 +335,7 @@ pluginCode and written when they apply (written: a selected dependency as it was
 Consumers must ignore members they do not know: later releases only add members. JSON is never
 paged: --limit shortens the text of check --undeclared and suggest --all only.
 
-- check: summary { ok, stale, invalid } and files, one per selected file: { file, state, reasons, dependencies, changes, diagnostics }. changes is null, or a list of { status, path, via } (whitespaceOnly and pair when they apply). dependenciesEdited and selection appear when the file's own list was edited (configurationEdited when a script configuration changed instead); fragments (a list of { path, select, status }, with written, focus and lines when they apply) appears when it has selected dependencies; selected lists { path, select } and written for a shorthand; use and origins when it uses presets (use is [] when they are only default-presets).
+- check: summary { ok, stale, invalid } and files, one per selected file: { file, state, reasons, dependencies, changes, diagnostics }. changes is null, or a list of { status, path, via } (whitespaceOnly and pair when they apply). dependenciesEdited and selection appear when the file's own list was edited (configurationEdited when a script configuration changed instead); fragments (a list of { path, select, status }, with written, focus and lines when they apply) appears when it has selected dependencies; selected lists { path, select } and written for a shorthand; use and origins when it uses presets (use is [] when they are only default-presets); rule and note when a rule made its declaration.
 - check: a top-level next, a list of { state, command }: the command of each next: line as an argument list, every file included (stale: docstamp update ..., invalid: docstamp check ...). Run a stale one only after the review.
 - check --undeclared: a last top-level undeclared, a list of { file, path }.
 - check with coverage configured, on the whole repository: a last top-level uncovered, a list of paths ([] when none); absent when files are named.

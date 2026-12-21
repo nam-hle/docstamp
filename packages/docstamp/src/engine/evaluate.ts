@@ -211,6 +211,8 @@ export function evaluate(
     dependencies: b.dependencies,
     ...(b.use === undefined ? {} : { use: b.use }),
     ...(b.origins === undefined ? {} : { origins: b.origins }),
+    ...(b.rule === undefined ? {} : { rule: b.rule }),
+    ...(b.note === undefined ? {} : { note: b.note }),
     ...(b.selected === undefined || b.selected.length === 0 ? {} : { selected: b.selected }),
   };
   const problems: Diagnostic[] = [...attached];

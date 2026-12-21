@@ -1,0 +1,7 @@
+$ docstamp list-dependents docs/en/guide/install.md
+exit: 0
+--- stdout ---
+docs/en/guide/install.md
+  docs/de/guide/install.md   via docs/en/guide/install.md
+--- stderr ---
+warning: W_EMPTY_RULE: po/{lang}/messages.po: No file fits the rule yet, so it declares nothing: correct its key, or keep it.

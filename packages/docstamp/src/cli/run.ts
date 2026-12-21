@@ -22,7 +22,7 @@ import { determineRoot, existsUnderRoot, resolveCwd } from '../universe/walk.ts'
 import { UsageError, parseArgs, type Args } from './args.ts';
 import { runCheck } from './check.ts';
 import { hasError } from './emit.ts';
-import { listAll, listWorkspace } from './evaluate.ts';
+import { listWorkspace } from './evaluate.ts';
 import { helpText, indexJson } from './help.ts';
 import type { Io } from './io.ts';
 import { resolutionMessage, selectResults, toRepoPath } from './paths.ts';
@@ -50,7 +50,9 @@ function runList(
   try {
     const cwd = resolveCwd(host, processCwd, args.cwd);
     const root = determineRoot(host, cwd);
-    selected = selectResults(args.paths, cwd, root, listAll(host, root), host.windows);
+    const listed = listWorkspace(host, root);
+    global = listed.warnings;
+    selected = selectResults(args.paths, cwd, root, listed.results, host.windows);
     exitCode = selected.some((r) => r.state === 'invalid') ? 2 : 0;
   } catch (e) {
     if (!(e instanceof Raised)) throw e;
@@ -74,7 +76,7 @@ function reverseEntries(
   transitive: boolean,
   directFirst: boolean,
 ): { entries: ReverseEntry[]; attached: Diagnostic[] } {
-  const { universe: walked, declarations, attached } = loadWorkspace(host, root);
+  const { universe: walked, declarations, attached, warnings } = loadWorkspace(host, root);
   const universe = new Set(walked.paths);
   const keyed = new Map<string, string | null>();
   for (const arg of paths) {
@@ -99,7 +101,7 @@ function reverseEntries(
         ? []
         : [diag('W_UNKNOWN_PATH', { subject: key })],
   }));
-  return { entries, attached };
+  return { entries, attached: [...attached, ...warnings] };
 }
 
 // SPEC §13.8

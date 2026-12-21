@@ -1,0 +1,41 @@
+$ docstamp --json docs/de/guide/install.md
+exit: 1
+--- stdout ---
+{
+  "version": 2,
+  "mode": "check",
+  "exitCode": 1,
+  "summary": {
+    "ok": 0,
+    "stale": 1,
+    "invalid": 0
+  },
+  "files": [
+    {
+      "file": "docs/de/guide/install.md",
+      "state": "stale",
+      "reasons": [
+        "unrecorded"
+      ],
+      "dependencies": [
+        "docs/en/guide/install.md"
+      ],
+      "rule": "docs/de/{path}.md",
+      "note": "The English page changed; update this translation to match.",
+      "changes": null,
+      "diagnostics": []
+    }
+  ],
+  "diagnostics": [],
+  "next": [
+    {
+      "state": "stale",
+      "command": [
+        "docstamp",
+        "update",
+        "docs/de/guide/install.md"
+      ]
+    }
+  ]
+}
+--- stderr ---

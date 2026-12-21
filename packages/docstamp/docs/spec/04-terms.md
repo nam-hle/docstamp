@@ -30,6 +30,10 @@ Configuration file's key for all of them `files`.
 **Include**: the List of patterns (§9.3) that selects the files of the Universe searched for inline
 blocks. Its default is « `**/*.md` ».
 
+**Rule**: an entry of `rules` in the Configuration file (§9.7): a *template* with named *captures*,
+and dependencies written with them, that gives a Declaration to every file of the Universe whose
+path fits the template, so that a link that follows a naming scheme is written once.
+
 **Preset**: a named non-empty List of patterns that the Configuration file defines under
 `presets` (§9.3) and a Declaration names under `use` (§8.6), so that a list shared by many files is
 written once. A file's *effective patterns* are its own patterns followed by those of its presets

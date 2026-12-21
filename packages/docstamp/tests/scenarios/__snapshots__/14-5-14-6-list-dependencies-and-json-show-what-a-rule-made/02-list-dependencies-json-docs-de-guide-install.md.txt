@@ -1,0 +1,24 @@
+$ docstamp list-dependencies --json docs/de/guide/install.md
+exit: 0
+--- stdout ---
+{
+  "version": 2,
+  "mode": "list-dependencies",
+  "exitCode": 0,
+  "files": [
+    {
+      "file": "docs/de/guide/install.md",
+      "dependencies": [
+        "docs/en/guide/install.md"
+      ],
+      "rule": "docs/de/{path}.md",
+      "note": "The English page changed; update this translation to match.",
+      "resolvedFiles": [
+        "docs/en/guide/install.md"
+      ],
+      "diagnostics": []
+    }
+  ],
+  "diagnostics": []
+}
+--- stderr ---

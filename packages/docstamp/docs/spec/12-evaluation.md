@@ -58,10 +58,14 @@ raises:
 3. Let (*inline*, *more*, *marked*) be `? ReadInline(root, universe, config)`. Let *attached* be
    *attached* and *more*.
 4. If *present* is false and *marked* is empty, raise « `E_CONFIG_MISSING` ».
-5. Let *declarations* be `config.[[Declarations]]` and the Declarations of *inline*, in path order
+5. Let (*made*, *ruleWarnings*) be `ExpandRules(config.[[Rules]], universe)` (§9.7.5); *ruleWarnings* are global Diagnostics. Let *declarations* be
+   `config.[[Declarations]]`, the Declarations of *inline* and those of *made*, in path order
    of `[[File]]`. For each file declared by both a configured and an inline Declaration, drop the
    inline Declaration and the Diagnostics of *attached* for that file that came from *inline*, and
-   collect `E_DUPLICATE_DECLARATION` into *attached*, `[[File]]` that file. Then, for each remaining
+   collect `E_DUPLICATE_DECLARATION` into *attached*, `[[File]]` that file. For each file of *made*
+   that a configured or an inline Declaration declares, or that an earlier Declaration of *made*
+   declares, drop the Declaration of *made* and collect `E_DUPLICATE_DECLARATION` into *attached*,
+   `[[File]]` that file, once. Then, for each remaining
    Declaration *d* that uses a Preset, call
    `ExpandPresets(d, config.[[Presets]], config.[[DefaultPresets]], present)` (§8.6): when it returns, the effective patterns and their origins are those of *d* from here on;
    when it raises, collect its Diagnostics into *attached*, `[[File]]` the file of *d*. Then, for
@@ -74,7 +78,7 @@ raises:
    entries. Otherwise let *lock* be `? ReadLock(root)`.
 7. Let *results* be `Evaluate(b, universe, lock, attached of b, plugins)` for each *b* of *declarations*,
    in path order, hashing every file with `NormalizedContent(path, marked)`.
-8. Let *global* be a List holding, for each file of *lock* with no configured Declaration, a
+8. Let *global* be a List holding *ruleWarnings*, then, for each file of *lock* with no configured Declaration, a
    `W_ORPHAN` with `[[Subject]]` that file.
 9. Return *results*, *lock* and *global*.
 
@@ -123,7 +127,10 @@ Hash *entry*; for every other Result `[[Changes]]` is *unknown*.
       and `use` of the key `result.[[File]]` under `files`, parsed by §9.2), and from the inline
       block of the file there for an inline file (§9.6.2 with *defaults* true, its `dependencies`
       and `use`). It is unknown when that file is absent at *C*, does not parse, or does not declare `result.[[File]]` with a non-empty
-      `dependencies`; a script Carrier (§9.5) is never read, so its own list at *C* is unknown.
+      `dependencies`; a script Carrier (§9.5) is never read, so its own list at *C* is unknown, and a
+      Declaration made by a Rule (§9.7) has no key under `files`, so its own list is unknown too:
+      *edited* is false, and an edit of the Rule or of its dependencies is not named here (a file that
+      entered or left the selection is still a Change, step 3).
       The *carrier* is `docstamp.yaml` for a configured file and `result.[[File]]` for an inline
       one.
 

@@ -22,7 +22,8 @@ const FIX: Record<Code, string> = {
     'Write the docstamp block as a block mapping with "dependencies" and, optionally, ' +
     '"hash: <64 hex>" on one line.',
   E_DUPLICATE_DECLARATION:
-    'Declare the file once: remove its entry under "files" or its docstamp block.',
+    'Declare the file once: remove its entry under "files", its docstamp block or the rule ' +
+    'that also declares it.',
   E_FILE_MISSING: 'Rename the key under "files" in the configuration file or restore the file.',
   E_EMPTY_PATTERN: 'Correct or remove the pattern; it matches no file.',
   E_EMPTY_DEPENDENCIES: 'Correct the patterns in "dependencies"; together they select no file.',
@@ -54,6 +55,8 @@ const FIX: Record<Code, string> = {
     'Change "select" or the file as the plugin says, or ignore it: the part still stands and ' +
     'nothing else changes.',
   W_ORPHAN: 'Run "docstamp update" on any file to remove the entry.',
+  W_EMPTY_RULE:
+    'The rule fits no file, so it declares nothing; correct its key, or keep it for later.',
   W_EMPTY_EXCLUSION:
     'The exclusion matches no file, so it excludes nothing; remove it, or keep it for later.',
   W_DUPLICATE_PATTERN:

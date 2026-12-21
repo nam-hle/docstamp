@@ -80,6 +80,12 @@ function presetMembers(r: Result): Array<[string, Json]> {
   ];
 }
 
+// SPEC §14.5: `rule` and `note`, only for a file that a Rule made
+function ruleMembers(r: Result): Array<[string, Json]> {
+  if (r.rule === undefined) return [];
+  return [['rule', r.rule], ...(r.note === undefined ? [] : [['note', r.note] as [string, Json]])];
+}
+
 // SPEC §14.5: `select` as the plain value, Map keys in path order
 function selectJson(value: CoreJson): Json {
   if (value === null || typeof value !== 'object') return value;
@@ -121,6 +127,7 @@ export function jsonText(doc: JsonDoc): string {
       ['reasons', [...r.reasons]],
       ['dependencies', [...r.dependencies]],
       ...presetMembers(r),
+      ...ruleMembers(r),
       ...selectedMembers(r),
       [
         'changes',
@@ -255,6 +262,7 @@ export function listJsonText(doc: ListJsonDoc): string {
       ['dependencies', [...r.dependencies]],
     ];
     members.push(...presetMembers(r));
+    members.push(...ruleMembers(r));
     members.push(...selectedMembers(r));
     members.push(['resolvedFiles', [...r.resolved]]);
     members.push(['diagnostics', sortDiagnostics(r.diagnostics).map(diagJson)]);

@@ -1,0 +1,13 @@
+# a rule with no file
+$ docstamp
+exit: 0
+--- stdout ---
+0 ok, 0 stale, 0 invalid
+--- stderr ---
+warning: W_EMPTY_RULE: po/{lang}.po: No file fits the rule yet, so it declares nothing: correct its key, or keep it.
+--- setup: docstamp.yaml ---
+version: 2
+files: {}
+rules:
+  "po/{lang}.po":
+    dependencies: ["pot/{lang}.pot"]

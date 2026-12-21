@@ -36,6 +36,10 @@ Never run it without the re-check, and never use `--all` to make the check pass.
   configuration (`docstamp.config.ts`) is never run at an old commit, so its list is not compared:
   the `edited` line then names the script as `(configuration, may concern other files)` when it
   differs from the review commit, and the `review:` line includes it.
+- **A rule and its note.** A doc made by a [naming rule](/guide/declare#declare-by-a-naming-rule)
+  starts its block with a `rule` line, and a `note` line when the rule has one: advice from the
+  rule's author, such as "the English page changed; update this translation". It never changes the
+  verdict.
 - **No history.** Without usable git (no work tree, a shallow clone), the report prints the
   `depends` patterns instead. Diff the files of `docstamp list-dependencies <doc>` yourself.
 

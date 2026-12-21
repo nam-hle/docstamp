@@ -32,6 +32,19 @@ const configSchema = {
       properties: { ignore: { type: 'array', items: PATTERN_SCHEMA, default: [] } },
     },
     coverage: { type: 'array', items: PATTERN_SCHEMA, default: [] },
+    rules: {
+      type: 'object',
+      additionalProperties: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['dependencies'],
+        properties: {
+          dependencies: { type: 'array', minItems: 1, items: PATTERN_SCHEMA },
+          use: USE,
+          note: { type: 'string', pattern: '^[^\\u0000-\\u001f\\u007f]+$' },
+        },
+      },
+    },
     files: {
       type: 'object',
       additionalProperties: {
@@ -47,7 +60,12 @@ const configSchema = {
   },
   anyOf: [
     { required: ['default-presets'] },
-    { properties: { files: { additionalProperties: { properties: { use: { minItems: 1 } } } } } },
+    {
+      properties: {
+        files: { additionalProperties: { properties: { use: { minItems: 1 } } } },
+        rules: { additionalProperties: { properties: { use: { minItems: 1 } } } },
+      },
+    },
   ],
 } as const;
 

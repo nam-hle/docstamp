@@ -319,7 +319,7 @@ agent cannot answer and check nothing the tool can verify.
    *declarations*, in path order, except that no dependency is read or hashed (§10.4 is
    skipped), so a Result is never `invalid` for `E_UNREADABLE`.
 4. Let *selected* be `? SelectResults(args, cwd, root, results)`.
-5. Output *selected* (§14).
+5. Output *selected* (§14), and the `W_EMPTY_RULE` warnings of step 5 of §12.2 as global Diagnostics.
 6. Exit 2 if any of *selected* is `invalid`; else 0.
 
 If a step raises, output the raised Diagnostics as global and exit 2.
@@ -359,7 +359,7 @@ dependents of each: the stamped files that depend on it. At least one file argum
       its parent directory, after §7.4, equals the last segment of *path*, as §9.4 requires.
    5. Add the entry { `[[File]]`: *path*, `[[Dependents]]`: *found*, `[[Diagnostics]]`:
       *diagnostics* }.
-5. Output *entries* and *attached* (§14).
+5. Output *entries* and *attached* (§14), with the `W_EMPTY_RULE` warnings of step 5 of §12.2.
 6. Exit 2 if *attached* holds an error; else 0.
 
 If a step raises, output the raised Diagnostics as global and exit 2.
@@ -392,6 +392,10 @@ an attached Diagnostic, such as an inline file with an `E_BLOCK` or a `use` that
 Presets, `[[Dependencies]]` here means its effective patterns (§8.6), so `[[Via]]` may name a pattern
 that comes from a Preset. A file that is not in the Universe
 (ignored, absent, or the Lockfile) has no dependents. A stamped file may itself be an argument.
+
+NOTE: A Declaration made by a Rule (§9.7) is a Declaration like any other here: `[[File]]` is the
+file the Rule made it for, and `[[Via]]` names the substituted pattern, as `docs/en/guide/install.md`,
+never the template. Neither text nor JSON marks it as made by a Rule; `list-dependencies` does (§14.6).
 
 NOTE: `W_UNKNOWN_PATH` makes a typo visible without breaking a script: the entry is still output
 with no dependents and the exit code stays 0 (§16). A path that exists but is ignored, a directory,

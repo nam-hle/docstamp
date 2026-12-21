@@ -375,6 +375,19 @@ expands the own list at the review commit with the Presets of now. The pattern d
 and the Lockfile never change for them. Tests:
 `tests/unit/presets.test.ts`, `tests/e2e/scenarios/presets.test.ts` on the `presets` fixture.
 
+## Rules
+
+`rules` in the configuration (SPEC §9.7): a template key with `{name}` captures and dependencies that
+use them, so each file that fits gets a Declaration of its own. The grammar, the match and the
+substitution are `src/pattern/rule.ts` (a leaf), the validation is `collectRules` in
+`src/config/read-config.ts`, and `expandRules` (`src/engine/rules.ts`, pure) runs in `loadWorkspace`
+over `Universe.paths`, before presets, so everything downstream sees ordinary Declarations with
+`rule` and `note` set (`ruleLines` in `src/report/text.ts`, `ruleMembers` in `src/report/json.ts`).
+A file claimed twice (`files`, inline, another rule) is `E_DUPLICATE_DECLARATION` in `workspace.ts`;
+a rule that fits no file is the global warning `W_EMPTY_RULE` (from `expandRules`). The `note` is advice and is never hashed or
+compared. Tests: `tests/unit/rules.test.ts`, `tests/scenarios/rules.test.ts`, the carrier case in
+`tests/e2e/scenarios/config-carriers.test.ts`.
+
 ## Transitive dependents
 
 `list-dependents --transitive` (SPEC §13.8) is `dependentTree` in `src/engine/reverse.ts`, a depth-first

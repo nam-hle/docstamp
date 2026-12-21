@@ -1,0 +1,42 @@
+$ docstamp help rules
+exit: 0
+--- stdout ---
+docstamp help rules: Declare dependencies by a naming rule: each translated page depends on its
+source.
+
+When links follow a naming scheme, write the scheme once under rules in the configuration file, in
+docstamp.yaml or a script. The key is a template with named captures in braces; every file whose
+path fits it gets a declaration of its own, with the captures filled into dependencies:
+
+    rules:
+      "docs/de/{path}.md":
+        dependencies: ["docs/en/{path}.md"]
+        note: The English page changed; update this translation to match.
+
+Here docs/de/guide/install.md depends on docs/en/guide/install.md, and goes stale when it changes. A
+new translation needs no new entry.
+
+- A capture is {name}, with name [a-z][a-z0-9_]*. It matches one or more characters, / included, so
+  {path} binds guide/install above. A template needs at least one capture, a name once, and a
+  literal between two captures. It has no * ? [ ] , or alternation: write a literal one as \* and so
+  on.
+- With several captures, the first matches as little as it can, then the next.
+- dependencies is a non-empty list of patterns (docstamp help patterns); {name} in one is replaced
+  by what the capture bound, taken literally. A name the key does not capture is E_CONFIG. A rule
+  takes no path:selector.
+- A file name with * or [ in it never widens the pattern: the capture is escaped.
+- use works as in a files entry (docstamp help presets). note is one line of advice; check and
+  list-dependencies print it under a rule line, and it changes no verdict or hash.
+- A dependency that matches no file is E_EMPTY_PATTERN for that file alone: a translation without
+  its source page is invalid, the others are unaffected.
+- A rule that fits no file is only the warning W_EMPTY_RULE, so a rule can be written before its
+  first file.
+- A file declared by a rule and also under files, inline, or by another rule is
+  E_DUPLICATE_DECLARATION. A rule never overrides a declaration of the file itself.
+- Only files of the universe fit a rule; ignored files do not.
+- check (for a stale file) and list-dependencies print rule and note lines; --json has rule and note
+  members. list-dependents shows a made declaration like any other, with the substituted path as
+  via.
+- check names an edit of a rule's dependency list only through the files that entered or left the
+  selection, never as an edited line.
+--- stderr ---
