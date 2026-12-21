@@ -252,3 +252,37 @@ scenario('§12.3 an inline doc never gets the configuration line', options, asyn
   expect(result.stdout).toContain('  modified  src/a.ts\n');
   expect(result.stdout).not.toContain('(configuration');
 });
+
+scenario(
+  '§9.7.5 a script Carrier declares a rule through the same object',
+  options,
+  async (repo) => {
+    repo.write('docs/en/guide.md', 'Guide\n');
+    repo.write('docs/de/guide.md', 'Anleitung\n');
+    repo.write(
+      'docstamp.config.ts',
+      "import { defineConfig } from 'docstamp';\n\nexport default defineConfig({\n  version: 2,\n" +
+        '  rules: {\n    "docs/de/{path}.md": {\n      dependencies: ["docs/en/{path}.md"],\n' +
+        '      note: "The English page changed; update this translation.",\n    },\n  },\n' +
+        "  files: { 'CLAUDE.md': { dependencies: ['src/**'] } },\n});\n",
+    );
+    await repo.run(['update', '--all'], { expectExit: 0 });
+    const script = repo.read('docstamp-lock.yaml');
+    repo.append('docs/en/guide.md', 'More\n');
+    const stale = await repo.run([]);
+    expect(stale.exit).toBe(1);
+    expect(stale.stdout).toContain(
+      'STALE    docs/de/guide.md  (content-changed)\n  rule      docs/de/{path}.md\n' +
+        '  note      The English page changed; update this translation.\n',
+    );
+    repo.write(
+      'docstamp.yaml',
+      'version: 2\nrules:\n  "docs/de/{path}.md":\n    dependencies: ["docs/en/{path}.md"]\n' +
+        'files:\n  CLAUDE.md:\n    dependencies: [src/**]\n',
+    );
+    repo.remove('docstamp.config.ts');
+    repo.write('docs/en/guide.md', 'Guide\n');
+    await repo.run(['update', '--all'], { expectExit: 0 });
+    expect(repo.read('docstamp-lock.yaml')).toBe(script);
+  },
+);

@@ -5,6 +5,7 @@ import { comparePaths } from '../core/order.ts';
 import type { Declaration, Diagnostic } from '../core/types.ts';
 import type { Host } from '../host/host.ts';
 import { expandPresets } from '../engine/presets.ts';
+import { expandRules } from '../engine/rules.ts';
 import { readInline } from '../inline/read-inline.ts';
 import type { DocstampPlugin } from '../plugin/types.ts';
 import { computeUniverse, type Universe } from '../universe/walk.ts';
@@ -13,6 +14,7 @@ export interface Workspace {
   universe: Universe;
   declarations: Declaration[];
   attached: Diagnostic[];
+  warnings: Diagnostic[];
   presets: ReadonlyMap<string, readonly string[]>;
   defaultPresets: readonly string[];
   undeclaredIgnore: readonly string[];
@@ -29,13 +31,26 @@ export function loadWorkspace(host: Host, root: string): Workspace {
   universe.marked = inline.marked;
   if (!present && inline.marked.size === 0) throw new Raised([diag('E_CONFIG_MISSING')]);
 
+  const madeTwice = new Set<string>();
   const configured = new Set(config.declarations.map((d) => d.file));
   const duplicates = new Set(
     inline.declarations.map((d) => d.file).filter((f) => configured.has(f)),
   );
+  // SPEC §12.2 step 5: a Rule never replaces a declaration of the file itself, nor another Rule
+  const taken = new Set([...configured, ...inline.declarations.map((d) => d.file)]);
+  const made = expandRules(config.rules, universe.paths);
+  const ruled = made.declarations.filter((d) => {
+    if (!taken.has(d.file)) {
+      taken.add(d.file);
+      return true;
+    }
+    madeTwice.add(d.file);
+    return false;
+  });
   const merged = [
     ...config.declarations,
     ...inline.declarations.filter((d) => !duplicates.has(d.file)),
+    ...ruled,
   ].sort((a, b) => comparePaths(a.file, b.file));
   const unknownPresets: Diagnostic[] = [];
   const declarations = merged.map((d) => {
@@ -62,12 +77,15 @@ export function loadWorkspace(host: Host, root: string): Workspace {
     plugins,
     ...(script === undefined ? {} : { script }),
     declarations: resolved,
+    warnings: made.warnings,
     attached: [
       ...attached,
       ...unknownPresets,
       ...unresolved,
       ...inline.attached.filter((d) => !duplicates.has(d.file)),
-      ...[...duplicates].map((file) => diag('E_DUPLICATE_DECLARATION', { file })),
+      ...[...new Set([...duplicates, ...madeTwice])].map((file) =>
+        diag('E_DUPLICATE_DECLARATION', { file }),
+      ),
     ],
   };
 }

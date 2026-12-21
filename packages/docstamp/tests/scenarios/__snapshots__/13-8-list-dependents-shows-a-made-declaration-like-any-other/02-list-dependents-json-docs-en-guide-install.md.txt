@@ -1,0 +1,24 @@
+$ docstamp list-dependents --json docs/en/guide/install.md
+exit: 0
+--- stdout ---
+{
+  "version": 2,
+  "mode": "list-dependents",
+  "exitCode": 0,
+  "files": [
+    {
+      "file": "docs/en/guide/install.md",
+      "dependents": [
+        {
+          "file": "docs/de/guide/install.md",
+          "via": [
+            "docs/en/guide/install.md"
+          ]
+        }
+      ],
+      "diagnostics": []
+    }
+  ],
+  "diagnostics": []
+}
+--- stderr ---

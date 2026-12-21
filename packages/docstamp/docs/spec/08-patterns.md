@@ -32,6 +32,9 @@ Additional rules:
 NOTE: `\` is the escape character, so a Windows path such as `src\cli` is the literal `srccli`.
 Patterns always use `/`.
 
+NOTE: A `{` with a Name and a `}` and no `,` (`{path}`) is not a Pattern. It is written only in a
+Rule (§9.7), where it is a placeholder that is replaced before the String is read as a Pattern.
+
 ### 8.2 Glob Matching
 
 `GlobMatches(glob, path)` is true iff *path* is in the language of *glob*:

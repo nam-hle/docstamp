@@ -94,6 +94,10 @@ exit: 0
       "summary": "Named pattern lists shared by many files (presets and use)."
     },
     {
+      "name": "rules",
+      "summary": "Declare dependencies by a naming rule: each translated page depends on its source."
+    },
+    {
       "name": "states",
       "summary": "The states ok, stale and invalid, and the reasons unrecorded and content-changed."
     },

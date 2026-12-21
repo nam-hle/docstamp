@@ -11,6 +11,8 @@
 | `[[Use]]` | List of String, or none | the names in its own `use` key, in order; none when it has no `use` key (§8.6) |
 | `[[Origin]]` | `config` or `inline` | where it is declared |
 | `[[Recorded]]` | Hash, or none | inline only: the Hash recorded in the block (§5.6), none if it has no `hash` key |
+| `[[Rule]]` | String, or none | the template of the Rule that made it (§9.7), none for a declaration written for the file itself |
+| `[[Note]]` | String, or none | the `note` of that Rule (§9.7.1), none when it has none; advisory, never hashed |
 
 ### 5.2 Config
 
@@ -23,6 +25,7 @@
 | `[[DefaultPresets]]` | List of String (names of `[[Presets]]`, distinct): the default Presets (§8.6) | « » |
 | `[[UndeclaredIgnore]]` | List of String (patterns, §8.1): the paths `check --undeclared` does not report (§13.5) | « » |
 | `[[Coverage]]` | List of String (patterns, §8.1): the files that some Declaration must depend on (§13.5) | « » |
+| `[[Rules]]` | List of Rule (§9.7.1), in path order of their templates | « » |
 | `[[Declarations]]` | List of configured Declaration, in path order of `[[File]]` | (required) |
 
 NOTE: A Config is built from the normalized value of the Configuration file (§9.3), whatever its
@@ -58,6 +61,8 @@ identical needs no Review (Principle 4).
 | `[[Use]]` | List of String | the Declaration's `[[Use]]` |
 | `[[Selected]]` | List of Selected Dependency | the Declaration's `[[Selected]]` |
 | `[[Origins]]` | List of String or none | one element per element of `[[Dependencies]]`: the name of the Preset the pattern comes from, or none for the Declaration's own pattern |
+| `[[Rule]]` | String, or none | the Declaration's `[[Rule]]` |
+| `[[Note]]` | String, or none | the Declaration's `[[Note]]` |
 | `[[State]]` | `ok`, `stale` or `invalid` | §12.1 |
 | `[[Reasons]]` | List of Reason | non-empty iff `[[State]]` is `stale` |
 | `[[Resolved]]` | List of RepoPath, path order | empty iff `[[State]]` is `invalid` |

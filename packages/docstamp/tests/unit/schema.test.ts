@@ -24,6 +24,7 @@ describe('§9.3 schema.json', () => {
       'default-presets',
       'undeclared',
       'coverage',
+      'rules',
       'files',
     ]);
   });
@@ -43,6 +44,40 @@ describe('§9.3 schema.json', () => {
       anyOf: unknown[];
     };
     expect(anyOf[0]).toEqual(pattern);
+  });
+});
+
+describe('§9.7 schema.json rules', () => {
+  interface Rules {
+    additionalProperties: {
+      additionalProperties: boolean;
+      required: string[];
+      properties: {
+        dependencies: { minItems: number; items: unknown };
+        note: { type: string; pattern: string };
+      };
+    };
+  }
+  const rules = (): Rules['additionalProperties'] =>
+    (JSON.parse(renderSchema()) as { properties: { rules: Rules } }).properties.rules
+      .additionalProperties;
+
+  it('§9.7.1 a rule takes patterns only, the key dependencies, use and note', () => {
+    const rule = rules();
+    expect(rule.additionalProperties).toBe(false);
+    expect(rule.required).toEqual(['dependencies']);
+    expect(rule.properties.dependencies.minItems).toBe(1);
+    expect(rule.properties.dependencies.items).toEqual({
+      type: 'string',
+      minLength: 1,
+      not: { const: '!' },
+    });
+  });
+  it('§9.7.4 a note is one non-empty line', () => {
+    const note = new RegExp(rules().properties.note.pattern, 'u');
+    expect(note.test('Update the translation.')).toBe(true);
+    expect(note.test('')).toBe(false);
+    expect(note.test('two\nlines')).toBe(false);
   });
 });
 

@@ -91,6 +91,7 @@ function evaluateDeclarations(
   hashFiles: boolean,
 ) {
   const workspace = loadWorkspace(host, root);
+  const { warnings } = workspace;
   const {
     universe,
     declarations,
@@ -160,6 +161,7 @@ function evaluateDeclarations(
   );
   return {
     declarations,
+    warnings,
     universe,
     presets,
     defaultPresets,
@@ -188,14 +190,13 @@ export function evaluateAll(
     }
   };
   const evaluated = evaluateDeclarations(host, root, readLockFor, true);
-  return { ...evaluated, global: orphans(evaluated.declarations, evaluated.lock) };
+  return {
+    ...evaluated,
+    global: [...evaluated.warnings, ...orphans(evaluated.declarations, evaluated.lock)],
+  };
 }
 
 // SPEC §13.7
 export function listWorkspace(host: Host, root: string) {
   return evaluateDeclarations(host, root, () => ({ entries: new Map() }), false);
-}
-
-export function listAll(host: Host, root: string): Result[] {
-  return listWorkspace(host, root).results;
 }

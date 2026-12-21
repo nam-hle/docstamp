@@ -1,0 +1,11 @@
+$ docstamp
+exit: 1
+--- stdout ---
+STALE    docs/de/guide.md  (content-changed)
+  rule      docs/de/{path}.md
+  note      The English page changed; update this translation.
+  depends   docs/en/guide.md
+1 ok, 1 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update docs/de/guide.md
+  run update only after the review, never --all just to pass; see docstamp help agents
+--- stderr ---

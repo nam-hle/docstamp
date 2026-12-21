@@ -1,0 +1,5 @@
+$ docstamp
+exit: 2
+--- stdout ---
+--- stderr ---
+error: E_CONFIG: rules.docs/de/{path}.md: "docs/en/{name}.md" writes {name}, which the rule key does not capture.

@@ -1,0 +1,7 @@
+$ docstamp update docs/de/guide/install.md
+exit: 0
+--- stdout ---
+changed since last review: docs/de/guide/install.md
+  modified  docs/en/guide/install.md
+written  docs/de/guide/install.md
+--- stderr ---

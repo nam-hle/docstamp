@@ -65,6 +65,28 @@ files:
 A doc's patterns are its own `dependencies`, then each preset's in `use` order. Details:
 [presets topic](/reference/topics/presets), [SPEC §8.6](/spec/patterns#86-presets).
 
+## Declare by a naming rule
+
+When links follow a naming scheme, such as each translated page and its source page, write the
+scheme once under `rules` instead of one entry per file. The key is a template with named captures;
+each file that fits it gets a declaration of its own, with the captures filled into `dependencies`:
+
+```yaml
+version: 2
+rules:
+  "docs/de/{path}.md":
+    dependencies:
+      - "docs/en/{path}.md"
+    note: The English page changed; update this translation to match.
+files: {}
+```
+
+`docs/de/guide/install.md` now depends on `docs/en/guide/install.md`, and a new translation needs no
+new entry. A capture may span `/`. The `note` is advice that `check` prints under the stale file; it
+changes no verdict. A translation whose source page is missing is invalid, and a file that a rule and
+an entry of `files` both declare is an error. Details:
+[rules topic](/reference/topics/rules), [SPEC §9.7](/spec/configuration-file#97-rules).
+
 ## Depend on one value of a JSON or YAML file
 
 `package.json`, a CI workflow or any `.json`, `.yaml` or `.yml` file can be depended on by value,

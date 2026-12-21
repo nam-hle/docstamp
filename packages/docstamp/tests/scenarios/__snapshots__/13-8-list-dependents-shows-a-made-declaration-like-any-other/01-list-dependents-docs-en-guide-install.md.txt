@@ -1,0 +1,6 @@
+$ docstamp list-dependents docs/en/guide/install.md
+exit: 0
+--- stdout ---
+docs/en/guide/install.md
+  docs/de/guide/install.md   via docs/en/guide/install.md
+--- stderr ---

@@ -1,0 +1,16 @@
+$ docstamp
+exit: 1
+--- stdout ---
+STALE    docs/de/guide/install.md  (unrecorded)
+  rule      docs/de/{path}.md
+  note      The English page changed; update this translation to match.
+  depends   docs/en/guide/install.md
+STALE    docs/de/guide/upgrade.md  (unrecorded)
+  rule      docs/de/{path}.md
+  note      The English page changed; update this translation to match.
+  depends   docs/en/guide/upgrade.md
+0 ok, 2 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update docs/de/guide/install.md docs/de/guide/upgrade.md
+  run update only after the review, never --all just to pass; see docstamp help agents
+--- stderr ---
+warning: W_EMPTY_RULE: po/{lang}/messages.po: No file fits the rule yet, so it declares nothing: correct its key, or keep it.

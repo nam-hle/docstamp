@@ -1,0 +1,9 @@
+$ docstamp list-dependencies 'docs/de/a*b!.md'
+exit: 0
+--- stdout ---
+docs/de/a*b!.md
+  rule      docs/de/{path}.md
+  note      The English page changed; update this translation to match.
+  depends   "docs/en/a\\*b\\!.md"
+  resolved  docs/en/a*b!.md
+--- stderr ---

@@ -47,6 +47,11 @@ STALE    <file>  (<reason>, <reason>)
 
 - The first line is `STALE` or `INVALID`, padded with spaces to 9 characters, then the
   file; for `stale`, two spaces and the Reasons in parentheses, separated by `, `.
+- For `stale` whose `[[Rule]]` is not none, the *rule lines* follow the first line, before every
+  other line of the block: `  rule      `, `[[Rule]]` as in §14.2, and, if `[[Note]]` is not none,
+  `  note      ` and `[[Note]]` verbatim, as in
+  `  rule      docs/de/{path}.md` then `  note      The English page changed; update this translation.`
+  They are advisory: they change no state, Hash or exit code. An `invalid` block has none.
 - For `stale` with a known `[[Changes]]`, instead of the `depends` lines:
   - if `[[Edited]]` is not none, the *edited line*: `  edited    `, `[[Edited]]` as in §14.2, and
     `  (dependency list)`;
@@ -374,7 +379,11 @@ that every string is encoded with `Quote` (§3.4). Object members appear in the 
   the Part has them; without `"parts"` otherwise.
 - An element of `files` whose Declaration uses a Preset (§8.6) has the members `use` and `origins`
   between `dependencies` and `changes`, as `list-dependencies` has them (below).
-- A member `"selected"` follows `dependencies` (after `use` and `origins` when present) in an
+- An element of `files` whose Declaration was made by a Rule (§9.7) has the member `rule` (its
+  `[[Rule]]`) and, when it has a `[[Note]]`, the member `note`, after `origins` (or after
+  `dependencies` without Presets) and before `selected`, in `check`, `update` and
+  `list-dependencies`; any other element is as it was.
+- A member `"selected"` follows `dependencies` (after `use`, `origins`, `rule` and `note` when present) in an
   element of `files` of `check`, `update` and `list-dependencies` when the Declaration has Selected
   Dependencies (§8.7), and is absent otherwise: a List of `{ "path", "select" }` in order of
   appearance, `select` as the plain value with its Map keys in path order, and `written` after it
@@ -567,11 +576,13 @@ One block per selected Result, in path order:
 
 ```
 <file>
+  rule      <template>
+  note      <note>
   depends   <pattern>
   resolved  <dependency>
 ```
 
-with one `depends` line per effective pattern (§8.6) in order, then one `resolved` line per
+with the rule lines of §14.3 first, when `[[Rule]]` is not none, then one `depends` line per effective pattern (§8.6) in order, then one `resolved` line per
 dependency in path order, each written as in §14.2. A `depends` line of a pattern that comes from a
 Preset ends with a space and `(preset <name>)`, as in `  depends   !**/*.test.* (preset tests)`, with
 the name written as in §14.2. After the `depends` lines of the patterns, one `depends` line per

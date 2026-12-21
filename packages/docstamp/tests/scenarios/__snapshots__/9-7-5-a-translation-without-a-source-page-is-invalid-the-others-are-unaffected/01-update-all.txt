@@ -1,0 +1,6 @@
+$ docstamp update --all
+exit: 0
+--- stdout ---
+written  docs/de/guide/install.md
+written  docs/de/guide/upgrade.md
+--- stderr ---

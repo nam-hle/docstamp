@@ -21,6 +21,9 @@ Without one, only inline declarations exist (docstamp help inline).
     undeclared:
       ignore:
         - LICENSE
+    rules:
+      "docs/de/{path}.md":
+        dependencies: ["docs/en/{path}.md"]
     files:
       docs/guide.md:
         dependencies:
@@ -38,6 +41,7 @@ Without one, only inline declarations exist (docstamp help inline).
 - include: the patterns of the files searched for docstamp blocks (default "**/*.md").
 - presets: named pattern lists that a file includes with use.
 - default-presets: presets every file without its own use gets (docstamp help presets).
+- rules: declare by a naming rule instead of one entry per file (docstamp help rules).
 - undeclared: { ignore: [patterns] } lists paths that check --undeclared never reports, as patterns
   (docstamp help patterns). A tracked file, one with its own declaration, is never reported.
 - coverage: a list of patterns (docstamp help patterns) of files that some declaration must depend
