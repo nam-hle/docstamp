@@ -162,6 +162,11 @@ The following are not breaking:
   on such a path now exits 0; that is the intended removal of a false positive, not a migration.
   The key is a new optional member of the Configuration file: a file without it reads as before,
   and the version stays 2;
+- the Configuration key `coverage` (§9.3, §13.5): a new optional member, so a file without it reads
+  as before and the version stays 2, with the uncovered lines of §14.3 and the member `uncovered` of
+  §14.5. Only a configuration that opts in sees a new finding, exit code 1 as for a stale file; no
+  Diagnostic, state, Reason, Hash or Lockfile input is touched. Before, `coverage` was
+  `E_UNKNOWN_KEY`;
 - `--limit` of `check --undeclared` (§13.5) and `suggest --all` (§13.10): a new option that no
   existing command line uses (it was an unknown option, `E_USAGE`), and the closing line of the text
   output (§14.3, §14.9). Only the text of those two commands is paged, by default at 10 findings;

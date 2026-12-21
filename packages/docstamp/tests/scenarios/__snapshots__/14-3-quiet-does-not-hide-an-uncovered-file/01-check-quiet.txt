@@ -1,0 +1,7 @@
+$ docstamp check --quiet
+exit: 1
+--- stdout ---
+UNCOVERED  src/elements/slider/slider.tsx
+1 uncovered
+next: make a declaration depend on each uncovered file, or narrow coverage in the configuration file
+--- stderr ---

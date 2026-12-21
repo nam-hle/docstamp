@@ -16,6 +16,7 @@ export interface Workspace {
   presets: ReadonlyMap<string, readonly string[]>;
   defaultPresets: readonly string[];
   undeclaredIgnore: readonly string[];
+  coverage: readonly string[];
   plugins: readonly DocstampPlugin[];
   script?: string;
 }
@@ -57,6 +58,7 @@ export function loadWorkspace(host: Host, root: string): Workspace {
     presets: config.presets,
     defaultPresets: config.defaultPresets,
     undeclaredIgnore: config.undeclaredIgnore,
+    coverage: config.coverage,
     plugins,
     ...(script === undefined ? {} : { script }),
     declarations: resolved,

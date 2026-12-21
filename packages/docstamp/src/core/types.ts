@@ -83,6 +83,7 @@ export interface Config {
   readonly presets: ReadonlyMap<string, readonly string[]>;
   readonly defaultPresets: readonly string[];
   readonly undeclaredIgnore: readonly string[];
+  readonly coverage: readonly string[];
   readonly declarations: readonly Declaration[];
 }
 

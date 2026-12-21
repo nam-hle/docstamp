@@ -21,6 +21,8 @@ shortens the text of check --undeclared and suggest --all only.
   argument list, every file included (stale: docstamp update ..., invalid: docstamp check ...). Run
   a stale one only after the review.
 - check --undeclared: a last top-level undeclared, a list of { file, path }.
+- check with coverage configured, on the whole repository: a last top-level uncovered, a list of
+  paths ([] when none); absent when files are named.
 - update: as check without next, with written true or false on each file and a top-level removed
   list; with --dry-run, dryRun true and what a write would do. A written file reports state ok.
   changes is what changed before the write, [] when nothing did, null when unrecorded or unknown.

@@ -109,7 +109,7 @@ Inside `packages/docstamp/`:
 │   ├── lib.ts            # library entry: defineConfig, definePlugin, DocstampConfig (§9.5)
 │   ├── host/             # the machine behind ports: FileSystem, Git, Clock, Host, the Node adapters
 │   ├── core/             # shared types, canonical JSON, path order, quoting, diagnostics (§3, §4, §15)
-│   ├── cli/              # args, path resolution, workspace load, run (dispatch), check, update, undeclared, evaluate, emit, io, suggest, help; exit codes (§13, §16)
+│   ├── cli/              # args, path resolution, workspace load, run (dispatch), check, update, undeclared, coverage, evaluate, emit, io, suggest, help; exit codes (§13, §16)
 │   ├── config/           # configuration carriers: YAML, TS/JS (§9)
 │   ├── inline/           # inline declarations: frontmatter scan, block parse, keys, schema, stamp, block write (§5.6, §9.6)
 │   ├── universe/         # Root, ignore rules, walk (§6, §7)
@@ -324,6 +324,17 @@ Markdown; a plugin with a `mentions` member that claims the doc replaces it (SPE
 `src/cli/mentions.ts`, passed to `propose` as its `mentions` argument). Tests:
 `tests/unit/mentions-plugin.test.ts`, `tests/e2e/scenarios/plugin-mentions.test.ts` on the
 `plugin-mentions` fixture.
+
+## Coverage
+
+`coverage` in the configuration file (SPEC §9.3, §13.5) lists Patterns of files that some
+Declaration must depend on. `runCheck` (`src/cli/check.ts`) calls `uncoveredPaths`
+(`src/cli/coverage.ts`) on a whole check only (no file argument) when `Config.coverage` is not
+empty: the selected files minus the union of every Result's `resolved`, which already holds the
+paths of Selected Dependencies, so a part of a file covers the whole file. It is a finding with
+exit 1, like a stale file, never a state or a Diagnostic. Output: the uncovered lines of
+`checkChunks` (`src/report/text.ts`) and the `uncovered` member (`src/report/json.ts`). Tests:
+`tests/scenarios/coverage.test.ts`.
 
 ## Help
 

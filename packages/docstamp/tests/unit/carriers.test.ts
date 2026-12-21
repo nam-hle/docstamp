@@ -76,6 +76,7 @@ describe('§9.3 discovery', () => {
       presets: new Map(),
       defaultPresets: [],
       undeclaredIgnore: [],
+      coverage: [],
       declarations: [],
     });
   });

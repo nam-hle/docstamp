@@ -18,6 +18,7 @@ const config = (over: Partial<Config> = {}): Config => ({
   presets: new Map(),
   defaultPresets: [],
   undeclaredIgnore: [],
+  coverage: [],
   declarations: [],
   ...over,
 });

@@ -133,7 +133,7 @@ From then on, a doc turns stale when a file it selects changes. Review it agains
 | `docstamp stats` | Reports how often each file's dependencies would have made it stale. |
 | `docstamp suggest <file>...` or `--all` | Proposes dependencies from the paths each file mentions; `--all` covers every declared file and prints only the new proposals, 10 rows at a time (`--limit <n>`, `0` for all). A directory or glob over 50 files is listed as skipped, not proposed (`--max-files <n>`, `0` for no limit). |
 
-Every command except `help` and `version` takes `--json` and `--cwd <dir>` (act as if run from `<dir>`); `docstamp help --json` lists the commands and topics as JSON. `docstamp help <command>` shows a command with its options and examples. Exit codes: 0 ok, 1 stale or, with `--undeclared`, an undeclared path (`check` only), 2 error or invalid.
+Every command except `help` and `version` takes `--json` and `--cwd <dir>` (act as if run from `<dir>`); `docstamp help --json` lists the commands and topics as JSON. `docstamp help <command>` shows a command with its options and examples. Exit codes: 0 ok, 1 stale or, with `--undeclared`, an undeclared path, or, with `coverage`, an uncovered file (`check` only), 2 error or invalid.
 
 ## Configuration
 
@@ -145,6 +145,7 @@ Every command except `help` and `version` takes `--json` and `--cwd <dir>` (act 
 | `files` | Required, even when empty (`files: {}`). Maps each file, by its path from the root, to its `dependencies` (a non-empty list of patterns, or `path:selector`, e.g. `package.json:scripts.build`, [SPEC §8.7](packages/docstamp/docs/spec/08-patterns.md#87-selected-dependencies)) and optionally `use` (preset names). |
 | `presets`, `default-presets` | Named pattern lists, and the ones every file without its own `use` gets. |
 | `undeclared` | `ignore`: patterns of paths that `check --undeclared` does not report. |
+| `coverage` | Patterns of files that some declaration must depend on. A whole `check` then fails for each such file that none does (`UNCOVERED <path>`); a dependency on part of a file covers the whole file. |
 | `include` | The files searched for inline `docstamp` blocks (default `**/*.md`). |
 | `gitignore`, `ignore` | Read the `.gitignore` files (default `true`), and more ignore rules. Ignored files cannot be dependencies. |
 

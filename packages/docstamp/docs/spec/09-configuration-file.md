@@ -82,7 +82,7 @@ raises:
    `dependents`, and otherwise (a first configuration file) says to add `version: 2`.
 5. If step 3 returned a `plugins` member (§9.5) that is not a valid List of Plugins, collect its
    `E_PLUGIN` into *fatal*. Then, for each key of *value* other than `version`, `gitignore`,
-   `ignore`, `include`, `presets`, `default-presets`, `undeclared` and `files`, collect
+   `ignore`, `include`, `presets`, `default-presets`, `undeclared`, `coverage` and `files`, collect
    `E_UNKNOWN_KEY` into *fatal*, `[[Subject]]` the key.
 6. If `gitignore` is present and not a Boolean, or `ignore` is present and not a List of
    Strings, collect `E_CONFIG` into *fatal*, `[[Subject]]` the key. If `include` is present and
@@ -103,7 +103,10 @@ raises:
    preceded by `undeclared.`; if its `ignore` is present and not a List of Strings, collect
    `E_CONFIG` into *fatal*, `[[Subject]]` `undeclared.ignore`; otherwise, for each string *s* of it
    that is not a valid Pattern (§8.1), collect `E_PATTERN` into *fatal*, `[[Subject]]` *s*. The
-   List may be empty, and a Pattern may have a Negation (§8.4).
+   List may be empty, and a Pattern may have a Negation (§8.4). If `coverage` is present and not a
+   List of Strings, collect `E_CONFIG` into *fatal*, `[[Subject]]` `coverage`; otherwise, for each
+   string *s* of it that is not a valid Pattern (§8.1), collect `E_PATTERN` into *fatal*,
+   `[[Subject]]` *s*. That List may be empty too, and a Pattern may have a Negation.
 7. If `files` is not a Map, or is absent while no key of step 5 has `files` as its near key
    (NOTE below), collect `E_CONFIG` into *fatal*, `[[Subject]]` `files`. When it is absent, the
    message says that `files` is required and to write `files: {}` for none. When it is absent and
@@ -129,7 +132,7 @@ raises:
 9. If *fatal* is not empty, raise *fatal*.
 10. Return the Config, with defaults (§5.2) for absent keys, `[[Presets]]` from `presets`,
     `[[DefaultPresets]]` from `default-presets`, `[[UndeclaredIgnore]]` from `undeclared.ignore`,
-    and the Declarations in path order, *attached* and
+    `[[Coverage]]` from `coverage`, and the Declarations in path order, *attached* and
     *present* true.
 
 NOTE: An empty `use` means "none of the default Presets" (§8.6), so it is accepted only where there
@@ -154,6 +157,20 @@ undeclared:
     - LICENSE
     - docs/generated/**
 files: {}
+```
+
+NOTE: `coverage` is read only by `check` (§13.5), never by a verdict, a Hash, the Universe or any
+other command, and it lives in the Configuration file alone: an inline block (§9.6.2) has no such
+key. Configuring it is the opt-in: without it, or with an empty List, `check` is as it was.
+
+```yaml
+version: 2
+coverage:
+  - src/elements/*
+  - "!src/elements/internal"
+files:
+  docs/elements/button.md:
+    dependencies: [src/elements/button/**]
 ```
 
 NOTE: `plugins` is accepted only in a script Carrier (§9.5), which removes it from the value before

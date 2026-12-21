@@ -20,6 +20,7 @@ export interface JsonDoc {
   written?: ReadonlySet<string>;
   removed?: readonly string[];
   undeclared?: readonly { readonly file: string; readonly path: string }[];
+  uncovered?: readonly string[];
   next?: readonly NextCommand[];
   dryRun?: boolean;
 }
@@ -235,6 +236,7 @@ export function jsonText(doc: JsonDoc): string {
       ),
     ]);
   }
+  if (doc.uncovered !== undefined) top.push(['uncovered', [...doc.uncovered]]);
   if (doc.dryRun === true) top.push(['dryRun', true]);
   return `${render(obj(top), '')}\n`;
 }

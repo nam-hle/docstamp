@@ -248,3 +248,26 @@ describe('§9.3 undeclared', () => {
     expect(failures(undeclared('{ ignore: ["/abs"] }'))).toEqual([['E_PATTERN', '', '/abs']]);
   });
 });
+
+describe('§9.3 coverage', () => {
+  const coverage = (value: string) => `version: 2\ncoverage: ${value}\nfiles: {}\n`;
+  const failures = (text: string) => {
+    try {
+      read(text);
+      return expect.unreachable();
+    } catch (e) {
+      return (e as Raised).diagnostics.map((d) => [d.code, d.file, d.subject]);
+    }
+  };
+  it('defaults to an empty list and reads the patterns, with a negation', () => {
+    expect(read('version: 2\nfiles: {}\n').config.coverage).toEqual([]);
+    expect(read(coverage('[]')).config.coverage).toEqual([]);
+    expect(read(coverage('[src/*, "!src/gen"]')).config.coverage).toEqual(['src/*', '!src/gen']);
+  });
+  it.each(['a', '{}', '[1]', 'null'])('%s is E_CONFIG with subject coverage', (value) => {
+    expect(failures(coverage(value))).toEqual([['E_CONFIG', '', 'coverage']]);
+  });
+  it('an invalid pattern is E_PATTERN', () => {
+    expect(failures(coverage('["/abs"]'))).toEqual([['E_PATTERN', '', '/abs']]);
+  });
+});

@@ -142,6 +142,7 @@ E_CONFIG_AMBIGUOUS. Without one, only inline declarations exist (docstamp help i
 - presets: named pattern lists that a file includes with use.
 - default-presets: presets every file without its own use gets (docstamp help presets).
 - undeclared: { ignore: [patterns] } lists paths that check --undeclared never reports, as patterns (docstamp help patterns). A tracked file, one with its own declaration, is never reported.
+- coverage: a list of patterns (docstamp help patterns) of files that some declaration must depend on, for example src/elements/* with "!src/elements/internal". docstamp check then lists each such file that none does as UNCOVERED and exits 1. A dependency on part of a file (a selected one) covers the whole file. Skipped when files are named. Absent or empty: nothing is checked.
 - Any other key is E_UNKNOWN_KEY. In YAML, quote a pattern that starts with ! or *.
 
 The same value as a script, which must export plain data (no functions or class instances, no
@@ -282,11 +283,12 @@ its declaration fixed, then docstamp check <file>.
   'exit-codes': {
     summary: 'What each exit code means.',
     body: `
-    0    check: every selected file is ok (and, with --undeclared, no path is undeclared).
+    0    check: every selected file is ok (with --undeclared, no path is undeclared; with
+         coverage on a whole check, no file is uncovered).
          update: written or already current. list-dependencies, list-dependents, stats,
          suggest: listed. help, version.
-    1    check only: a selected file is stale, or with --undeclared mentions an undeclared path;
-         none is invalid, no global error.
+    1    check only: a selected file is stale, or with --undeclared mentions an undeclared path,
+         or with coverage a file is uncovered; none is invalid, no global error.
     2    an error diagnostic, an invalid file, or a usage error.
     70   an internal fault, reported on standard error as "internal error:" and a stack.
 
@@ -305,6 +307,7 @@ paged: --limit shortens the text of check --undeclared and suggest --all only.
 - check: summary { ok, stale, invalid } and files, one per selected file: { file, state, reasons, dependencies, changes, diagnostics }. changes is null, or a list of { status, path, via } (whitespaceOnly and pair when they apply). dependenciesEdited and selection appear when the file's own list was edited (configurationEdited when a script configuration changed instead); fragments (a list of { path, select, status }, with written, focus and lines when they apply) appears when it has selected dependencies; selected lists { path, select } and written for a shorthand; use and origins when it uses presets (use is [] when they are only default-presets).
 - check: a top-level next, a list of { state, command }: the command of each next: line as an argument list, every file included (stale: docstamp update ..., invalid: docstamp check ...). Run a stale one only after the review.
 - check --undeclared: a last top-level undeclared, a list of { file, path }.
+- check with coverage configured, on the whole repository: a last top-level uncovered, a list of paths ([] when none); absent when files are named.
 - update: as check without next, with written true or false on each file and a top-level removed list; with --dry-run, dryRun true and what a write would do. A written file reports state ok. changes is what changed before the write, [] when nothing did, null when unrecorded or unknown.
 - list-dependencies: files of { file, dependencies, resolvedFiles, diagnostics }, plus use and origins with presets, default-presets included.
 - list-dependents: files of { file, dependents: [{ file, via }], diagnostics }; with --transitive each dependent also has dependents, cycle and repeated.

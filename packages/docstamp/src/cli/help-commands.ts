@@ -40,7 +40,12 @@ file name.
 
 A stale block lists, when git history allows, the dependencies that changed since the last review
 and a review: line with a read-only git command that shows the change; otherwise it lists the
-file's patterns as depends lines. That report is advisory: the verdict never reads git.`,
+file's patterns as depends lines. That report is advisory: the verdict never reads git.
+
+When the configuration file sets coverage (docstamp help config), a check of the whole repository
+also fails (exit 1) for each file the coverage patterns select that no declaration depends on,
+directly or through a selected part of it: it prints UNCOVERED <path> per file and "<n> uncovered".
+Naming files skips that check. With --json: uncovered, a list of paths.`,
     options: [
       JSON_OPTION,
       ['--only-stale', 'With --json, leave the ok files out of files; summary still counts them.'],
@@ -82,7 +87,8 @@ next: review each stale file against its dependencies, then run: docstamp update
       ['0', 'every selected file is ok.'],
       [
         '1',
-        'a selected file is stale, or with --undeclared mentions an undeclared path; none invalid.',
+        'a selected file is stale, or with --undeclared mentions an undeclared path, or with ' +
+          'coverage a file is uncovered; none invalid.',
       ],
       ['2', 'a selected file is invalid, an error diagnostic, or a usage error.'],
     ],
