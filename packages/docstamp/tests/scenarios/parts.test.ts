@@ -132,9 +132,12 @@ scenario('§9.4.1 a document named instead of a part lists its parts', options, 
   expect(result.stderr).toContain('guide.json has parts: guide.json:insert, guide.json:preview');
 });
 
+// Windows forbids `:` in file names, so a file named with a colon cannot exist there.
+const onWindows = process.platform === 'win32';
+
 scenario(
   '§9.4.1 a bare colon in a key makes a part; \\: names a file with a colon',
-  options,
+  { ...options, skipIf: onWindows },
   async (repo) => {
     repo.write('a:b.json', '{"x":1}\n');
     repo.write('src/x.ts', 'export {};\n');
