@@ -4,8 +4,8 @@ files:
   "README.md": 9868a37511a1710972556a9fac2047d367cb9806ba03c56d0f3a1ef163af99c9
   "packages/docstamp-plugin-asciidoc/README.md": 3e6e82e25a6fe868001edfc8b9be4118d1567c2aafe27d73115a1dd2fbb7b696
   "packages/docstamp-plugin-asciidoc/SPEC.md": 3e6e82e25a6fe868001edfc8b9be4118d1567c2aafe27d73115a1dd2fbb7b696
-  "packages/docstamp-plugin-js/README.md": 6160073f7f3eb62d9f0baf5a227605104c761af875053af877c4f9b569436b12
-  "packages/docstamp-plugin-js/SPEC.md": 6160073f7f3eb62d9f0baf5a227605104c761af875053af877c4f9b569436b12
+  "packages/docstamp-plugin-js/README.md": 8502c2d0a5c89ec259fc7aaa1f60725a26a1d95800776d2efe3923a418d2aaaf
+  "packages/docstamp-plugin-js/SPEC.md": 8502c2d0a5c89ec259fc7aaa1f60725a26a1d95800776d2efe3923a418d2aaaf
   "packages/docstamp-plugin-markdown/README.md": 16425cf3e3689e98c41d5f32bddb4121f357d081896c3441f35cf311902b60db
   "packages/docstamp-plugin-markdown/SPEC.md": 16425cf3e3689e98c41d5f32bddb4121f357d081896c3441f35cf311902b60db
   "packages/docstamp/README.md": 9ce9d85b72936d66faf293ffdd79653b484f934e7965d78f5f9eacf244a5abab
@@ -25,7 +25,7 @@ files:
   "packages/site/content/get-started.md": 9868a37511a1710972556a9fac2047d367cb9806ba03c56d0f3a1ef163af99c9
   "packages/site/content/guide/ci.md": 67e78428bc5874e8ceaf87522648224453e1becb6a3425d43f5f35b96221dbe0
   "packages/site/content/guide/declare.md": 64ba493dbd209b9caa2d743e4aa48aba5a643ecb7c8462dca597a3e9beb2c22c
-  "packages/site/content/guide/plugins.md": 679f12014dcf135e20db87875db4d86713492de76946953a18806b81aeac3d68
+  "packages/site/content/guide/plugins.md": 845c2d12c6661b59eb2febd1cc7897784f3359708b51c0d319710a6ab75e59d5
   "packages/site/content/guide/review.md": 5933e1e6e22962183f90f26f5285e462ed91d089fba4d3882bd47f84981b1438
   "packages/site/content/guide/tune.md": 15a14820aa4766ec1d06143d270c84afee75626edb2d139c7fbd38c42ab93c8b
   "packages/site/content/index.md": 2728b8489ea6632b1f9a5c0419446905bf8243bcf6a62b7c6c0af0d44e5778d8

@@ -1,4 +1,5 @@
 import { unwrap, type Group } from './declarations.ts';
+import type { Member } from './members.ts';
 import type { Statement } from './parse.ts';
 
 interface Range {
@@ -69,6 +70,14 @@ function statementShape(source: string, statement: Statement): string {
 const statementsOf = (group: Group): Statement[] => [
   ...new Set(group.declarations.map((declaration) => declaration.statement)),
 ];
+
+// SPEC §7.3
+export function memberText(source: string, member: Member, part: 'shape' | 'source'): string {
+  const { start, end, elision } = member;
+  return part === 'shape' && elision
+    ? source.slice(start, elision.start) + source.slice(elision.end, end)
+    : source.slice(start, end);
+}
 
 // SPEC §7.1
 export function sourceOf(source: string, group: Group): string {

@@ -5,7 +5,7 @@ interface Item {
   readonly text: string;
 }
 
-const KEYS = ['name', 'kind', 'part'];
+const KEYS = ['name', 'kind', 'part', 'member'];
 const HINT = 'A literal "=", "," or "\\" in a value is written "\\=", "\\," or "\\\\".';
 
 const refuse = (message: string): ParseSelectResult => ({

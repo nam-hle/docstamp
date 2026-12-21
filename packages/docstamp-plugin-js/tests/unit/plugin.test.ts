@@ -606,3 +606,158 @@ describe('§4.1 ParseSelect', () => {
     expect(plugin.parseSelect).toBe(parseSelect);
   });
 });
+
+describe('§4 Selector: member', () => {
+  it('reads a member path, with \\. and \\\\ escaped, and refuses an empty key', () => {
+    const text = 'export const o = { "a.b": { "c\\\\d": 1 } };';
+    expect(extract(text, { name: 'o', member: 'a\\.b.c\\\\d' })).toHaveLength(1);
+    for (const member of ['', 'a..b', '.a', 'a.', 3]) {
+      expect(plugin.validateSelect({ name: 'o', member } as never).diagnostics).toMatchObject([
+        { severity: 'error', code: 'invalid-selector' },
+      ]);
+    }
+  });
+
+  it('is a key of the shorthand, and \\. reaches the selector as written', () => {
+    expect(parseSelect('name=en,member=toolbar.publish')).toEqual({
+      select: { name: 'en', member: 'toolbar.publish' },
+    });
+    expect(parseSelect('name=o,member=a\\.b')).toEqual({ select: { name: 'o', member: 'a\\.b' } });
+    expect(plugin.meta.schema.properties!.member).toEqual({ type: 'string', minLength: 1 });
+  });
+});
+
+const EN = [
+  'export const en = {',
+  '  toolbar: {',
+  '    save: "Save draft",',
+  '    publish: "Publish",',
+  '  },',
+  '  settings: {',
+  '    alignment: "Alignment",',
+  '  },',
+  '} as const;',
+  '',
+].join('\n');
+
+const member = (text: string, path: string, part?: string, kind?: string) =>
+  plugin.extract({
+    path: 'en.ts',
+    text,
+    select: { name: 'en', member: path, ...(part && { part }), ...(kind && { kind }) } as never,
+  });
+
+describe('§9 Compatibility: a selector without a member', () => {
+  it('keeps the hash of every earlier form', () => {
+    expect(extract(FN, 'abc')).toEqual([
+      '2b16cb02474fff10c6e4fabf0fab7ecc53d2138215d89d256abaf4b85130a1e6',
+    ]);
+    expect(extract(FN, { name: 'abc', kind: 'function', part: 'source' })).toEqual([sha(FN)]);
+    expect(parseSelect('abc')).toEqual({ select: 'abc' });
+    expect(parseSelect('kind=function,name=abc')).toEqual({
+      select: { kind: 'function', name: 'abc' },
+    });
+  });
+});
+
+describe('§6.3 Members and §8.3 ExtractMember', () => {
+  it('hashes the property of a nested key, key and value, and nothing else', () => {
+    const content = (text: string, path: string) => member(text, path).parts![0]!.content;
+    expect(content(EN, 'toolbar.publish')).toBe('publish: "Publish"');
+    expect(content(EN.replace('Save draft', 'Save'), 'toolbar.publish')).toBe('publish: "Publish"');
+    expect(content(EN.replace('Alignment', 'Align'), 'toolbar.publish')).toBe('publish: "Publish"');
+    expect(content(EN, 'toolbar.publish')).not.toBe(
+      content(EN.replace('"Publish"', '"Send"'), 'toolbar.publish'),
+    );
+  });
+
+  it('selects a nested object as a whole', () => {
+    expect(member(EN, 'settings').parts![0]!.content).toBe(
+      'settings: {\n    alignment: "Alignment",\n  }',
+    );
+  });
+
+  it('reports the declaration, the path and the lines of the member', () => {
+    expect(member(EN, 'toolbar.publish').parts![0]).toMatchObject({
+      focus: 'variable en toolbar.publish (shape)',
+      lines: { start: 4, end: 4 },
+    });
+  });
+
+  it('peels as, satisfies and parentheses, and takes a quoted key as its text', () => {
+    const quoted = 'export const en = ({ "a b": 1, 2: 3 } satisfies object);';
+    expect(member(quoted, 'a b').parts![0]!.content).toBe('"a b": 1');
+    expect(member(quoted, '2').parts![0]!.content).toBe('2: 3');
+  });
+
+  it('takes a dot in a quoted key with an escape', () => {
+    const text = 'export const en = { "a.b": { c: 1 } };';
+    expect(member(text, 'a\\.b.c').parts![0]!.content).toBe('c: 1');
+    expect(member(text, 'a.b').diagnostics![0]!.code).toBe('member-not-found');
+  });
+
+  it('does not select a computed key, a spread or a member that comes from one', () => {
+    const text = 'const k = "x";\nexport const en = { ...rest, [k]: 1, y: 2 };';
+    expect(member(text, 'x').diagnostics![0]!.message).toContain('nearest: y (line 2)');
+    expect(member(text, 'y').parts).toHaveLength(1);
+  });
+
+  it('elides a function body in the shape, and keeps it in the source', () => {
+    const text =
+      'export const en = { go(a: string) { return a; }, run: (b) => b + 1, n: { f() {} } };';
+    expect(member(text, 'go').parts![0]!.content).toBe('go(a: string) ');
+    expect(member(text, 'go', 'source').parts![0]!.content).toBe('go(a: string) { return a; }');
+    expect(member(text, 'run').parts![0]!.content).toBe('run: (b) => ');
+    expect(member(text, 'n').parts![0]!.content).toBe('n: { f() {} }');
+  });
+
+  it('selects the members of a class and of an interface', () => {
+    const cls =
+      'export class en {\n  title = "T";\n  get size() { return 1; }\n  static { init(); }\n}';
+    expect(member(cls, 'title').parts![0]!.content).toBe('title = "T";');
+    expect(member(cls, 'size').parts![0]!.content).toBe('get size() ');
+    const iface = 'export interface en { a: { b: string }; c(): void }';
+    expect(member(iface, 'a.b').parts![0]!.content).toBe('b: string');
+    expect(member(iface, 'c').parts![0]!.content).toBe('c(): void');
+  });
+
+  it('names the nearest members of a mistyped one, and every level of the path', () => {
+    expect(member(EN, 'toolbar.publsh').diagnostics).toEqual([
+      {
+        severity: 'warning',
+        code: 'member-not-found',
+        message:
+          'No member named "toolbar.publsh" in variable en; nearest: toolbar.publish (line 4).',
+      },
+    ]);
+    expect(member(EN, 'toolbr.publish').diagnostics![0]!.message).toBe(
+      'No member named "toolbr.publish" in variable en; nearest: toolbar (line 2).',
+    );
+  });
+
+  it('lists the first members when none is near, and says when there are none', () => {
+    expect(member(EN, 'zzzzzzzz').diagnostics![0]!.message).toBe(
+      'No member named "zzzzzzzz" in variable en; the declaration has: toolbar (line 2), settings (line 6).',
+    );
+    expect(member(EN, 'toolbar.publish.x').diagnostics![0]!.message).toBe(
+      'No member named "toolbar.publish.x" in variable en; "toolbar.publish" has no selectable members.',
+    );
+    expect(
+      plugin.extract({
+        path: 'a.ts',
+        text: 'function en() {}',
+        select: { name: 'en', member: 'a' },
+      }).diagnostics![0]!.message,
+    ).toContain('the declaration has no selectable members');
+  });
+
+  it('is an error for a key written twice, and a missing declaration stays NotFound', () => {
+    expect(errorOf('export const en = { a: 1, a: 2 };', { name: 'en', member: 'a' })).toContain(
+      'line 1, line 1',
+    );
+    expect(
+      plugin.extract({ path: 'a.ts', text: EN, select: { name: 'nope', member: 'a' } })
+        .diagnostics![0]!.code,
+    ).toBe('declaration-not-found');
+  });
+});

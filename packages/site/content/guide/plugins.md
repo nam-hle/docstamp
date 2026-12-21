@@ -59,7 +59,7 @@ described in [Declare dependencies](/guide/declare#depend-on-one-value-of-a-json
 - [Markdown plugin](/plugins/markdown): a section of a Markdown file, by its heading
   ([specification](/plugins/markdown-spec)).
 - [JavaScript plugin](/plugins/js): a top-level declaration of a JavaScript or TypeScript file, by
-  its name ([specification](/plugins/js-spec)).
+  its name, or one member of it, such as a key of an object of UI strings ([specification](/plugins/js-spec)).
 - [AsciiDoc plugin](/plugins/asciidoc): a section of an AsciiDoc file, by its title or its anchor
   ([specification](/plugins/asciidoc-spec)).
 

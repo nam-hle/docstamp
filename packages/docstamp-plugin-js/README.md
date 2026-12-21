@@ -66,6 +66,14 @@ The report names the declaration, its part and its lines because this plugin ret
   and `'api.ts:name=createUser,part=source'`. The keys are the fields above, in any order, and a
   pair list is the object form, not the bare name. Write `\,`, `\=` and `\\` for a comma, an
   equals sign and a backslash in a value ([SPEC §4.1](SPEC.md#41-parseselect)).
+- `select: { name: 'en', member: 'toolbar.publish' }` names one member of the declaration (shorthand
+  `'src/i18n/en.ts:name=en,member=toolbar.publish'`): a property of an object literal, a member of a
+  class or of an interface, through nested object literals. A doc that quotes one UI string then
+  goes stale for that entry only. A member is hashed as its own text (key and value, with
+  function bodies left out unless `part: 'source'`), so `member: 'settings'` takes the whole nested
+  object. A key that holds a dot is written `\.`; computed keys and spreads cannot be selected. A
+  member that is not there is `E_SELECT_NOT_FOUND`, with the nearest member names
+  ([SPEC §6.3](SPEC.md#63-members), [§8.3](SPEC.md#83-extractmember)).
 - A name shared by two declarations (a function and an interface of the same name) is
   an `E_SELECT` whose message names both kinds and lines: add `kind`. A name that is not declared is `E_SELECT_NOT_FOUND`, with a warning naming the declarations that exist (another kind, or a near name).
 - Overload signatures and their implementation are one declaration.
@@ -81,7 +89,7 @@ comments inside the declaration count; the code that runs does not. With `part: 
 byte counts.
 
 - Only top-level declarations can be selected, including `export` and `export default` forms.
-  Members of a class or interface are part of their declaration.
+  Without `member`, the members of a class or interface are part of their declaration.
 - Line endings are normalized, so CRLF and LF hash the same.
 
 The full contract is [SPEC.md](SPEC.md). The plugin parses with
