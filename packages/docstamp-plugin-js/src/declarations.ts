@@ -7,6 +7,8 @@ export interface Declaration {
   readonly statement: Statement;
   readonly index: number;
   readonly signature: boolean;
+  readonly node: Declared;
+  readonly declarator?: Declarator;
 }
 
 export interface Group {
@@ -17,6 +19,10 @@ export interface Group {
 
 type Declared = NonNullable<Extract<Statement, { declaration?: unknown }>['declaration']>;
 type ModuleId = Extract<Statement, { type: 'TSModuleDeclaration' }>['id'];
+export type Declarator = Extract<
+  Statement,
+  { type: 'VariableDeclaration' }
+>['declarations'][number];
 
 // SPEC §6.1: an export wraps the declaration it names
 export const unwrap = (statement: Statement): Statement | Declared =>
@@ -31,9 +37,10 @@ const found = (
   kind: Kind,
   name: string,
   statement: Statement,
+  node: Declared,
   index: number,
   signature = false,
-): Declaration => ({ kind, name, statement, index, signature });
+): Declaration => ({ kind, name, statement, node, index, signature });
 
 // SPEC §6.1
 export function declarations(statements: readonly Statement[]): Declaration[] {
@@ -41,23 +48,23 @@ export function declarations(statements: readonly Statement[]): Declaration[] {
     const node = unwrap(statement);
     switch (node.type) {
       case 'FunctionDeclaration':
-        return [found('function', node.id?.name ?? 'default', statement, index)];
+        return [found('function', node.id?.name ?? 'default', statement, node, index)];
       case 'TSDeclareFunction':
-        return [found('function', node.id?.name ?? 'default', statement, index, true)];
+        return [found('function', node.id?.name ?? 'default', statement, node, index, true)];
       case 'ClassDeclaration':
-        return [found('class', node.id?.name ?? 'default', statement, index)];
+        return [found('class', node.id?.name ?? 'default', statement, node, index)];
       case 'TSInterfaceDeclaration':
-        return [found('interface', node.id.name, statement, index)];
+        return [found('interface', node.id.name, statement, node, index)];
       case 'TSTypeAliasDeclaration':
-        return [found('type', node.id.name, statement, index)];
+        return [found('type', node.id.name, statement, node, index)];
       case 'TSEnumDeclaration':
-        return [found('enum', node.id.name, statement, index)];
+        return [found('enum', node.id.name, statement, node, index)];
       case 'TSModuleDeclaration':
-        return [found('namespace', moduleName(node.id), statement, index)];
+        return [found('namespace', moduleName(node.id), statement, node, index)];
       case 'VariableDeclaration':
         return node.declarations.flatMap((declarator) =>
           declarator.id.type === 'Identifier'
-            ? [found('variable', declarator.id.name, statement, index)]
+            ? [{ ...found('variable', declarator.id.name, statement, node, index), declarator }]
             : [],
         );
       default:

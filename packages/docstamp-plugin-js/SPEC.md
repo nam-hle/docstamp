@@ -12,14 +12,19 @@ by its kind and name, so a doc that describes `createUser` goes stale when its p
 not when its body is refactored. It parses with `@babel/parser` only to find declarations, their
 bodies and their boundaries; it hashes source text, never a rendering or a type-checked meaning.
 
-Only declarations at the top level of the file are selectable. Members of a class or a namespace are
-part of the shape of the declaration that holds them (§7.2) but cannot be selected alone.
+Only declarations at the top level of the file are selectable. A selector that has a `member` goes one
+step further and names a *member* of the declaration: a property of an object literal, a member of a
+class or of an interface, at any depth through object literals and type literals (§6.3), so a doc that
+quotes one UI string depends on that entry, not on the whole object. Without a `member`, the members of
+a class or a namespace are part of the shape of the declaration that holds them (§7.2).
 
 ## 2 Terms
 
 - *Statement*: a top-level statement of the program (§5).
 - *Declaration*: a { `[[Kind]]`, `[[Name]]`, `[[Statement]]` } found in a Statement (§6).
 - *Group*: the Declarations that are selected together: a function and its overloads (§6.2).
+- *Member*: a { `[[Key]]`, `[[Node]]` } found in the object literal, class or interface of a
+  Declaration, or in the object literal or type literal that a Member holds (§6.3).
 - *Shape*: the source text of a Statement without the bodies of its functions (§7.2).
 - *Selector*: the `select` value of a dependency (§4).
 
@@ -27,21 +32,30 @@ part of the shape of the declaration that holds them (§7.2) but cannot be selec
 
 The default export is a docstamp plugin (SPEC §8.7) with `name` `docstamp-plugin-js`, `apiVersion` 1
 and `files` « `**/*.js`, `**/*.mjs`, `**/*.cjs`, `**/*.jsx`, `**/*.ts`, `**/*.mts`, `**/*.cts`,
-`**/*.tsx` ». Its `extract` is `Extract` (§8), its `validateSelect` is `ValidateSelect` (§8.1), its `parseSelect` is `ParseSelect` (§4.1) and its `meta.schema` (SPEC §8.7 Select Schema) is { `type`: « `string`, `object` », `minLength`: 1, `required`: « `name` », `properties`: { `name`: { `type`: `string`, `minLength`: 1 }, `kind`: { `enum`: « `function`, `class`, `interface`, `type`, `enum`, `variable`, `namespace` » }, `part`: { `enum`: « `shape`, `source` » } }, `additionalProperties`: `false` }: it names the shape of §4 step 2 and the values of step 5, so docstamp refuses another key, a kind or a part that is not listed before `ValidateSelect` runs.
+`**/*.tsx` ». Its `extract` is `Extract` (§8), its `validateSelect` is `ValidateSelect` (§8.1), its `parseSelect` is `ParseSelect` (§4.1) and its `meta.schema` (SPEC §8.7 Select Schema) is { `type`: « `string`, `object` », `minLength`: 1, `required`: « `name` », `properties`: { `name`: { `type`: `string`, `minLength`: 1 }, `kind`: { `enum`: « `function`, `class`, `interface`, `type`, `enum`, `variable`, `namespace` » }, `part`: { `enum`: « `shape`, `source` » }, `member`: { `type`: `string`, `minLength`: 1 } }, `additionalProperties`: `false` }: it names the shape of §4 step 2 and the values of step 5, so docstamp refuses another key, a kind or a part that is not listed before `ValidateSelect` runs.
 
 ## 4 Selector
 
 `ParseSelector(v)` returns { `[[Name]]`: a String, `[[Kind]]`: a Kind or *none*, `[[Part]]`: `shape` or
-`source` }, or raises:
+`source`, `[[Member]]`: a List of Strings or *none* }, or raises:
 
-1. If *v* is a String, let *name* be *v*, *kind* *none* and *part* `shape`.
-2. Else if *v* is a Map whose keys are all `name`, `kind` or `part`, let *name*, *kind* and *part* be
-   its values, *kind* being *none* and *part* being `shape` when absent.
+1. If *v* is a String, let *name* be *v*, *kind* *none*, *part* `shape` and *member* *none*.
+2. Else if *v* is a Map whose keys are all `name`, `kind`, `part` or `member`, let *name*, *kind*,
+   *part* and *member* be its values, *kind* and *member* being *none* and *part* being `shape` when
+   absent.
 3. Otherwise raise.
 4. Remove from *name* its leading and trailing U+0020 and U+0009. Raise if *name* is not a String or
    is empty.
 5. Raise unless *kind* is *none* or one of `function`, `class`, `interface`, `type`, `enum`,
    `variable`, `namespace`, and *part* is `shape` or `source`.
+6. If *member* is not *none*, raise if it is not a String. Split it into *segments* at each `.` that
+   is not escaped, an escape being a `\` before `.` or `\`, which stands for that character (any other
+   `\` is literal), and raise if there is an empty segment. `[[Member]]` is *segments*; the blanks of a
+   segment are kept, because a key may hold them.
+
+A *member path* is *segments* read as `a.b.c`: the key `a` of the Declaration, then the key `b` of
+that Member, and so on. A key that holds a `.` is written `\.` (`"a.b"` is `a\.b`), and one that holds a
+`\` is written `\\`.
 
 ### 4.1 ParseSelect
 
@@ -56,11 +70,15 @@ in one linear pass:
    escapes resolved, a String, unless it is empty.
 3. Otherwise return `{ select: m }`, *m* the Map of the pairs, each value a String, or
    `{ diagnostics: « d » }`, *d* an `error` with the code `invalid-selector`, for an empty *raw*, an
-   item without `=` among several, a key that is not `name`, `kind` or `part`, or a key written twice.
+   item without `=` among several, a key that is not `name`, `kind`, `part` or `member`, or a key written
+   twice.
 
 `src/api.ts:createUser` is the String `createUser`, `src/api.ts:kind=interface,name=User` is the Map
-`{ kind: interface, name: User }` and `src/api.ts:name=createUser,part=source` is
-`{ name: createUser, part: source }`; the keys are the fields of §4, in any order. A value that is not
+`{ kind: interface, name: User }`, `src/api.ts:name=createUser,part=source` is
+`{ name: createUser, part: source }` and `src/i18n/en.ts:name=en,member=toolbar.publish` is
+`{ name: en, member: toolbar.publish }`; the keys are the fields of §4, in any order. Step 1 resolves
+only `\,`, `\=` and `\\`, so `\.` of a member path (§4 step 6) reaches `ParseSelector` as written, and
+a literal `\` in a key is `\\\\` in the shorthand. A value that is not
 valid for its key (`kind=method`) is not judged here: `meta.schema` refuses it (§3). The String and a
 one-pair Map are different `select` values, as `createUser` and `{ name: createUser }` are, so their
 hashes differ.
@@ -116,6 +134,26 @@ Declaration is a Group of its own. The Group's `[[Statements]]` are those of its
 NOTE: This makes the overload signatures and the implementation of a function one match, so a
 documented overloaded function is one dependency.
 
+### 6.3 Members
+
+`Members(declaration)` returns the List of Members of a Declaration in source order, and
+`Members(member)` those of a Member. The *container* gives them:
+
+| Holder | Container | Members |
+|---|---|---|
+| `variable` Declaration | the initializer, once `as`, `satisfies`, `!`, `<T>` and parentheses are peeled, if it is an object literal | its properties and methods |
+| `class` Declaration | its body | its properties, methods, accessors and its constructor |
+| `interface` Declaration | its body | its property and method signatures |
+| property of an object literal or of a class | its value, peeled the same way, if it is an object literal | its properties and methods |
+| property signature | its type annotation, if it is a type literal | its property and method signatures |
+
+Any other holder has no Members. A Member has the `[[Key]]` of its key: the name of an identifier, the
+value of a string literal or the text of a number literal (`1` for `1`). A computed key, a private
+name, a spread, an index signature, a call signature and a static block give no Member.
+
+NOTE: A computed key and a spread cannot be selected, because their key is a run-time value, so a
+member that comes from a spread is not found; a `"key"` and a `key` are the same Member.
+
 ## 7 Parts
 
 ### 7.1 Source
@@ -140,6 +178,19 @@ initializer of a constant that is not a function and the initializer of a class 
 NOTE: The text keeps its comments, white space and punctuation: a changed parameter name, type,
 modifier, decorator or `export` is a change; a changed body is not.
 
+### 7.3 Member parts
+
+`MemberSource(member)` is the text of *source* of the Member's node as the parser bounds it: from its
+decorators, modifiers and key to the end of its value, without the `,` that follows a property of an
+object literal; a class property keeps its own `;`.
+`MemberShape(member)` is the same text with the *elided* range removed, which is: the body of a method,
+constructor or accessor; for a property of an object literal, the body (block or expression) of its
+value if that is an arrow function or a function expression. Nothing else is elided: the value of a
+string, of a nested object literal and of a class property is its own shape, as in §7.2.
+
+NOTE: `part` has the meaning it has for a declaration. For a string or a number the two parts are the
+same text.
+
 ## 8 Extract
 
 `Extract({ path, text, select })` returns { `parts`, `diagnostics` }:
@@ -152,7 +203,9 @@ modifier, decorator or `export` is a change; a changed body is not.
 4. If *matches* is empty, return `NotFound` (§8.2). If it has more than one Group, return
    `{ diagnostics: « d » }`, *d* an `error` whose message names the kind and the line of each Group
    and says to add a `kind` or to rename one of them.
-5. Otherwise return `{ parts: « p » }`, *p* the Part { `content`: `Source` (when `selector.[[Part]]`
+5. If `selector.[[Member]]` is not *none*, let *group* be the one match and return `ExtractMember`
+   (§8.3).
+6. Otherwise return `{ parts: « p » }`, *p* the Part { `content`: `Source` (when `selector.[[Part]]`
    is `source`) or `Shape` (when it is `shape`) of the match, `focus`: `<kind> <name> (<part>)`
    (`function createUser (shape)`), `lines`: { `start`, `end` } }, `start` the line where the
    first Statement of the Group starts and `end` the line where its last Statement ends, counted in
@@ -178,6 +231,7 @@ Every Diagnostic of this Plugin has a code (SPEC §8.7 step 3), stable across ve
 | `unparsable-file` | `error` | §4 NOTE, in `Extract` step 1 when `Parse` raises |
 | `ambiguous-name` | `error` | `Extract` step 4, more than one Group selected |
 | `declaration-not-found` | `warning` | `NotFound`, no Group selected |
+| `member-not-found` | `warning` | `NotFoundMember`, no Member selected |
 
 ### 8.2 NotFound
 
@@ -198,10 +252,50 @@ prints *d* with it. Its `message` is one line, names the selector as written (`N
 The message holds no path and no code point below U+0020 (each is replaced by U+0020), so the same
 file gives the same message on every machine.
 
+### 8.3 ExtractMember
+
+`ExtractMember(selector, group)` walks the member path from the Declaration of *group* (the one
+Declaration of its Statement that `Declarations` found; a function Group has none):
+
+1. Let *level* be `Members(declaration)` (§6.3), and *walked* the empty List.
+2. For each *key* of `selector.[[Member]]`, in order: let *found* be the Members of *level* whose
+   `[[Key]]` is *key*. If *found* is empty, return `NotFoundMember` (§8.4) with *walked*, *level* and
+   *key*. If it has more than one Member (two properties of one key, a method and its overloads, a
+   getter and a setter), return `{ diagnostics: « d » }`, *d* an `error` with the code `ambiguous-name`
+   whose message names the path and the line of each and says to rename one of them. Otherwise append
+   *key* to *walked*, let *member* be the one Member and, unless *key* is the last, let *level* be
+   `Members(member)`.
+3. Return `{ parts: « p » }`, *p* the Part { `content`: `MemberSource` (when `selector.[[Part]]` is
+   `source`) or `MemberShape` (when it is `shape`) of *member*, `focus`: `<kind> <name> <path>
+   (<part>)` (`variable en toolbar.publish (shape)`), `lines`: { `start`, `end` } } the lines of the
+   Member's node.
+
+NOTE: The `kind` of a selector filters the Declaration, as for a selector without a `member`, and a
+`part` of `shape` is the default. The Part holds the Member alone: a change elsewhere in the object,
+the declaration's `export`, and a sibling's value leave its hash as it was.
+
+### 8.4 NotFoundMember
+
+`NotFoundMember(selector, walked, level, key)`, *key* being the one that `level` lacks, returns `{ diagnostics: « d » }`, *d* a `warning` with the
+code `member-not-found` and no part, so docstamp raises `E_SELECT_NOT_FOUND`. Its `message` is one
+line and names the whole `selector.[[Member]]` as written (`No member named "toolbar.publsh" in variable en`) and the
+first of these that applies, each Member written `<path> (line <n>)`, its path being *walked* and its
+key, in the order of the holder:
+
+1. *level* is empty: the holder, `"<walked>"` or the declaration, has no selectable members.
+2. Some Member of *level* has a key within the edit distance of §8.2 rule 3 of *key*, or equal to it but
+   for case: the nearest, at most 5, as `nearest: ...`.
+3. Otherwise the first 10 Members of *level*, then `and <n> more` if there are others.
+
+The message holds no path of the file and no code point below U+0020, as §8.2 says.
+
 ## 9 Compatibility
 
 The hash of a declaration is part of the Dependency Hash of every file that depends on it, so a change
 to what `Shape` or `Source` contain, to which Declarations exist or are grouped, to the selector forms of
-§4, to `files` or `meta.schema` in §3, or to what §4.1 returns for a *raw* is breaking. So is a parser upgrade that changes where a Statement or a body
+§4, to `files` or `meta.schema` in §3, or to what §4.1 returns for a *raw* is breaking. Adding the
+optional `member` key is not: a selector without it is read, selects and hashes as before, because
+`ParseSelect` returns the same `select` and `Extract` the same Part for it, and a `member` is a new
+`select` value that no earlier lock holds. So is a parser upgrade that changes where a Statement or a body
 starts or ends. Removing or renaming a code of §8.1 is breaking for those who act on it; adding one
 is not.

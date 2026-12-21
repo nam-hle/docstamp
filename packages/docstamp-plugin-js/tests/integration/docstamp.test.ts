@@ -192,4 +192,28 @@ describe('§8 the plugin through the docstamp CLI', () => {
     expect(result.exit).toBe(2);
     expect(result.stderr).toContain('invalid-selector');
   });
+
+  it('§8.3 goes stale only for the member a doc depends on', () => {
+    const strings = [
+      'export const en = {',
+      '  toolbar: { publish: "Publish" },',
+      '  settings: { alignment: "Alignment" },',
+      '};',
+      '',
+    ].join('\n');
+    const { run, write } = repository("'api.ts:name=en,member=toolbar.publish'", strings);
+    expect(run('update', 'CLAUDE.md').exit).toBe(0);
+    write('api.ts', strings.replace('Alignment', 'Align'));
+    expect(run().exit).toBe(0);
+    write('api.ts', strings.replace('"Publish"', '"Send"'));
+    expect(run().exit).toBe(1);
+  });
+
+  it('§8.4 reports a mistyped member as E_SELECT_NOT_FOUND with the nearest names', () => {
+    const strings = 'export const en = { toolbar: { publish: "Publish" } };\n';
+    const result = repository("'api.ts:name=en,member=toolbar.publsh'", strings).run();
+    expect(result.exit).toBe(2);
+    expect(result.stderr).toContain('E_SELECT_NOT_FOUND');
+    expect(result.stderr).toContain('nearest: toolbar.publish (line 1)');
+  });
 });
