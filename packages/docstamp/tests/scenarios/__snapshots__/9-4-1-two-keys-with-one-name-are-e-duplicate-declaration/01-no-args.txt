@@ -1,0 +1,5 @@
+$ docstamp
+exit: 2
+--- stdout ---
+--- stderr ---
+error: E_DUPLICATE_DECLARATION: a:b: Declare the file once: remove its entry under "files", its docstamp block or the rule that also declares it.

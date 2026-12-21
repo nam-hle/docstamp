@@ -31,7 +31,7 @@ Options:
                 were left out; 0 prints all. The exit code and --json are not limited.
   --cwd <dir>   Act as if run from <dir>: the root is searched upward from it, and file arguments
                 are resolved against it.
-  <file>...     Check only these stamped files.
+  <file>...     Check only these stamped files, or parts of a file named path:selector (quote it).
   -h, --help    Print this page.
 
 Reads:

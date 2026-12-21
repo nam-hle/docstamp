@@ -108,7 +108,9 @@ apply after `--`, nor to a command word in a later position.
 2. Let *problems* be an empty List. For each *arg*: let *path* be `ToRepoPath(arg, cwd, root)`.
    If that fails, collect `E_USAGE` with `[[Subject]]` *arg* into *problems*, its `[[Message]]`
    saying how *arg* was resolved, as §13.8 step 3 does. Otherwise, if no Result has `[[File]]`
-   equal to *path*, collect `E_UNKNOWN_FILE` with `[[Subject]]` *arg* into *problems*.
+   equal to *path*, collect `E_UNKNOWN_FILE` with `[[Subject]]` *arg* into *problems*; when the
+   `[[File]]` of a Result is *path*, `:` and some text, its `[[Message]]` names up to three of
+   them, as the Part Keys of that document (§9.4.1).
 3. If *problems* is not empty, raise *problems*.
 4. Return the Results whose `[[File]]` was named, in path order without duplicates.
 
@@ -138,8 +140,8 @@ happens.
 3. If the result is not *root* followed by `/` and at least one segment, fail.
 4. Return the remainder after *root* and `/`, converted to NFC. Fail if it is not a RepoPath.
 
-No case folding is applied: the argument must equal the key under `files`, or the RepoPath of an
-inline file.
+No case folding is applied: the argument must equal the name of the Declaration (§9.4.1: the key
+under `files`, which for a Part Key is `path:selector`), or the RepoPath of an inline file.
 
 When `ToRepoPath` fails, the argument is wrong for this working directory and Root, whatever
 file it names: every command raises `E_USAGE` for it (§13.3 step 2, §13.8 step 3, §13.10 step 2).
@@ -408,7 +410,8 @@ own chain, the argument included: it is listed once, marked, and not followed. A
 by another chain that is not a cycle (*repeated*) is listed, marked, and not followed again, so the
 output is finite and its size at most the number of stamped files per argument. The order is the
 path order of §13.8 step 4.2 at each level, depth first, so it is deterministic. There is no depth
-option.
+option. A Part Declaration (§9.4.1) is listed under its name, never as a dependent of its own
+document, and the walk goes on with the dependents of its document.
 
 NOTE: `DirectFirstTree` exists so that a text tree read top-down never hides a direct dependent:
 with A depending on the argument, B on A, and C on both the argument and B, `DependentTree` expands

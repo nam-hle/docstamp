@@ -35,6 +35,12 @@ Without one, only inline declarations exist (docstamp help inline).
 - files: required, even when empty (E_CONFIG otherwise). Maps each file, by its path from the root,
   to dependencies (a non-empty list of patterns, docstamp help patterns) and optionally use (preset
   names, docstamp help presets). Write files: {} when every file is inline.
+- A files key may name one part of a file, path:selector (docs/guide.md:Install), with its own
+  dependencies and its own lock entry, so each section of a long doc is stale and reviewed on its
+  own. The selector is read by a plugin (a Markdown heading, an AsciiDoc section; docstamp help
+  patterns). Name it in a command in quotes: docstamp update 'docs/guide.md:Install'. A section that
+  was renamed or removed is E_SELECT_NOT_FOUND, with the nearest sections; editing the section text
+  is no review. A : in a file name is written \: in a key. SPEC section 9.4.1.
 - gitignore: read the .gitignore files (default true). Ignored files are not in the universe and
   cannot be dependencies.
 - ignore: more ignore rules, in .gitignore syntax, relative to the root.

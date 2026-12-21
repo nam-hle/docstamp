@@ -25,6 +25,9 @@ optionally a description in words and the lines it occupies (§8.7).
 dependencies. The Configuration file, the Lockfile and the JSON output name it `file`, and the
 Configuration file's key for all of them `files`.
 
+**Part Key**: a key of `files` written `path:selector` (§9.4.1) that gives one part of a file, selected
+as a dependency is (§8.7), a Declaration and a LockEntry of its own.
+
 **Inline file**: a file with an inline Declaration. **Inline block**: its `docstamp` block (§5.6).
 
 **Include**: the List of patterns (§9.3) that selects the files of the Universe searched for inline

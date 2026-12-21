@@ -1,0 +1,5 @@
+$ docstamp update guide.json:preview
+exit: 0
+--- stdout ---
+written  guide.json:preview
+--- stderr ---

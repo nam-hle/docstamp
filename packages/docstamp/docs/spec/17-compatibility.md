@@ -120,6 +120,14 @@ argument), so it is breaking. The migration is to review those files and name th
 Lockfile) is unchanged.
 No Hash input, selection or Lockfile `version` changes.
 
+NOTE: A key of `files` with a `:` that is not escaped, as `notes:2024.md`, named a file of that name;
+it is now a Part Key, `notes` and the selector `2024.md` (§9.4.1), so its Declaration is `invalid`
+(`E_FILE_MISSING`, or `E_SELECT`) where it was `ok` or `stale`. The same `:` already changed
+meaning in a String of `dependencies` (the NOTE above on Shorthands), so *Verdicts* and *Formats*
+apply. The migration is to write `\:` for each `:` of the file name in the key (`notes\:2024.md`);
+its `[[File]]` is then `notes:2024.md` as before, so the LockEntry stays valid. Hash inputs, the
+Lockfile `version` and the vectors of §17.7 are unchanged.
+
 ### 17.3 Non-breaking changes
 
 The following are not breaking:
@@ -245,6 +253,13 @@ The following are not breaking:
   `use` and `origins` (§14.5) are the members Presets already added, now also present, with
   `"use": []`, on a file that gets the default Presets. Hash inputs, the pattern dialect, the
   Lockfile and its `version`, and the vectors of §17.7 are unchanged.
+- Part Keys (§9.4.1): a key of `files` written `path:selector` and the Lockfile key of its Declaration.
+  The one input that meant something else is a key with a bare `:` (§17.2 NOTE); a key without one,
+  and so every Lockfile written before, is read exactly as before. An old release reads a Part Key
+  as the RepoPath it also is, finds no such file and reports `E_FILE_MISSING`, so a Configuration
+  file that has one never passes unnoticed on one. Hash inputs (the Dependency Hash of a part is
+  that of its own dependencies), the pattern dialect, the Lockfile and its `version`, the members of
+  `--json` and the vectors of §17.7 are unchanged.
 - a bug fix whose previous behavior contradicted this specification, unless it changes a Dependency
   Hash or the selection of dependencies (§17.4): a Lockfile records the value the previous release
   computed, so such a fix is breaking.

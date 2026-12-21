@@ -51,6 +51,25 @@ STALE    CLAUDE.md  (content-changed)
 YAML-only or frontmatter-only repository needs a `docstamp.config.ts` with `defineConfig` and the plugin
 imported, as above, to use a plugin ([SPEC §9.5](/spec/configuration-file#95-script-carriers)).
 
+## Stamp one section of a doc
+
+The same selector can name the part of a doc that has the dependencies. A long guide whose sections
+describe different code then gets one declaration and one lock entry per section, instead of one for
+the whole file, so a change to `src/preview` stales only the `Preview` section, and `update` records
+a review of that section alone:
+
+```yaml
+files:
+  docs/editor-guide.md:Insert an Element:
+    dependencies: [src/editor/insert.ts]
+  docs/editor-guide.md:Preview:
+    dependencies: ["src/preview/**"]
+```
+
+Name a section in a command by its whole key, quoted: `docstamp update 'docs/editor-guide.md:Preview'`.
+Editing the section's own text is not a review, and a renamed or removed section is an error that
+names the nearest ones ([SPEC §9.4.1](/spec/configuration-file#941-part-keys)).
+
 ## Ready-made plugins
 
 Three plugins live in this repository, and docstamp itself ships only the JSON and YAML plugins

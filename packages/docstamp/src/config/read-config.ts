@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { Raised, diag } from '../core/diagnostics.ts';
 import { comparePaths } from '../core/order.ts';
 import { closestKey, unknownKeyMessage } from '../core/did-you-mean.ts';
-import { isRepoPath } from '../core/repo-path.ts';
+import { readKey } from '../core/part.ts';
 import type { Declaration, Config, Diagnostic, Rule } from '../core/types.ts';
 import type { Host } from '../host/host.ts';
 import { parsePattern } from '../pattern/parse.ts';
@@ -97,15 +97,21 @@ function collectDeclaration(
   attached: Diagnostic[],
   out: Declaration[],
 ): void {
-  if (!isRepoPath(key)) {
+  const read = readKey(key);
+  if (read === null) {
     fatal.push(diag('E_CONFIG', { subject: key }));
+    return;
+  }
+  const { file } = read;
+  if (out.some((d) => d.file === file)) {
+    fatal.push(diag('E_DUPLICATE_DECLARATION', { file }));
     return;
   }
   const items = isMap(value) ? value.get('dependencies') : undefined;
   // §9.3 step 8.1, §8.7: Strings are Patterns, Maps are Selected Dependencies
   const entries = Array.isArray(items) ? items.filter((item) => typeof item !== 'string') : [];
   if (!isMap(value) || !Array.isArray(items) || items.length === 0 || !entries.every(isMap)) {
-    fatal.push(diag('E_CONFIG', { file: key, ...optional(missingMessage(value, items)) }));
+    fatal.push(diag('E_CONFIG', { file, ...optional(missingMessage(value, items)) }));
     return;
   }
   const strings = items.filter((item) => typeof item === 'string');
@@ -113,41 +119,42 @@ function collectDeclaration(
   const shorthands = strings.filter((item) => splitDependency(item) !== null).map(parseShorthand);
   for (const shorthand of shorthands) {
     if (typeof shorthand !== 'string') continue;
-    fatal.push(diag('E_CONFIG', { file: key, subject: 'dependencies', message: shorthand }));
+    fatal.push(diag('E_CONFIG', { file, subject: 'dependencies', message: shorthand }));
   }
   const selected = entries.map(parseSelected);
   if (!selected.every((entry) => entry !== null)) {
     const message = SELECTED_MESSAGE;
-    fatal.push(diag('E_CONFIG', { file: key, subject: 'dependencies', message }));
+    fatal.push(diag('E_CONFIG', { file, subject: 'dependencies', message }));
     return;
   }
   const use = value.get('use');
   // §9.3 step 8.3: an empty `use` opts out of the default Presets, so it needs some
   if (use !== undefined && !isNameList(use)) {
-    fatal.push(diag('E_CONFIG', { file: key, subject: 'use' }));
+    fatal.push(diag('E_CONFIG', { file, subject: 'use' }));
   } else if (use !== undefined && use.length === 0 && !defaults) {
-    fatal.push(diag('E_CONFIG', { file: key, subject: 'use', message: EMPTY_USE_MESSAGE }));
+    fatal.push(diag('E_CONFIG', { file, subject: 'use', message: EMPTY_USE_MESSAGE }));
   }
   for (const k of value.keys()) {
     if (k !== 'dependencies' && k !== 'use') {
       const message =
         k === 'covers' ? 'Rename "covers" to "dependencies".' : unknownKeyMessage(k, FILE_KEYS);
-      fatal.push(diag('E_UNKNOWN_KEY', { file: key, subject: k, ...optional(message) }));
+      fatal.push(diag('E_UNKNOWN_KEY', { file, subject: k, ...optional(message) }));
     }
   }
   for (const pattern of dependencies) {
     if (!parsePattern(pattern)) {
-      attached.push(diag('E_PATTERN', { file: key, subject: pattern }));
+      attached.push(diag('E_PATTERN', { file, subject: pattern }));
     }
   }
   out.push({
-    file: key,
+    file,
     dependencies,
     ...(selected.length > 0 ? { selected: dedupeSelected(selected) } : {}),
     ...(shorthands.length > 0
       ? { shorthands: shorthands.filter((s) => typeof s !== 'string') }
       : {}),
     ...(isStrings(use) ? { use } : {}),
+    ...(read.part === undefined ? {} : { part: read.part }),
   });
 }
 

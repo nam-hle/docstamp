@@ -1,5 +1,5 @@
 import { readConfig } from '../config/read-config.ts';
-import { resolveShorthands } from '../config/shorthand.ts';
+import { resolveSelector, resolveShorthands } from '../config/shorthand.ts';
 import { Raised, diag } from '../core/diagnostics.ts';
 import { comparePaths } from '../core/order.ts';
 import type { Declaration, Diagnostic } from '../core/types.ts';
@@ -9,6 +9,22 @@ import { expandRules } from '../engine/rules.ts';
 import { readInline } from '../inline/read-inline.ts';
 import type { DocstampPlugin } from '../plugin/types.ts';
 import { computeUniverse, type Universe } from '../universe/walk.ts';
+
+// SPEC §12.2 step 5: the selector of a Part Declaration, resolved like a Shorthand
+function withPartSelect(
+  declaration: Declaration,
+  plugins: readonly DocstampPlugin[],
+  problems: Diagnostic[],
+): Declaration {
+  const { part } = declaration;
+  if (part === undefined) return declaration;
+  const result = resolveSelector(plugins, declaration.file, part);
+  if ('problems' in result) {
+    problems.push(...result.problems);
+    return declaration;
+  }
+  return { ...declaration, part: { ...part, select: result.select } };
+}
 
 export interface Workspace {
   universe: Universe;
@@ -66,7 +82,7 @@ export function loadWorkspace(host: Host, root: string): Workspace {
   const resolved = declarations.map((d) => {
     const result = resolveShorthands(d, plugins);
     unresolved.push(...result.problems);
-    return result.declaration;
+    return withPartSelect(result.declaration, plugins, unresolved);
   });
   return {
     universe,

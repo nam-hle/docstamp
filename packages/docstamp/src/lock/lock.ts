@@ -3,7 +3,7 @@ import { parseStrictYaml, type YamlMap, type YamlValue } from '../config/yaml-pr
 import { Raised, diag } from '../core/diagnostics.ts';
 import { sortPaths } from '../core/order.ts';
 import { quote } from '../core/quote.ts';
-import { isRepoPath } from '../core/repo-path.ts';
+import { isLockKey } from '../core/part.ts';
 import type { Lock } from '../core/types.ts';
 import type { Host } from '../host/host.ts';
 
@@ -75,7 +75,7 @@ export function parseLock(bytes: Buffer): Lock {
   const entries = new Map<string, string>();
   for (const [file, node] of files.entries) {
     const hash = node.plainSource ?? node.value;
-    if (!isRepoPath(file) || typeof hash !== 'string' || !/^[0-9a-f]{64}$/u.test(hash)) {
+    if (!isLockKey(file) || typeof hash !== 'string' || !/^[0-9a-f]{64}$/u.test(hash)) {
       throw fail('E_LOCK');
     }
     entries.set(file, hash);

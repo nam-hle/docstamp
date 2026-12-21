@@ -4,6 +4,7 @@ import type { Change, FragmentChange, Json, Result, Shorthand } from '../core/ty
 import type { Git, RawChange } from '../host/git.ts';
 import { fragmentChanges, type FragmentProbe } from './fragments.ts';
 import { parseShorthand } from '../config/shorthand.ts';
+import { readKey } from '../core/part.ts';
 import { splitDependency } from '../pattern/split.ts';
 import { parseStrictYaml, type YamlMap, type YamlValue } from '../config/yaml-profile.ts';
 import { parseBlock } from '../inline/block.ts';
@@ -117,7 +118,11 @@ export function configuredOwnList(
 ): OwnList | null {
   const top = parseStrictYaml(text)?.value;
   const files = isYamlMap(top) ? top.entries.get('files')?.value : undefined;
-  const entry = isYamlMap(files) ? files.entries.get(file)?.value : undefined;
+  // SPEC §9.4.1: the key that reads as `file`, which is `file` itself unless it has a `\:`
+  const key = isYamlMap(files)
+    ? [...files.entries.keys()].find((k) => readKey(k)?.file === file)
+    : undefined;
+  const entry = isYamlMap(files) && key !== undefined ? files.entries.get(key)?.value : undefined;
   if (!isYamlMap(entry)) return null;
   const listed = strings(entry.entries.get('dependencies')?.value);
   const dependencies = listed?.filter((item) => splitDependency(item) === null) ?? null;

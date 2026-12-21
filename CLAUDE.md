@@ -301,6 +301,17 @@ of the canonical `path#select` (SPEC §8.7, §14.2): `depends`, `fragment` and `
 rows, and a Diagnostic subject through `Diagnostic.written` (`withWritten` in `core/diagnostics.ts`).
 It is never hashed or compared, and `--json` keeps the canonical members and adds `written`.
 
+## Part Keys
+
+A key of `files` written `path:selector` declares one part of a doc (SPEC §9.4.1). `readKey` in
+`src/core/part.ts` reads it (and `\:`), `documentOf` names the file a Declaration is about (its
+document), `partEntry` makes the part a Selected Dependency of the document. `loadWorkspace` resolves
+the selector through the plugin like a Shorthand (`withPartSelect`), `validatedSelects` checks it,
+and `evaluate` extracts the part once to prove it is still there (`probePart`), never hashing it.
+`[[File]]` is the name `path:selector`, so the Lockfile, `check <key>` and the JSON need no new
+member. Tests: `tests/unit/part-key.test.ts`, `tests/scenarios/parts.test.ts` on the builtin JSON
+plugin, and the plugins' `tests/integration/`.
+
 ## Suggest
 
 `docstamp suggest` (SPEC §12.6, §13.10) proposes a doc's `dependencies` from the paths it mentions;

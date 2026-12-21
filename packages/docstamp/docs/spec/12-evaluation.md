@@ -11,13 +11,16 @@ of §9.5 (« » when the Configuration file is not a script Carrier):
    *declaration* uses no Preset), empty `[[Reasons]]`, `[[Resolved]]` and `[[Diagnostics]]`, and
    empty `[[Current]]`.
 2. Let *problems* be a copy of *attached*, and *warnings* an empty List.
-3. If `declaration.[[File]]` does not satisfy §9.4, collect `E_FILE_MISSING` into
+3. If the document of `declaration` (§9.4.1) does not satisfy §9.4, collect `E_FILE_MISSING` into
    *problems*. (An inline file always satisfies it.)
 4. If *attached* is empty, let *resolved* and *warnings* be the result of
    `ResolveDependencies(declaration, universe)`; if it raises, add its Diagnostics, warnings
    included, to *problems*. Also, for each Selected Dependency of `declaration.[[Selected]]`, collect
    `E_EMPTY_PATTERN` per §8.7 NOTE into *problems*. Let *all* be the union of *resolved* and the
-   `[[Path]]` of the Selected Dependencies, in path order.
+   `[[Path]]` of the Selected Dependencies, in path order. If *attached* is empty, step 3 collected nothing and
+   `declaration.[[Part]]` is not none, call `Fragments` (§8.7) for the entry { its `[[Path]]`, its
+   `[[Select]]` }: add the Diagnostics it raises, warnings included, to *problems* (§9.4.1,
+   *Presence*), otherwise add its warnings to *warnings*; its Fragment is dropped.
 5. If *problems* is empty, let *current* be `DependencyHash(resolved, declaration.[[Selected]],
    plugins)` including its Fragments (§10.4 step 3); if it raises, add its Diagnostics, warnings
    included, to *problems*; otherwise add the warnings it returns to *warnings*.
@@ -73,7 +76,10 @@ raises:
    a value becomes a Selected Dependency { the Shorthand's `[[Path]]`, that value, `[[Written]]` the
    Shorthand's `[[Path]]`, `:` and `[[Raw]]` } appended to `[[Selected]]`, and the identical ones are dropped as §8.7 says; an `E_SELECT` is collected into
    *attached*. Then, for each Selected Dependency of each remaining Declaration, collect
-   `ValidateSelect` (§8.7) into *attached*.
+   `ValidateSelect` (§8.7) into *attached*. For a Part Declaration, first set
+   `[[Part]].[[Select]]` to `ResolveSelector(plugins, { [[Path]], [[Raw]] })`, collecting an
+   `E_SELECT` it returns into *attached*, and then collect `ValidateSelect` for { its `[[Path]]`,
+   that value } too (§9.4.1).
 6. If *lockPolicy* is `discard-invalid` and `ReadLock(root)` raises, let *lock* be a Lock with no
    entries. Otherwise let *lock* be `? ReadLock(root)`.
 7. Let *results* be `Evaluate(b, universe, lock, attached of b, plugins)` for each *b* of *declarations*,

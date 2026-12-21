@@ -1,0 +1,5 @@
+$ docstamp update 'guide.json:my section'
+exit: 0
+--- stdout ---
+written  "guide.json:my section"
+--- stderr ---

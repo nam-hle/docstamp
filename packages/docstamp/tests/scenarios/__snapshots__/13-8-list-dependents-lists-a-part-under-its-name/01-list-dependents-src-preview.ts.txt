@@ -1,0 +1,6 @@
+$ docstamp list-dependents src/preview.ts
+exit: 0
+--- stdout ---
+src/preview.ts
+  guide.json:preview   via src/preview.ts
+--- stderr ---

@@ -1,0 +1,6 @@
+$ docstamp update --all
+exit: 0
+--- stdout ---
+written  guide.json:insert
+written  guide.json:preview
+--- stderr ---

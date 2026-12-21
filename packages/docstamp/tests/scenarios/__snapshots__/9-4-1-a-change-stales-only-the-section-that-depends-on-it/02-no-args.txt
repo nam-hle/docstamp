@@ -1,0 +1,9 @@
+$ docstamp
+exit: 1
+--- stdout ---
+STALE    guide.json:preview  (content-changed)
+  depends   src/preview.ts
+1 ok, 1 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update guide.json:preview
+  run update only after the review, never --all just to pass; see docstamp help agents
+--- stderr ---

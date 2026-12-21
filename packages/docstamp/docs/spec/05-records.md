@@ -4,10 +4,11 @@
 
 | Field | Type | Meaning |
 |---|---|---|
-| `[[File]]` | RepoPath | |
+| `[[File]]` | RepoPath, or the name of a Part Declaration (§9.4.1) | |
 | `[[Dependencies]]` | List of String | the patterns, verbatim, in declaration order |
 | `[[Selected]]` | List of Selected Dependency | the Selected Dependencies of the file, in order of appearance (§8.7), « » when none |
 | `[[Shorthands]]` | List of Shorthand | the strings of `dependencies` that `SplitDependency` splits (§8.7), in order of appearance, « » when none; `[[Dependencies]]` does not hold them, and §12.2 step 5 resolves them into `[[Selected]]` |
+| `[[Part]]` | { `[[Path]]`, `[[Raw]]`, `[[Select]]` }, or none | a Part Declaration (§9.4.1): the document, the selector as written and the plain value (§3.5) that `ResolveSelector` made of it, none until §12.2 step 5; none for a whole-file Declaration |
 | `[[Use]]` | List of String, or none | the names in its own `use` key, in order; none when it has no `use` key (§8.6) |
 | `[[Origin]]` | `config` or `inline` | where it is declared |
 | `[[Recorded]]` | Hash, or none | inline only: the Hash recorded in the block (§5.6), none if it has no `hash` key |
@@ -39,7 +40,7 @@ NOTE: Plugins (§8.7) are not part of the Config value. They come only from a sc
 
 | Field | Type |
 |---|---|
-| `[[Entries]]` | Map from RepoPath (a file) to LockEntry |
+| `[[Entries]]` | Map from RepoPath (a file), or the name of a Part Declaration (§9.4.1), to LockEntry |
 
 A *LockEntry* is a Hash: the file's Dependency Hash (§10.4) at the last Write.
 

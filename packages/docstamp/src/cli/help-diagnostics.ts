@@ -166,7 +166,7 @@ export const DIAGNOSTIC_HELP: Record<Code, { meaning: string; fix: string }> = {
   },
   E_SELECT_NOT_FOUND: {
     meaning: 'The plugin found nothing for the selector.',
-    fix: 'Correct select or the file, then run docstamp check again.',
+    fix: 'Correct select or the file, then run docstamp check again. A section key (path:selector) whose section was renamed is renamed too.',
   },
   W_SELECT: {
     meaning: 'The plugin reported a warning for a selector; the part still stands.',

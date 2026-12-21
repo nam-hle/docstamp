@@ -113,8 +113,9 @@ raises:
    a key of step 5 has `files` as its near key, nothing is collected here: that key's
    `E_UNKNOWN_KEY`, which names `files`, is the one Diagnostic of the typo.
 8. Otherwise, for each (*key*, *value*) of `files`:
-   1. If *key* is not a RepoPath, collect `E_CONFIG` into *fatal*, `[[Subject]]` *key*, and
-      continue.
+   1. If `ReadKey(key)` (§9.4.1) is none, collect `E_CONFIG` into *fatal*, `[[Subject]]` *key*,
+      and continue. If its `[[File]]` is that of an earlier key, collect `E_DUPLICATE_DECLARATION`
+      into *fatal*, `[[File]]` that name, and continue.
    2. If *value* is not a Map, or has no key `dependencies`, or `dependencies` is not a non-empty
       List whose elements are Strings or Selected Dependencies (§8.7), or a String that `ParseShorthand` (§8.7) raises for, collect `E_CONFIG` into
       *fatal*, `[[File]]` *key*, and continue.
@@ -125,7 +126,8 @@ raises:
    4. For each string *s* of `dependencies` that `SplitDependency` does not split and that is not a
       valid Pattern (§8.1), collect
       `E_PATTERN` into *attached*, `[[File]]` *key*, `[[Subject]]` *s*.
-   5. Produce the Declaration { `[[File]]`: *key*, `[[Shorthands]]`: the Shorthands of the strings of `dependencies` that `SplitDependency` splits, `[[Dependencies]]`: the other strings of
+   5. Produce the Declaration { `[[File]]`: the `[[File]]` of `ReadKey(key)`, `[[Part]]`: its
+      `[[Part]]` (§9.4.1), `[[Shorthands]]`: the Shorthands of the strings of `dependencies` that `SplitDependency` splits, `[[Dependencies]]`: the other strings of
       `dependencies`, `[[Selected]]`: its Maps as Selected Dependencies (§8.7), each in order of
       appearance, `[[Use]]`: the strings of `use`, or none if it is absent, `[[Origin]]`:
       `config`, `[[Recorded]]`: none }.
@@ -202,6 +204,78 @@ need not be in the Universe; it may be an ignored file. An inline file is in the
 NOTE: The check uses the directory listing, not a lookup by path, so `claude.md` does not resolve
 to `CLAUDE.md` on a case-insensitive file system. Renaming a file without renaming its key
 raises `E_FILE_MISSING`.
+
+#### 9.4.1 Part Keys
+
+A key of `files` may name one *part* of a file instead of the whole, through the selector a
+dependency uses (§8.7), so that a long doc whose sections describe different code is stale, and is
+Reviewed, one section at a time. Each part has a Declaration and a LockEntry of its own:
+
+```yaml
+version: 2
+files:
+  docs/editor-guide.md:Insert an Element:
+    dependencies: [src/editor/insert.ts]
+  docs/editor-guide.md:Preview:
+    dependencies: ["src/preview/**"]
+```
+
+A *Part Key* is written as the Shorthand `path:selector` of §8.7, the *selector* being the *raw* text
+that a Plugin reads (`ParseSelect`). `ReadKey(key)` returns { `[[File]]`, `[[Part]]` }, or none:
+
+1. Let *split* be `SplitDependency(key)` (§8.7). Let *path* be the text before the split (the whole
+   *key* when there is none) with each `\:` replaced by `:`, no other `\` being an Escape here.
+2. If *split* is none, *path* MUST be a RepoPath (§4); return { `[[File]]`: *path*, `[[Part]]`:
+   none }.
+3. Otherwise let *raw* be the text after the split, verbatim. *path* MUST be a RepoPath, *raw* MUST be
+   non-empty and hold no code point below U+0020 or equal to U+007F, and *key* MUST be in NFC.
+   Return { `[[File]]`: *path*, `:` and *raw*, `[[Part]]`: { `[[Path]]`: *path*, `[[Raw]]`: *raw*,
+   `[[Select]]`: none } }.
+
+`[[File]]` is the *name* of the Declaration: the Lockfile entry key (§11.1), the file of its Result
+and of every argument and output that names a file (§13.3, §14). A Declaration's *document* is
+`[[Part]].[[Path]]` for a Part Declaration and `[[File]]` for any other. Two keys with the same
+`[[File]]` (`a\:b` and `a:b` read as `a:b` and `a` with the selector `b`, which is a part of `a`)
+raise `E_DUPLICATE_DECLARATION`, `[[File]]` that name, collected into *fatal* by §9.3 step 8.1.
+
+- *Document.* §9.4 and `E_FILE_MISSING` apply to the document. The document is never one of its own
+  dependencies, as the file of a whole-file Declaration is not (§8.5 steps 2 and 3).
+- *Selector.* `ResolveSelector` (§8.7) reads `{ [[Path]], [[Raw]] }` at load (§12.2 step 5), and
+  `ValidateSelect` checks the result, so a malformed selector is `E_SELECT` attached to the part.
+  `[[Part]].[[Select]]` is the value it returns. It is no Selected Dependency of the Declaration and
+  enters no Hash.
+- *Independence.* A whole-file Declaration of a document and its Part Declarations, and two Part
+  Declarations of one document, are independent: each has its own patterns, Result, Dependency Hash
+  (§10.4, over its own dependencies only) and LockEntry. Two keys whose selectors select the same
+  section are two Declarations. An inline block (§5.6) and a Rule (§9.7) declare the whole file only, so a Rule-made
+  Declaration and a Part Declaration of one document are independent, and a part is declared under
+  `files` alone.
+- *Presence.* Evaluating a Part Declaration also extracts the part: `Fragments` (§8.7) with
+  { `[[Path]]`: the document, `[[Select]]`: `[[Part]].[[Select]]` } is called, and its Fragment is
+  discarded. A selector that selects nothing, as when the section was renamed or removed, is thus
+  `E_SELECT_NOT_FOUND` with the Plugin's own `W_SELECT` warnings (§8.7 NOTE), which name the nearest
+  sections: the Declaration is `invalid` (§12.1 step 4).
+- *Review.* The extracted part is never hashed, so editing the section's own text is not a Review
+  and makes nothing stale: only `docstamp update` records one (§13.6), as for a whole file.
+  `update` with a Part Key as argument writes the LockEntry of that key only.
+- *Rename.* Renaming the section means renaming the key. The old LockEntry has no Declaration and is
+  `W_ORPHAN` until an `update` removes it (§13.6), and the new key is `unrecorded`: a Review of
+  that part is asked once.
+
+NOTE: A *file argument* names a Declaration by its `[[File]]` (§13.3), so the whole text of a Part
+Key is the argument, quoted for the shell: `docstamp update 'docs/editor-guide.md:Preview'`.
+`ToRepoPath` (§13.4) reads it as one path: `:` is an ordinary character in it, and a selector with a
+segment `.` or `..`, an empty segment, a trailing `/`, or on Windows a `\`, cannot be named by an
+argument. The document's own path names no Declaration unless it has a whole-file one.
+
+NOTE: `\:` in a key is a literal `:` of the path, so a file named `notes:2024.md` is the key
+`notes\:2024.md` and its `[[File]]` is `notes:2024.md`, which a LockEntry and an argument write
+with the `:` bare. A key with a bare `:` is always a Part Key.
+
+NOTE: The `[[File]]` of a Part Declaration is not a RepoPath in general, so a Lockfile (§11.1 step
+5.2) and a script that reads `file` in the JSON output (§14.5) meet strings of the form `path:selector`
+where it had only paths. The JSON output adds no member for it. The history report (§12.3 step 1.4)
+reads the key of `files` for which `ReadKey` returns `[[File]]`, not the one equal to it.
 
 ### 9.5 Script Carriers
 

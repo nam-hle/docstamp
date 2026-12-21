@@ -1,32 +1,32 @@
 version: 4
 files:
-  "CLAUDE.md": ea6484c84a018e80d0901027722bcb1eaf7057a1ca9be940b8bc39e272ac09fa
-  "README.md": 671fb1e64b4f95e1b00c8bd1d4fc79201580728c2a93550cf61fbd0c4a23a649
+  "CLAUDE.md": f32831d6cec32bdd6e1ba8e5b61cb7f67d65b6ac3cd8a982cfae8713b2174b2b
+  "README.md": 2cb505d0c1a1374fc0047333e6f0879e7c0944875040fa1a2ad3a5a34cb63018
   "packages/docstamp-plugin-asciidoc/README.md": 3e6e82e25a6fe868001edfc8b9be4118d1567c2aafe27d73115a1dd2fbb7b696
   "packages/docstamp-plugin-asciidoc/SPEC.md": 3e6e82e25a6fe868001edfc8b9be4118d1567c2aafe27d73115a1dd2fbb7b696
   "packages/docstamp-plugin-js/README.md": 8502c2d0a5c89ec259fc7aaa1f60725a26a1d95800776d2efe3923a418d2aaaf
   "packages/docstamp-plugin-js/SPEC.md": 8502c2d0a5c89ec259fc7aaa1f60725a26a1d95800776d2efe3923a418d2aaaf
   "packages/docstamp-plugin-markdown/README.md": 16425cf3e3689e98c41d5f32bddb4121f357d081896c3441f35cf311902b60db
   "packages/docstamp-plugin-markdown/SPEC.md": 16425cf3e3689e98c41d5f32bddb4121f357d081896c3441f35cf311902b60db
-  "packages/docstamp/README.md": 3324f9ff69c68d7e8471b7f33df5ece2cf98bb651b383ffe9b7b5b847a4ddfdc
-  "packages/docstamp/docs/spec/05-records.md": 721cc810d2b45b5ffd3e139baf8155a7673fcdf713a625019ad0de1910d69713
+  "packages/docstamp/README.md": db0030db175648ac3975e86febb6b050b02b82c5cae3e5df80fea2aa16a9afcf
+  "packages/docstamp/docs/spec/05-records.md": d39467a637ff0bbae32c8cdda909957d7fb8df237800d07bb5f0d6069cc9bcfe
   "packages/docstamp/docs/spec/06-root.md": c07763e5f1259d68f1c015d953bcfda6773c1d234b137f915e15f1b88e4b6c80
   "packages/docstamp/docs/spec/07-universe.md": c07763e5f1259d68f1c015d953bcfda6773c1d234b137f915e15f1b88e4b6c80
   "packages/docstamp/docs/spec/08-patterns.md": e591865909f6ecb7e0ab973a831c74bcf27e1f4de36d5de5ec64def5c9a539dc
-  "packages/docstamp/docs/spec/09-configuration-file.md": 0da82f5d149a55c71e1a6ec01fd2b7acb30622da1d5369b95d6b8b375fbec79a
+  "packages/docstamp/docs/spec/09-configuration-file.md": f616b0d583f99d59f03c7dd0d531f0755ee08a1846edab4f60813a6d1f9b8f7f
   "packages/docstamp/docs/spec/10-hashing.md": 55e5ec4ebbcffc5a75896cbf2dbb202623b55d2af8f29fcc5a980c67d2ad2314
-  "packages/docstamp/docs/spec/11-lockfile.md": e7f91a7164135dda1f482120fe7b107e558f13ebb390dbee4929a536c50193ca
-  "packages/docstamp/docs/spec/12-evaluation.md": 581ada982980cb2710d0a0f90ffc19dc09a70f3b84b06aa4f454b015ead3308f
-  "packages/docstamp/docs/spec/13-command-line.md": 3324f9ff69c68d7e8471b7f33df5ece2cf98bb651b383ffe9b7b5b847a4ddfdc
+  "packages/docstamp/docs/spec/11-lockfile.md": 1478a52c2fcd88d4d3fc9b569d2eb51001134635bd31fafb6ec703bc26a916b2
+  "packages/docstamp/docs/spec/12-evaluation.md": 8e15beed5ce7853c0217fcb6e990333d6172a4f430a6d6311cbc4a8ef90f2435
+  "packages/docstamp/docs/spec/13-command-line.md": db0030db175648ac3975e86febb6b050b02b82c5cae3e5df80fea2aa16a9afcf
   "packages/docstamp/docs/spec/14-output.md": f5f53846f27f7c55922bf02c2ad1e5e9c0b79529ea80cc273dd7188c90fe3d6b
-  "packages/docstamp/docs/spec/15-diagnostics.md": 2ddc82a3e5587a0e97769c91360a1fb83b8681bc4a74c3bc756c40e36e1240c1
-  "packages/docstamp/docs/spec/16-exit-codes.md": 3324f9ff69c68d7e8471b7f33df5ece2cf98bb651b383ffe9b7b5b847a4ddfdc
-  "packages/docstamp/docs/spec/17-compatibility.md": decf64a130e893b504bf0a4730d41266a57cca196e976ddaac13f23cd674f463
-  "packages/site/content/get-started.md": 671fb1e64b4f95e1b00c8bd1d4fc79201580728c2a93550cf61fbd0c4a23a649
+  "packages/docstamp/docs/spec/15-diagnostics.md": 3d21a21609e5188d76ddc98ca3236ac34cd505814fa99c560a581dce4e9543a0
+  "packages/docstamp/docs/spec/16-exit-codes.md": db0030db175648ac3975e86febb6b050b02b82c5cae3e5df80fea2aa16a9afcf
+  "packages/docstamp/docs/spec/17-compatibility.md": d6720396b828bc095f7d3143469499e4fef9406a9dad061cc18d24cd5e25fd0c
+  "packages/site/content/get-started.md": 2cb505d0c1a1374fc0047333e6f0879e7c0944875040fa1a2ad3a5a34cb63018
   "packages/site/content/guide/ci.md": 67e78428bc5874e8ceaf87522648224453e1becb6a3425d43f5f35b96221dbe0
-  "packages/site/content/guide/declare.md": d84c208c3ef280590aefcd8cc684fb56a3e75f8bfcf7f71826817546691118fe
+  "packages/site/content/guide/declare.md": e7e2805e0e5c6793c2ce12ad1fa21261687f18ad955cadc839e582a4637818ef
   "packages/site/content/guide/plugins.md": 845c2d12c6661b59eb2febd1cc7897784f3359708b51c0d319710a6ab75e59d5
-  "packages/site/content/guide/review.md": fc7bf394323ea3a5cb26152ce57ef52cd6810f01b9254424c32c690628cb7163
-  "packages/site/content/guide/tune.md": 15a14820aa4766ec1d06143d270c84afee75626edb2d139c7fbd38c42ab93c8b
-  "packages/site/content/index.md": 8f1a5b5bff76ce061e2bee50e7b9dbbb87059b094681ad1301e85951e6b7a625
-  "packages/site/content/reference/index.md": 3324f9ff69c68d7e8471b7f33df5ece2cf98bb651b383ffe9b7b5b847a4ddfdc
+  "packages/site/content/guide/review.md": c77b483093f2833552dd65caf2f548fbff778d0ce7e24c3d9840929e0b6cfc1c
+  "packages/site/content/guide/tune.md": 3f36959b940f4834e55a3cb7aa226b5699d96e140e73cfa656c60034f697bf68
+  "packages/site/content/index.md": 4caa18c7083d10d78474b71118de5226b285649fdcafcc12416a084fc9c185e6
+  "packages/site/content/reference/index.md": db0030db175648ac3975e86febb6b050b02b82c5cae3e5df80fea2aa16a9afcf

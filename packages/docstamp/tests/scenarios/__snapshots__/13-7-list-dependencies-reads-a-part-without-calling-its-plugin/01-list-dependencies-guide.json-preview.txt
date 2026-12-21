@@ -1,0 +1,7 @@
+$ docstamp list-dependencies guide.json:preview
+exit: 0
+--- stdout ---
+guide.json:preview
+  depends   src/preview.ts
+  resolved  src/preview.ts
+--- stderr ---

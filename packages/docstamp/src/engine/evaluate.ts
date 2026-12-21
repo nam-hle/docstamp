@@ -13,6 +13,7 @@ import { dependencyHashFrom, type Fragment } from '../hash/hash.ts';
 import { patternMatches, select } from '../pattern/match.ts';
 import { literalPath, parsePattern, type ParsedPattern } from '../pattern/parse.ts';
 import { canonicalJson } from '../core/canonical.ts';
+import { documentOf, partEntry } from '../core/part.ts';
 
 export interface Extraction {
   readonly parts: readonly { readonly content: string }[];
@@ -82,7 +83,7 @@ function resolveWithWarnings(
     throw new Raised(invalid.map((subject) => diag('E_PATTERN', { file: b.file, subject })));
   }
   const patterns = parsed as ParsedPattern[];
-  const candidates = universe.filter((path) => path !== b.file);
+  const candidates = universe.filter((path) => path !== documentOf(b));
   const problems: Diagnostic[] = [];
   const warnings: Diagnostic[] = [];
   patterns.forEach((pattern, i) => {
@@ -96,7 +97,7 @@ function resolveWithWarnings(
     const literal = literalPath(pattern);
     const ignored = literal !== null && isIgnoredPath(literal);
     const target = literal === null || ignored ? null : renamedTo(literal);
-    const renamed = target !== null && target !== b.file ? target : null;
+    const renamed = target !== null && target !== documentOf(b) ? target : null;
     const from = preset === null ? '' : ` It comes from the preset "${preset}".`;
     const message = ignored
       ? IGNORED_MESSAGE
@@ -133,7 +134,7 @@ export function resolveDependencies(b: Declaration, universe: readonly string[])
 
 // SPEC §8.7 NOTE, §8.5 steps 2 and 3: a Selected path is a candidate file, never the file itself
 function selectedProblems(b: Declaration, universe: readonly string[]): Diagnostic[] {
-  const candidates = new Set(universe.filter((path) => path !== b.file));
+  const candidates = new Set(universe.filter((path) => path !== documentOf(b)));
   return (b.selected ?? [])
     .filter((entry) => !candidates.has(entry.path))
     .map((entry) =>
@@ -175,6 +176,18 @@ function fragmentsOf(
     }
   }
   return { fragments, warnings };
+}
+
+// SPEC §9.4.1 *Presence*: the part must still be there; its Fragment is dropped, never hashed
+function probePart(b: Declaration, fs: EngineFs): Diagnostic[] {
+  const [entry] = partEntry(b);
+  if (entry === undefined) return [];
+  try {
+    return withWritten(fs.extractParts!(entry.path, entry.select).warnings, entry);
+  } catch (e) {
+    if (!(e instanceof Raised)) throw e;
+    throw new Raised(withWritten(e.diagnostics, entry));
+  }
 }
 
 // SPEC §10.4
@@ -224,9 +237,8 @@ export function evaluate(
       problems.push(...e.diagnostics);
     }
   };
-  if (!fs.isStampedFile(b.file)) {
-    problems.push(diag('E_FILE_MISSING', { file: b.file }));
-  }
+  const documentMissing = !fs.isStampedFile(documentOf(b));
+  if (documentMissing) problems.push(diag('E_FILE_MISSING', { file: b.file }));
   let resolved: string[] = [];
   let warnings: Diagnostic[] = [];
   if (attached.length === 0) {
@@ -234,6 +246,7 @@ export function evaluate(
     const renamed = (path: string) => fs.renamedTo?.(path) ?? null;
     collect(() => ({ resolved, warnings } = resolveWithWarnings(b, universe, ignored, renamed)));
     problems.push(...selectedProblems(b, universe));
+    if (!documentMissing) collect(() => (warnings = [...warnings, ...probePart(b, fs)]));
   }
   const everything = sortPaths([
     ...new Set([...resolved, ...(b.selected ?? []).map((s) => s.path)]),
@@ -249,7 +262,7 @@ export function evaluate(
   if (problems.length > 0) {
     // §12.1 step 5: report the selector problems of the Selected Dependencies that exist too
     if (attached.length === 0) {
-      const present = new Set(universe.filter((path) => path !== b.file));
+      const present = new Set(universe.filter((path) => path !== documentOf(b)));
       const reachable = (b.selected ?? []).filter((entry) => present.has(entry.path));
       fragmentsOf({ ...b, selected: reachable }, fs, problems);
     }

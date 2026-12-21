@@ -2,6 +2,7 @@ import type { Declaration, ReverseDependent, Diagnostic } from '../core/types.ts
 import { patternMatches, select } from '../pattern/match.ts';
 import { parsePattern, type ParsedPattern } from '../pattern/parse.ts';
 import { canonicalForm } from '../core/diagnostics.ts';
+import { documentOf } from '../core/part.ts';
 
 // SPEC §13.8 step 3.2
 export function dependentsOf(
@@ -13,7 +14,7 @@ export function dependentsOf(
   if (!universe.has(path)) return [];
   const found: ReverseDependent[] = [];
   for (const declaration of declarations) {
-    if (declaration.file === path) continue;
+    if (documentOf(declaration) === path) continue;
     if (attached.some((d) => d.file === declaration.file)) continue;
     const patterns = declaration.dependencies.map(
       (source) => parsePattern(source) as ParsedPattern,
@@ -49,6 +50,7 @@ export function dependentTree(
   const direct = dependentsOf(path, declarations, universe, attached);
   const reserved = new Set(directFirst ? direct.map((d) => d.file) : []);
   const built = new Set<string>();
+  const documents = new Map(declarations.map((d) => [d.file, documentOf(d)]));
   const expanded = new Set(reserved);
   const node = (d: ReverseDependent, chain: readonly string[], top: boolean): ReverseDependent => {
     if (chain.includes(d.file)) return { ...d, dependents: [], cycle: true, repeated: false };
@@ -58,7 +60,9 @@ export function dependentTree(
     }
     expanded.add(d.file);
     built.add(d.file);
-    const dependents = dependentsOf(d.file, declarations, universe, attached).map((child) =>
+    // SPEC §13.8 NOTE: what depends on a part's document depends on it
+    const document = documents.get(d.file) ?? d.file;
+    const dependents = dependentsOf(document, declarations, universe, attached).map((child) =>
       node(child, [...chain, d.file], false),
     );
     return { ...d, dependents, cycle: false, repeated: false };
