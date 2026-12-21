@@ -151,10 +151,11 @@ declared nor carries an inline block.
 1. Let *root* be `? DetermineRoot(cwd)`.
 2. Let (*results*, *lock*, *global*) be `? EvaluateAll(root, strict)`.
 3. Let *selected* be `? SelectResults(args, cwd, root, results)`.
-4. Output *selected* and *global* (§14), and with `--undeclared` also *undeclared* (below).
+4. Output *selected* and *global* (§14), with `--undeclared` also *undeclared* (below), and, when
+   `[[Coverage]]` of the Config is not empty and *args* is empty, also *uncovered* (below).
 5. Exit with:
    - 2 if *global* contains an error or any of *selected* is `invalid`;
-   - else 1 if any of *selected* is `stale`, or *undeclared* is not empty;
+   - else 1 if any of *selected* is `stale`, or *undeclared* or *uncovered* is not empty;
    - else 0.
 
 If a step raises, output the raised Diagnostics as global and exit 2. No evaluation result
@@ -196,6 +197,25 @@ element. When elements are left out, the output says how many (§14.3). The limi
 what step 4 prints in text mode: *undeclared*, the `undeclared` member of `--json` (§14.5), the
 verdict and the exit code of step 5 are the same with every limit, so a list that was cut still
 exits 1.
+
+*uncovered* is built when `[[Coverage]]` of the Config (§9.3) is not empty and *args* is empty (a
+check of the whole repository; a check of named files builds none, and §14 then outputs none).
+Let *covered* be the union of `[[Resolved]]` (§12.1 step 7) of every Result of step 2, *P* being
+`[[Coverage]]`. *uncovered* is the List of the RepoPaths of `Select(P, U)` (§8.4), *U* being the
+Universe of step 2, that are not in *covered*, in path order. A file that some Declaration depends
+on only through a Selected Dependency (§8.7) is in `[[Resolved]]`, so it is covered whole: the
+Declaration depends on the file, not on a part of it. A Declaration that is `invalid` has an empty
+`[[Resolved]]` and covers nothing, and the run exits 2 anyway.
+
+NOTE: Coverage is the other direction of a stamp: `check` sees a doc whose dependencies changed, and
+cannot see a file that no doc depends on. Configuring `coverage` is the opt-in, so there is no
+option for it. A file may be covered by a Declaration of any file, a doc or not, and a Declaration
+that depends on its own file covers it. A pattern of `coverage` that selects nothing is not
+reported. Like a stale file, an uncovered file is a finding, not an error: it has no Diagnostic code
+and exits 1 (§16). It reads no git history, no Lockfile and no clock, and never changes a Result, a
+verdict or a Hash. The fix is to make a Declaration depend on the file, or to narrow `coverage`
+(§9.3). It is checked on a whole run only because a run of named files cannot know what the other
+Declarations cover; `docstamp check` alone answers it.
 
 `--only-stale` and `--quiet` change only what step 4 outputs, never a verdict or the exit code
 of step 5. `--only-stale` omits the `ok` Results from `files` in JSON mode (§14.5); it has no

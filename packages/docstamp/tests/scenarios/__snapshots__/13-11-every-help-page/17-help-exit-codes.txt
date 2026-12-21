@@ -3,11 +3,12 @@ exit: 0
 --- stdout ---
 docstamp help exit-codes: What each exit code means.
 
-    0    check: every selected file is ok (and, with --undeclared, no path is undeclared).
+    0    check: every selected file is ok (with --undeclared, no path is undeclared; with
+         coverage on a whole check, no file is uncovered).
          update: written or already current. list-dependencies, list-dependents, stats,
          suggest: listed. help, version.
-    1    check only: a selected file is stale, or with --undeclared mentions an undeclared path;
-         none is invalid, no global error.
+    1    check only: a selected file is stale, or with --undeclared mentions an undeclared path,
+         or with coverage a file is uncovered; none is invalid, no global error.
     2    an error diagnostic, an invalid file, or a usage error.
     70   an internal fault, reported on standard error as "internal error:" and a stack.
 

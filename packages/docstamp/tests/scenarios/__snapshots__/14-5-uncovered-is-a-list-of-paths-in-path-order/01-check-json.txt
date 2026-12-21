@@ -1,0 +1,32 @@
+$ docstamp check --json
+exit: 1
+--- stdout ---
+{
+  "version": 2,
+  "mode": "check",
+  "exitCode": 1,
+  "summary": {
+    "ok": 1,
+    "stale": 0,
+    "invalid": 0
+  },
+  "files": [
+    {
+      "file": "docs/button.md",
+      "state": "ok",
+      "reasons": [],
+      "dependencies": [
+        "src/elements/button/**"
+      ],
+      "changes": null,
+      "diagnostics": []
+    }
+  ],
+  "diagnostics": [],
+  "next": [],
+  "uncovered": [
+    "src/elements/avatar/avatar.tsx",
+    "src/elements/slider/slider.tsx"
+  ]
+}
+--- stderr ---

@@ -19,6 +19,7 @@ export interface Output {
   written?: Set<string>;
   removed?: string[];
   undeclared?: readonly Undeclared[];
+  uncovered?: readonly string[];
   next?: readonly NextCommand[];
   dryRun?: boolean;
 }
@@ -36,6 +37,7 @@ export function emit(io: Io, o: Output): number {
         ...(o.written === undefined ? {} : { written: o.written }),
         ...(o.removed === undefined ? {} : { removed: o.removed }),
         ...(o.undeclared === undefined ? {} : { undeclared: o.undeclared }),
+        ...(o.uncovered === undefined ? {} : { uncovered: o.uncovered }),
         ...(o.next === undefined ? {} : { next: o.next }),
         ...(o.dryRun === true ? { dryRun: true } : {}),
       }),

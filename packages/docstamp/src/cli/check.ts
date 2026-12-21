@@ -11,6 +11,7 @@ import { emit, hasError, type Output } from './emit.ts';
 import { evaluateAll, type Evaluated } from './evaluate.ts';
 import type { Io } from './io.ts';
 import { rootFromCwd, selectResults } from './paths.ts';
+import { uncoveredPaths } from './coverage.ts';
 import { undeclaredPaths } from './undeclared.ts';
 
 // SPEC §12.3
@@ -102,7 +103,15 @@ export function runCheck(
           evaluated.plugins,
         )
       : undefined;
-    const stale = selected.some((r) => r.state === 'stale') || (undeclared?.length ?? 0) > 0;
+    // SPEC §13.5: coverage is judged on a whole check only
+    const uncovered =
+      evaluated.coverage.length > 0 && args.paths.length === 0
+        ? uncoveredPaths(evaluated.coverage, evaluated.universe.paths, evaluated.results)
+        : undefined;
+    const stale =
+      selected.some((r) => r.state === 'stale') ||
+      (undeclared?.length ?? 0) > 0 ||
+      (uncovered?.length ?? 0) > 0;
     const exitCode = refused ? 2 : stale ? 1 : 0;
     const whitespace = new Map<string, boolean>();
     const reported = selected.map((r) => withChanges(host, root, r, evaluated, whitespace));
@@ -113,6 +122,7 @@ export function runCheck(
       rootFromCwd: fromCwd,
       inline: new Set(evaluated.declarations.filter((b) => b.inline).map((b) => b.file)),
       undeclared,
+      uncovered,
       limit: args.limit,
     });
     return emit(io, {
@@ -125,6 +135,7 @@ export function runCheck(
       chunks,
       next: nextCommands(reported, args.cwd, fromCwd),
       ...(undeclared === undefined ? {} : { undeclared }),
+      ...(uncovered === undefined ? {} : { uncovered }),
     });
   } catch (e) {
     if (!(e instanceof Raised)) throw e;

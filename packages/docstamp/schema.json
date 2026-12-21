@@ -78,6 +78,17 @@
         }
       }
     },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "not": {
+          "const": "!"
+        }
+      },
+      "default": []
+    },
     "files": {
       "type": "object",
       "additionalProperties": {

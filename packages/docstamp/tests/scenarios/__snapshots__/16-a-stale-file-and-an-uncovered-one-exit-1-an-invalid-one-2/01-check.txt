@@ -1,0 +1,12 @@
+$ docstamp check
+exit: 1
+--- stdout ---
+STALE    docs/button.md  (content-changed)
+  depends   src/elements/button/**
+0 ok, 1 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update docs/button.md
+  run update only after the review, never --all just to pass; see docstamp help agents
+UNCOVERED  src/elements/slider/slider.tsx
+1 uncovered
+next: make a declaration depend on each uncovered file, or narrow coverage in the configuration file
+--- stderr ---

@@ -91,6 +91,13 @@ are left out, the line `... and <n> more. Fix these, then run again.`, and the l
 `next: declare each mentioned path in its file, or stop mentioning it; see docstamp help suggest`.
 They are written even with `--quiet`, and the summary line does not count them.
 
+Last, with a non-empty *uncovered* (§13.5), the *uncovered lines*: one per element in order,
+`UNCOVERED  ` (the word and two spaces) then the path as in §14.2, then the line `<n> uncovered`
+with *n* the number of elements, and the line
+`next: make a declaration depend on each uncovered file, or narrow coverage in the configuration file`.
+Every element is listed, with no limit (`--limit` pages only `--undeclared` and `suggest --all`),
+and they are written even with `--quiet`.
+
 Each Diagnostic, global and attached, in Diagnostic order, is written to standard error as:
 
 ```
@@ -167,7 +174,8 @@ with both streams merged, each Diagnostic follows the line it belongs to:
 1. the global Diagnostics, to standard error;
 2. for each selected Result in path order: its block, to standard output, when it is not `ok`;
    then its attached Diagnostics, to standard error, in Diagnostic order;
-3. the summary line, the `next:` lines and the undeclared lines, to standard output.
+3. the summary line, the `next:` lines, the undeclared lines and the uncovered lines, to standard
+   output.
 
 Each stream, taken alone, holds what §14.3 and §14.1 define, in the same order (global
 Diagnostics first, then the Diagnostics of each file in path order): the order above is not
@@ -337,6 +345,10 @@ that every string is encoded with `Quote` (§3.4). Object members appear in the 
   `next`: the List *undeclared* of §13.5 as `{ "file", "path" }` in its order, `[]` when
   there is none or a step raised. Without the option the member is absent. It always lists every
   element: `--limit` (§13.5) pages the text output only.
+- With `check` of the whole repository when `[[Coverage]]` is not empty (§13.5) the document has a
+  last top-level member `"uncovered"`, after `undeclared` when that is present: the List *uncovered*
+  of §13.5 as Strings (RepoPaths) in its order, `[]` when there is none. It is absent when
+  `[[Coverage]]` is empty, when files were named, and when a step raised (so no evaluation exists).
 - `changes` is the Result's `[[Changes]]` as a List of `{ "status", "path", "via" }` in this
   order, or `null` when it is *unknown* or not applicable (§12.3). In update mode it is the review
   input of §13.6: the Changes before the Write, `[]` for a target that was `ok`, and `null` for

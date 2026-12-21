@@ -38,6 +38,8 @@ export interface CheckTextOptions {
   inline?: ReadonlySet<string>;
   // SPEC §14.3: the mentioned paths nothing declares, when --undeclared is given
   undeclared?: readonly { readonly file: string; readonly path: string }[];
+  // SPEC §14.3: the files of `coverage` no Declaration depends on
+  uncovered?: readonly string[];
   // SPEC §13.5: the undeclared lines printed; 0 prints all
   limit?: number;
 }
@@ -216,6 +218,10 @@ const RULE_LINE =
 const UNDECLARED_NEXT =
   'next: declare each mentioned path in its file, or stop mentioning it; see docstamp help suggest\n';
 
+const UNCOVERED_NEXT =
+  'next: make a declaration depend on each uncovered file, or narrow coverage in the ' +
+  'configuration file\n';
+
 // SPEC §14.3.3
 function nextLine(lead: string, command: string, files: readonly string[], option: string): string {
   const listed = files.slice(0, NEXT_MAX).map(shown).join(' ');
@@ -250,6 +256,7 @@ export function checkChunks(
     rootFromCwd = '',
     inline = new Set<string>(),
     undeclared = [],
+    uncovered = [],
     limit = 0,
   }: CheckTextOptions = {},
 ): Chunk[] {
@@ -315,6 +322,11 @@ export function checkChunks(
     const left = undeclared.length - shownCount;
     const more = left === 0 ? '' : `... and ${left} more. Fix these, then run again.\n`;
     emit('stdout', lines.join('') + more + UNDECLARED_NEXT);
+  }
+  if (uncovered.length > 0) {
+    // SPEC §14.3: every element, whatever the limit
+    const lines = uncovered.map((path) => `UNCOVERED  ${shown(path)}\n`);
+    emit('stdout', `${lines.join('')}${uncovered.length} uncovered\n${UNCOVERED_NEXT}`);
   }
   return chunks;
 }

@@ -31,6 +31,7 @@ const configSchema = {
       additionalProperties: false,
       properties: { ignore: { type: 'array', items: PATTERN_SCHEMA, default: [] } },
     },
+    coverage: { type: 'array', items: PATTERN_SCHEMA, default: [] },
     files: {
       type: 'object',
       additionalProperties: {

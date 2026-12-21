@@ -40,6 +40,10 @@ Without one, only inline declarations exist (docstamp help inline).
 - default-presets: presets every file without its own use gets (docstamp help presets).
 - undeclared: { ignore: [patterns] } lists paths that check --undeclared never reports, as patterns
   (docstamp help patterns). A tracked file, one with its own declaration, is never reported.
+- coverage: a list of patterns (docstamp help patterns) of files that some declaration must depend
+  on, for example src/elements/* with "!src/elements/internal". docstamp check then lists each such
+  file that none does as UNCOVERED and exits 1. A dependency on part of a file (a selected one)
+  covers the whole file. Skipped when files are named. Absent or empty: nothing is checked.
 - Any other key is E_UNKNOWN_KEY. In YAML, quote a pattern that starts with ! or *.
 
 The same value as a script, which must export plain data (no functions or class instances, no

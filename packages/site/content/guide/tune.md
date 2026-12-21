@@ -67,6 +67,27 @@ Both print the first 10 findings and say how many are left: fix those, then run 
 `--limit <n>` for another page size (`--limit 0` prints all). `--json` is never cut
 ([check](/reference/commands/check), [SPEC §13.5](/spec/command-line#135-check)).
 
+## Require that every file of a set has a doc
+
+`--undeclared` starts from a doc. To start from the files instead, for example one doc per
+component, list the files that must be covered under `coverage`:
+
+```yaml
+version: 2
+coverage:
+  - src/elements/*
+  - "!src/elements/internal"
+files:
+  docs/elements/button.md:
+    dependencies: [src/elements/button/**]
+```
+
+A plain `docstamp` then exits 1 and prints `UNCOVERED  <path>` for each selected file that no
+declaration depends on, such as a new `src/elements/slider/`, and `--json` has them in `uncovered`.
+A dependency on part of a file (`package.json:scripts.build`) covers the whole file. Naming files
+(`docstamp docs/elements/button.md`) skips the check, because only a whole run knows what the other
+docs cover ([check](/reference/commands/check), [SPEC §13.5](/spec/command-line#135-check)).
+
 ## Measure how noisy a list is
 
 `docstamp stats` takes the files each doc resolves to today, replays the commits of a window against

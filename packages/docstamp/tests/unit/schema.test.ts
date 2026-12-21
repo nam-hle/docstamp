@@ -23,6 +23,7 @@ describe('§9.3 schema.json', () => {
       'presets',
       'default-presets',
       'undeclared',
+      'coverage',
       'files',
     ]);
   });

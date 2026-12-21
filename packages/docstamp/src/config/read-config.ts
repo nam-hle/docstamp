@@ -24,6 +24,7 @@ const TOP_KEYS = [
   'presets',
   'default-presets',
   'undeclared',
+  'coverage',
   'files',
 ];
 const UNDECLARED_KEYS = ['ignore'];
@@ -221,6 +222,19 @@ function collectUndeclaredIgnore(
   return ignore;
 }
 
+// SPEC §9.3 step 6: `coverage`
+function collectCoverage(coverage: Value | undefined, fatal: Diagnostic[]): readonly string[] {
+  if (coverage === undefined) return [];
+  if (!isStrings(coverage)) {
+    fatal.push(diag('E_CONFIG', { subject: 'coverage' }));
+    return [];
+  }
+  for (const pattern of coverage) {
+    if (!parsePattern(pattern)) fatal.push(diag('E_PATTERN', { subject: pattern }));
+  }
+  return coverage;
+}
+
 // SPEC §9.5 NOTE: `plugins` is a script Carrier member, never a YAML key
 const unknownTopKeyMessage = (key: string): string | undefined => {
   if (key === 'dependents') return 'Rename "dependents" to "files".';
@@ -254,6 +268,7 @@ export function readConfig(
       presets: new Map<string, readonly string[]>(),
       defaultPresets: [],
       undeclaredIgnore: [],
+      coverage: [],
       declarations: [],
     };
     return { config, attached: [], present: false, plugins: [] };
@@ -301,6 +316,7 @@ export function readConfig(
   const presets = collectPresets(top.get('presets'), fatal);
   const defaultPresets = collectDefaults(top.get('default-presets'), presets, fatal);
   const undeclaredIgnore = collectUndeclaredIgnore(top.get('undeclared'), fatal);
+  const coverage = collectCoverage(top.get('coverage'), fatal);
   const declarations: Declaration[] = [];
   const files = top.get('files');
   if (files === undefined) {
@@ -329,6 +345,7 @@ export function readConfig(
       presets,
       defaultPresets,
       undeclaredIgnore,
+      coverage,
       declarations,
     },
     attached,

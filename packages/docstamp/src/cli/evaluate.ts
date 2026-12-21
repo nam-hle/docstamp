@@ -38,6 +38,7 @@ export interface Evaluated {
   presets: ReadonlyMap<string, readonly string[]>;
   defaultPresets: readonly string[];
   undeclaredIgnore: readonly string[];
+  coverage: readonly string[];
   lock: Lock;
   global: Diagnostic[];
 }
@@ -90,8 +91,16 @@ function evaluateDeclarations(
   hashFiles: boolean,
 ) {
   const workspace = loadWorkspace(host, root);
-  const { universe, declarations, presets, defaultPresets, undeclaredIgnore, plugins, script } =
-    workspace;
+  const {
+    universe,
+    declarations,
+    presets,
+    defaultPresets,
+    undeclaredIgnore,
+    coverage,
+    plugins,
+    script,
+  } = workspace;
   const raised = new Set(workspace.attached.map((d) => d.file));
   const remaining = declarations.filter((d) => !raised.has(d.file));
   const attached = [...workspace.attached, ...validatedSelects(remaining, plugins)];
@@ -155,6 +164,7 @@ function evaluateDeclarations(
     presets,
     defaultPresets,
     undeclaredIgnore,
+    coverage,
     results,
     lock,
     fragmentProbe,
