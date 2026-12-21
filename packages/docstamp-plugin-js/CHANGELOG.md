@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/nam-hle/docstamp/compare/docstamp-plugin-js-v0.1.0...docstamp-plugin-js-v0.1.1) (2026-12-21)
+
+
+### Features
+
+* select a member of an object, class or interface in docstamp-plugin-js ([#181](https://github.com/nam-hle/docstamp/issues/181)) ([9455fd1](https://github.com/nam-hle/docstamp/commit/9455fd19b26d6372b1f16fb515ec3604001b6af7))
+
 ## 0.1.0 (2026-10-14)
 
 
