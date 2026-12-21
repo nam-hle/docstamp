@@ -84,7 +84,8 @@ a file under a directory an earlier negation removed.
 `ResolveDependencies(declaration, universe)`:
 
 1. Let *problems* and *warnings* be empty Lists.
-2. Let *candidates* be *universe* without `declaration.[[File]]`.
+2. Let *candidates* be *universe* without the document of *declaration* (§9.4.1), which is
+   `declaration.[[File]]` unless it is a Part Declaration.
 3. For each *pattern* of the effective patterns of *declaration* (§8.6; `declaration.[[Dependencies]]`
    when it uses no Preset): if no *path* of *candidates* satisfies `PatternMatches(pattern, path)`,
    then, with `[[Subject]]` *pattern*: if *pattern* has no Negation, collect `E_EMPTY_PATTERN` into
@@ -479,7 +480,7 @@ no other (§12.1 step 6). A Plugin that begins to report as an `error` what it r
 `warning` changes verdicts through the Plugin, not through docstamp: §17.2 does not apply, and the
 Plugin's own SPEC says what is breaking for it.
 
-NOTE: A Selected Dependency whose path is not in the Universe, or is the file itself, is
+NOTE: A Selected Dependency whose path is not in the Universe, or is the document itself, is
 `E_EMPTY_PATTERN` with `[[Subject]]` the path (§8.5 steps 2 and 3). When it came from a Shorthand,
 its `[[Message]]` also says: if "*path*`:`*raw*" is a file name, write `\:` for each `:` of it. A file whose `dependencies`
 hold only Selected Dependencies is not `E_EMPTY_DEPENDENCIES`.

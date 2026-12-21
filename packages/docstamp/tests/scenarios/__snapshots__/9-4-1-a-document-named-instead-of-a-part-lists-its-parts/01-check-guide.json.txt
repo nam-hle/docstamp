@@ -1,0 +1,5 @@
+$ docstamp check guide.json
+exit: 2
+--- stdout ---
+--- stderr ---
+error: E_UNKNOWN_FILE: guide.json: Name a file listed under "files" in the configuration file, or one with a docstamp block. guide.json has parts: guide.json:insert, guide.json:preview.

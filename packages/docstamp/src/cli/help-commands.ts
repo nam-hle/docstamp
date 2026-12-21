@@ -62,7 +62,10 @@ Naming files skips that check. With --json: uncovered, a list of paths.`,
           'left out; 0 prints all. The exit code and --json are not limited.',
       ],
       ROOT_OPTION,
-      ['<file>...', 'Check only these stamped files.'],
+      [
+        '<file>...',
+        'Check only these stamped files, or parts of a file named path:selector (quote it).',
+      ],
     ],
     reads:
       'the configuration file, the docstamp blocks, every dependency, docstamp-lock.yaml; git ' +
@@ -124,7 +127,7 @@ so it records no review.`,
       ['--dry-run', 'Print what would be written, and write nothing.'],
       JSON_OPTION,
       ROOT_OPTION,
-      ['<file>...', 'The stamped files you reviewed.'],
+      ['<file>...', 'The stamped files, or parts named path:selector (quote it), you reviewed.'],
     ],
     reads: 'what check reads; git only for the changed-since-last-review list, never the verdict.',
     writes:

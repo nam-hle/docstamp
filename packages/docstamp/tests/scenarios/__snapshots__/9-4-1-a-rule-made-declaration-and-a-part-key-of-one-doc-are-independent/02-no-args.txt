@@ -1,0 +1,15 @@
+$ docstamp
+exit: 1
+--- stdout ---
+STALE    guide.json  (unrecorded)
+  rule      {name}.json
+  depends   src/preview.ts
+STALE    guide.json:preview  (unrecorded)
+  depends   src/preview.ts
+STALE    package.json  (unrecorded)
+  rule      {name}.json
+  depends   src/preview.ts
+1 ok, 3 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update guide.json guide.json:preview package.json
+  run update only after the review, never --all just to pass; see docstamp help agents
+--- stderr ---

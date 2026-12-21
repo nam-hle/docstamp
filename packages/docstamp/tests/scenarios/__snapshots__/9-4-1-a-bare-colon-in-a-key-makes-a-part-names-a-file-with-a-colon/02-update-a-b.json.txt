@@ -1,0 +1,5 @@
+$ docstamp update a:b.json
+exit: 0
+--- stdout ---
+written  a:b.json
+--- stderr ---

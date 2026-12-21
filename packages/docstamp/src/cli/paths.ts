@@ -61,6 +61,16 @@ export function rootFromCwd(cwd: string, root: string, windows: boolean): string
   return posix.relative(from!, to!);
 }
 
+// SPEC §13.3: the Part Keys of a document that is named instead of one of them
+function partsHint(path: string, results: readonly Result[]): { message?: string } {
+  const parts = results.map((r) => r.file).filter((file) => file.startsWith(`${path}:`));
+  if (parts.length === 0) return {};
+  const base = diag('E_UNKNOWN_FILE', { subject: path }).message;
+  const listed = parts.slice(0, 3).join(', ');
+  const more = parts.length > 3 ? `, and ${parts.length - 3} more` : '';
+  return { message: `${base} ${path} has parts: ${listed}${more}.` };
+}
+
 // SPEC §13.3
 export function selectResults(
   args: readonly string[],
@@ -79,7 +89,7 @@ export function selectResults(
       const message = resolutionMessage(arg, cwd, root, windows);
       errors.push(diag('E_USAGE', { subject: arg, message }));
     } else if (!known.has(path)) {
-      errors.push(diag('E_UNKNOWN_FILE', { subject: arg }));
+      errors.push(diag('E_UNKNOWN_FILE', { subject: arg, ...partsHint(path, results) }));
     } else {
       named.add(path);
     }

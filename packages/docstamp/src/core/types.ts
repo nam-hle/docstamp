@@ -64,6 +64,13 @@ export interface Diagnostic {
   readonly written?: string;
 }
 
+// SPEC §9.4.1: the part of a document that a Part Key names; `select` is what ResolveSelector made
+export interface PartRef {
+  readonly path: string;
+  readonly raw: string;
+  readonly select?: Json;
+}
+
 // SPEC §5.1: `inline` is set for an inline Declaration, with its recorded Hash or null.
 // SPEC §8.6: `use` names Presets; once expanded, `dependencies` holds the effective patterns.
 export interface Declaration {
@@ -74,6 +81,7 @@ export interface Declaration {
   readonly inline?: { readonly recorded: string | null };
   readonly selected?: readonly SelectedEntry[];
   readonly shorthands?: readonly Shorthand[];
+  readonly part?: PartRef;
   // SPEC §5.1: set when a Rule made it (§9.7); the note is advisory and never hashed
   readonly rule?: string;
   readonly note?: string;

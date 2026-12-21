@@ -17,9 +17,13 @@
 
 5. Raise « `E_LOCK` » unless all of these hold:
    1. The document's keys are exactly `version` and `files`.
-   2. `files` is a mapping whose keys are RepoPaths and whose values are each a String of 64
-      characters in `[0-9a-f]`.
+   2. `files` is a mapping whose keys are each a RepoPath, or a name of a Part Declaration (§9.4.1:
+      a RepoPath, `:` and a non-empty text without a code point below U+0020 or equal to U+007F, in
+      NFC), and whose values are each a String of 64 characters in `[0-9a-f]`.
 6. Return the Lock.
+
+NOTE: A Lockfile written before Part Keys stays valid and keeps `version` 4: its keys are RepoPaths,
+which step 5.2 still accepts, and the Hash algorithm is unchanged. Only the key of a part is new.
 
 NOTE: Unresolved merge conflict markers fail step 3. The message for `E_LOCK` names the fix:
 resolve the conflict by taking either side, then run `docstamp`.

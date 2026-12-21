@@ -1,0 +1,6 @@
+file: docstamp-lock.yaml
+--- content ---
+version: 4
+files:
+  "guide.json:insert": 20cf277e4f472a1de172e87e69f974526c5f7ba8f1a23d910c0733ad6e03986a
+  "guide.json:preview": 7f35bbda2917819f2b4b5282e317928e1cc1f936fde6b6d3158c81a6338acca6

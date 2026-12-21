@@ -1,0 +1,15 @@
+$ docstamp
+exit: 1
+--- stdout ---
+STALE    guide.json:insert  (content-changed)
+  modified  src/insert.ts
+  review: git diff -M d49b00569f4d10e065e802c639174262195945cf -- src/insert.ts
+STALE    guide.json:preview  (content-changed)
+  edited    docstamp.yaml  (dependency list)
+  added     src/insert.ts  (selection)
+  modified  src/insert.ts
+  review: git diff -M d49b00569f4d10e065e802c639174262195945cf -- src/insert.ts docstamp.yaml
+0 ok, 2 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update guide.json:insert guide.json:preview
+  run update only after the review, never --all just to pass; see docstamp help agents
+--- stderr ---

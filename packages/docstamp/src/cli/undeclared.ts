@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { comparePaths } from '../core/order.ts';
+import { documentOf } from '../core/part.ts';
 import type { Declaration, Result } from '../core/types.ts';
 import { propose, statusOf } from '../engine/suggest.ts';
 import type { Host } from '../host/host.ts';
@@ -31,7 +32,7 @@ function readText(host: Host, root: string, universe: Universe, path: string): s
 
 // SPEC §13.5: a tracked file, or a path `undeclared.ignore` selects
 function skipper({ declarations, ignore }: Skips): (path: string) => boolean {
-  const tracked = new Set(declarations.map((declaration) => declaration.file));
+  const tracked = new Set(declarations.map(documentOf));
   const patterns = ignore.flatMap((text) => parsePattern(text) ?? []);
   return (path) => tracked.has(path) || select(patterns, [path]).length > 0;
 }

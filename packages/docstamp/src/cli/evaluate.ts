@@ -3,6 +3,7 @@ import { Raised, withWritten } from '../core/diagnostics.ts';
 import type { Json, SelectedEntry } from '../core/types.ts';
 import type { Host } from '../host/host.ts';
 import { canonicalJson } from '../core/canonical.ts';
+import { partEntry } from '../core/part.ts';
 import { claim, runExtract, runValidateSelect, type Extracted } from '../plugin/plugins.ts';
 import type { DocstampPlugin } from '../plugin/types.ts';
 import { comparePaths } from '../core/order.ts';
@@ -72,7 +73,7 @@ function validatedSelects(
   plugins: readonly DocstampPlugin[],
 ): Diagnostic[] {
   return declarations.flatMap((declaration) =>
-    (declaration.selected ?? []).flatMap((entry) => {
+    [...(declaration.selected ?? []), ...partEntry(declaration)].flatMap((entry) => {
       try {
         const found = runValidateSelect(claim(plugins, entry.path), declaration.file, entry);
         return withWritten(found, entry);

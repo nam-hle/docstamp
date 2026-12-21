@@ -1,0 +1,5 @@
+$ docstamp
+exit: 2
+--- stdout ---
+--- stderr ---
+error: E_CONFIG: ../guide.json:insert: Fix the configuration file; the key named, if any, is the problem.

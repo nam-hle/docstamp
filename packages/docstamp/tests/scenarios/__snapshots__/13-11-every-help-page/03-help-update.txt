@@ -31,7 +31,7 @@ Options:
   --json       Print one JSON document instead of text (docstamp help json).
   --cwd <dir>  Act as if run from <dir>: the root is searched upward from it, and file arguments are
                resolved against it.
-  <file>...    The stamped files you reviewed.
+  <file>...    The stamped files, or parts named path:selector (quote it), you reviewed.
   -h, --help   Print this page.
 
 Reads:

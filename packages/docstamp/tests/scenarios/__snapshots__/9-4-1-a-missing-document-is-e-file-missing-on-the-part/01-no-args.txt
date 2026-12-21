@@ -1,0 +1,10 @@
+$ docstamp
+exit: 2
+--- stdout ---
+INVALID  guide.json:insert
+INVALID  guide.json:preview
+0 ok, 0 stale, 2 invalid
+next: fix the configuration of each invalid file, then run: docstamp check guide.json:insert guide.json:preview
+--- stderr ---
+error: E_FILE_MISSING: guide.json:insert: Rename the key under "files" in the configuration file or restore the file.
+error: E_FILE_MISSING: guide.json:preview: Rename the key under "files" in the configuration file or restore the file.

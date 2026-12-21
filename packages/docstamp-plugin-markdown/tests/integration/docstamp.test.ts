@@ -180,3 +180,54 @@ describe('§6 the plugin through the docstamp CLI', () => {
     expect(result.stderr).toContain('/title');
   });
 });
+
+describe('docstamp SPEC §9.4.1 a section of the doc as a Part Key', () => {
+  const sections = () => {
+    const { write, run, lock } = repository("'guide.md:Install'");
+    write('a.txt', 'a\n');
+    write('b.txt', 'b\n');
+    write(
+      'docstamp.config.mjs',
+      [
+        `import plugin from ${JSON.stringify(pathToFileURL(PLUGIN).href)};`,
+        'export default { version: 2, plugins: [plugin], files: {',
+        "  'guide.md:Install': { dependencies: ['a.txt'] },",
+        "  'guide.md:Usage': { dependencies: ['b.txt'] },",
+        '} };',
+        '',
+      ].join('\n'),
+    );
+    return { write, run, lock };
+  };
+
+  it('stales and reviews one section at a time', () => {
+    const { run, write, lock } = sections();
+    expect(run('update', '--all').exit).toBe(0);
+    expect(lock()).toContain('"guide.md:Install"');
+    write('b.txt', 'changed\n');
+    const stale = run();
+    expect(stale.exit).toBe(1);
+    expect(stale.stdout).toContain('STALE    guide.md:Usage  (content-changed)');
+    expect(stale.stdout).not.toContain('guide.md:Install');
+    expect(run('update', 'guide.md:Usage').exit).toBe(0);
+    expect(run().exit).toBe(0);
+  });
+
+  it('does not count an edit of the section text as a review', () => {
+    const { run, write } = sections();
+    run('update', '--all');
+    write('guide.md', GUIDE.replace('Run the tool.', 'Run the tool twice.'));
+    expect(run().exit).toBe(0);
+  });
+
+  it('reports a renamed section as E_SELECT_NOT_FOUND on its part', () => {
+    const { run, write } = sections();
+    run('update', '--all');
+    write('guide.md', GUIDE.replace('## Usage', '## Using'));
+    const result = run();
+    expect(result.exit).toBe(2);
+    expect(result.stderr).toContain('E_SELECT_NOT_FOUND');
+    expect(result.stderr).toContain('W_SELECT');
+    expect(result.stdout).toContain('INVALID  guide.md:Usage');
+  });
+});

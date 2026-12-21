@@ -112,7 +112,7 @@ inline block:
 ```
 
 The path is one literal file and the selector is the text after the first `:` that is not escaped, so
-a value path may hold `,` and `=`. Write a `:` in a file name as `\:` (`notes\:2024.md`), or it splits.
+a value path may hold `,` and `=`. Write a `:` in a file name as `\:` (`notes\:2024.md`), or it splits; the same holds for a key of `files`.
 
 Editing `scripts.lint` or `version` of `package.json` leaves `CLAUDE.md` `ok`; editing
 `scripts.test` makes it stale. The value is hashed, not its text: key order, comments and quoting
