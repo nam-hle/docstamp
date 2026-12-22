@@ -10,6 +10,7 @@ import type {
 
 import { mentions } from './mentions.ts';
 import { notFound } from './not-found.ts';
+import { formatSelect } from './format-select.ts';
 import { parseSelect } from './parse-select.ts';
 import { parseSelector, type Selector } from './selector.ts';
 import { headings, sectionEnd, type Heading } from './sections.ts';
@@ -112,6 +113,7 @@ const plugin = {
   extract,
   validateSelect,
   parseSelect,
+  formatSelect,
   mentions,
   meta: { schema },
 } satisfies DocstampPlugin;
