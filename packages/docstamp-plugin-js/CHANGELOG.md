@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/nam-hle/docstamp/compare/docstamp-plugin-js-v0.1.1...docstamp-plugin-js-v0.1.2) (2026-12-22)
+
+
+### Features
+
+* show an object-form selected dependency as its Shorthand in text reports ([#191](https://github.com/nam-hle/docstamp/issues/191)) ([83db7f2](https://github.com/nam-hle/docstamp/commit/83db7f217d0f1886c71ae36fe211f1caf4ca458a))
+
 ## [0.1.1](https://github.com/nam-hle/docstamp/compare/docstamp-plugin-js-v0.1.0...docstamp-plugin-js-v0.1.1) (2026-12-21)
 
 
