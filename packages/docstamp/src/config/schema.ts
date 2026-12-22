@@ -3,6 +3,19 @@ import { PATTERN_SCHEMA, PRESET_NAME, SELECTED_SCHEMA } from './value.ts';
 // SPEC §8.7, §9.3: a Pattern or a Selected Dependency
 const DEPENDENCY = { anyOf: [PATTERN_SCHEMA, SELECTED_SCHEMA] } as const;
 
+// SPEC §9.3 step 6: one Pattern or a non-empty List of them
+const PATTERNS = {
+  anyOf: [PATTERN_SCHEMA, { type: 'array', minItems: 1, items: PATTERN_SCHEMA }],
+} as const;
+
+// SPEC §9.3 step 6, §13.5: the files that need a Declaration, and which Declarations count
+const COVERAGE_ENTRY = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['files'],
+  properties: { files: PATTERNS, by: PATTERNS },
+} as const;
+
 // SPEC §9.3
 const USE = { type: 'array', uniqueItems: true, items: { type: 'string' } } as const;
 
@@ -31,7 +44,7 @@ const configSchema = {
       additionalProperties: false,
       properties: { ignore: { type: 'array', items: PATTERN_SCHEMA, default: [] } },
     },
-    coverage: { type: 'array', items: PATTERN_SCHEMA, default: [] },
+    coverage: { type: 'array', items: { anyOf: [PATTERN_SCHEMA, COVERAGE_ENTRY] }, default: [] },
     rules: {
       type: 'object',
       additionalProperties: {

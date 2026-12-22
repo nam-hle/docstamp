@@ -1,0 +1,8 @@
+$ docstamp check
+exit: 1
+--- stdout ---
+2 ok, 0 stale, 0 invalid
+UNCOVERED  src/components/slider/slider.module.ts
+1 uncovered
+next: make a declaration depend on each uncovered file, or narrow coverage in the configuration file
+--- stderr ---

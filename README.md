@@ -146,7 +146,7 @@ Every command except `help` and `version` takes `--json` and `--cwd <dir>` (act 
 | `presets`, `default-presets` | Named pattern lists, and the ones every file without its own `use` gets. |
 | `rules` | A naming rule instead of one entry per file: `"docs/de/{path}.md"` with `dependencies: ["docs/en/{path}.md"]` makes each translation depend on its source page; `except` leaves out files that have none ([SPEC §9.7](packages/docstamp/docs/spec/09-configuration-file.md#97-rules)). |
 | `undeclared` | `ignore`: patterns of paths that `check --undeclared` does not report. |
-| `coverage` | Patterns of files that some declaration must depend on. A whole `check` then fails for each such file that none does (`UNCOVERED <path>`); a dependency on part of a file covers the whole file. |
+| `coverage` | Patterns of files that some declaration must depend on. A whole `check` then fails for each such file that none does (`UNCOVERED <path>`); a dependency on part of a file covers the whole file. An element `{ files, by }` counts only the declarations that `by` selects, so each file needs a doc of its own. |
 | `include` | The files searched for inline `docstamp` blocks (default `**/*.md`). |
 | `gitignore`, `ignore` | Read the `.gitignore` files (default `true`), and more ignore rules. Ignored files cannot be dependencies. |
 

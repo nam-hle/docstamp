@@ -25,7 +25,7 @@
 | `[[Presets]]` | Map from preset name (§9.3) to non-empty List of String (patterns, §8.1) | an empty Map |
 | `[[DefaultPresets]]` | List of String (names of `[[Presets]]`, distinct): the default Presets (§8.6) | « » |
 | `[[UndeclaredIgnore]]` | List of String (patterns, §8.1): the paths `check --undeclared` does not report (§13.5) | « » |
-| `[[Coverage]]` | List of String (patterns, §8.1): the files that some Declaration must depend on (§13.5) | « » |
+| `[[Coverage]]` | List of Coverage Entry: `files`, a non-empty List of String (patterns, §8.1) that some Declaration must depend on, and `by`, an optional non-empty List of String (patterns) that limits which Declarations count (§13.5) | « » |
 | `[[Rules]]` | List of Rule (§9.7.1), in path order of their templates | « » |
 | `[[Declarations]]` | List of configured Declaration, in path order of `[[File]]` | (required) |
 

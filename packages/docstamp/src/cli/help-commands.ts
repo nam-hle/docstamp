@@ -45,6 +45,7 @@ file's patterns as depends lines. That report is advisory: the verdict never rea
 When the configuration file sets coverage (docstamp help config), a check of the whole repository
 also fails (exit 1) for each file the coverage patterns select that no declaration depends on,
 directly or through a selected part of it: it prints UNCOVERED <path> per file and "<n> uncovered".
+A coverage element { files, by } counts only the declarations that by selects.
 Naming files skips that check. With --json: uncovered, a list of paths.`,
     options: [
       JSON_OPTION,

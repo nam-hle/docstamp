@@ -202,12 +202,20 @@ exits 1.
 
 *uncovered* is built when `[[Coverage]]` of the Config (§9.3) is not empty and *args* is empty (a
 check of the whole repository; a check of named files builds none, and §14 then outputs none).
-Let *covered* be the union of `[[Resolved]]` (§12.1 step 7) of every Result of step 2, *P* being
-`[[Coverage]]`. *uncovered* is the List of the RepoPaths of `Select(P, U)` (§8.4), *U* being the
-Universe of step 2, that are not in *covered*, in path order. A file that some Declaration depends
+`[[Coverage]]` is a List of entries: the plain Strings of the configuration together make one entry
+whose `files` they are, with no `by`. For each entry *E*, *P* being its `files`, let *counted* be
+every Result of step 2 when *E* has no `by`; otherwise the Results whose Declaration *name* is
+selected by `Select(B, « d »)` (§8.4), *B* being `by` and *d* the path of *name*: *name* itself, or,
+for a Part Key (§9.4.1), its path. A Declaration made by a Rule (§9.7) is named by its file and
+counts like any other. Let *covered* be the union of `[[Resolved]]` (§12.1 step 7) of *counted*.
+The *uncovered* of *E* is the RepoPaths of `Select(P, U)` (§8.4), *U* being the Universe of step 2,
+that are not in *covered*. *uncovered* is the union over the entries, in path order, each path once. A file that some Declaration depends
 on only through a Selected Dependency (§8.7) is in `[[Resolved]]`, so it is covered whole: the
 Declaration depends on the file, not on a part of it. A Declaration that is `invalid` has an empty
-`[[Resolved]]` and covers nothing, and the run exits 2 anyway.
+`[[Resolved]]` and covers nothing, and the run exits 2 anyway. An entry with `by` is how a rule such
+as "every component has a page of its own" is written: a doc that depends on the whole folder is
+not selected by `by`, so it does not cover a file that has no page of its own. `--json` reports the
+same List of paths for every entry (§14.5).
 
 NOTE: Coverage is the other direction of a stamp: `check` sees a doc whose dependencies changed, and
 cannot see a file that no doc depends on. Configuring `coverage` is the opt-in, so there is no
