@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 import plugin from '../../src/index.ts';
+import { formatSelect } from '../../src/format-select.ts';
 import { parseSelect } from '../../src/parse-select.ts';
 
 const sha = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
@@ -323,6 +324,33 @@ describe('§4 Selector: a long run of blanks', () => {
     expect(plugin.extract({ path: 'a.md', text: '# a\n', select: ` \t a \t ` }).parts).toHaveLength(
       1,
     );
+  });
+});
+
+describe('§4.2 FormatSelect', () => {
+  it.each([
+    [{ heading: 'Install', level: 2 }, '## Install'],
+    [{ heading: 'A, b = c', level: 1 }, '# A, b = c'],
+    ['Install', 'Install'],
+  ])('writes %j as %j, which ParseSelect reads back', (select, raw) => {
+    expect(formatSelect(select)).toBe(raw);
+    expect(parseSelect(raw)).toEqual({ select });
+  });
+
+  it.each([
+    [{ heading: 'Install' }],
+    [{ heading: 'Install', level: 7 }],
+    [{ heading: 'Install', level: 2, extra: 1 }],
+    [{ level: 2 }],
+    [['Install']],
+    [null],
+    [3],
+  ])('has no Shorthand for %j', (select) => {
+    expect(formatSelect(select as never)).toBeUndefined();
+  });
+
+  it('is a member of the plugin', () => {
+    expect(plugin.formatSelect).toBe(formatSelect);
   });
 });
 
