@@ -1,0 +1,7 @@
+$ docstamp list-dependencies docs/de/common/translation-note.md
+exit: 0
+--- stdout ---
+docs/de/common/translation-note.md
+  depends   docs/de/common/glossary.md
+  resolved  docs/de/common/glossary.md
+--- stderr ---

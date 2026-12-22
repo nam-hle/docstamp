@@ -34,7 +34,10 @@ export interface DocstampConfig {
   'default-presets'?: [string, ...string[]];
   undeclared?: { ignore?: string[] };
   coverage?: string[];
-  rules?: Record<string, { dependencies: [string, ...string[]]; use?: string[]; note?: string }>;
+  rules?: Record<
+    string,
+    { dependencies: [string, ...string[]]; except?: string[]; use?: string[]; note?: string }
+  >;
   plugins?: DocstampPlugin[];
   files: Record<string, { dependencies: [Dependency, ...Dependency[]]; use?: string[] }>;
 }

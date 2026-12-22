@@ -540,9 +540,10 @@ when that page changes. A new translation needs no new entry.
 #### 9.7.1 Syntax
 
 A Rule is an entry of the Map `rules`: its key is a *template*, and its value is a Map with
-`dependencies` (a non-empty List of Strings), and, optionally, `use` (as in §9.3 step 8.3) and
-`note` (a String). A Rule is { `[[Key]]`: the template, `[[Dependencies]]`: the Strings of
-`dependencies`, `[[Use]]`: the strings of `use`, or none, `[[Note]]`: the `note`, or none }.
+`dependencies` (a non-empty List of Strings), and, optionally, `except` (a List of Strings), `use`
+(as in §9.3 step 8.3) and `note` (a String). A Rule is { `[[Key]]`: the template,
+`[[Dependencies]]`: the Strings of `dependencies`, `[[Except]]`: the Strings of `except`, or « »,
+`[[Use]]`: the strings of `use`, or none, `[[Note]]`: the `note`, or none }.
 
 ```
 Template ::= Segment ( "/" Segment )*
@@ -563,6 +564,10 @@ code point of an Escape. An Alternation (§8.1) holds a `,`, so it is never one.
 MUST name a Capture of the template. The String, each placeholder replaced by `x`, MUST be a valid Pattern
 (§8.1) that `SplitDependency` (§8.7) does not split: a Rule takes patterns only, never a Shorthand
 or a Selected Dependency Map.
+
+Each String of `except` MUST be a valid Pattern (§8.1) without a Negation, which `SplitDependency`
+(§8.7) does not split. It has no placeholder: a `{name}` is not a valid Pattern (an Alternation has
+two or more Alts), so an `except` Pattern never uses a Capture.
 
 NOTE: `{name}` is free syntax in a pattern, since an Alternation has two or more Alts and so a `,`:
 no pattern valid before Rules reads differently now. A literal `{name}` in a pattern is
@@ -603,11 +608,15 @@ Diagnostics it collects, all with an empty `[[File]]`:
       continue.
    2. If *value* is not a Map, or has no `dependencies`, or `dependencies` is not a non-empty List
       of Strings, collect `E_CONFIG`, `[[Subject]]` *name*, and continue.
-   3. For each key *k* of *value* other than `dependencies`, `use` and `note`, collect
+   3. For each key *k* of *value* other than `dependencies`, `except`, `use` and `note`, collect
       `E_UNKNOWN_KEY`, `[[Subject]]` *name*, `.` and *k*. If `use` is present and is not a List of
       Strings without a repeated element, or is empty while *defaults* is false, collect `E_CONFIG`,
       `[[Subject]]` *name*. If `note` is present and is not a non-empty String without a code point
-      below U+0020 or equal to U+007F, collect `E_CONFIG`, `[[Subject]]` *name*.
+      below U+0020 or equal to U+007F, collect `E_CONFIG`, `[[Subject]]` *name*. If `except` is
+      present and is not a List of Strings, collect `E_CONFIG`, `[[Subject]]` *name*; otherwise, for
+      each String *e* of it: if *e* is split by `SplitDependency` or starts with `!`, collect
+      `E_CONFIG`, `[[Subject]]` *name*, naming *e* in its message; otherwise, if *e* is not a valid
+      Pattern (§8.1), collect `E_PATTERN`, `[[Subject]]` *e*.
    4. For each String *s* of `dependencies`: if a placeholder of it names no Capture of *key*, or
       *s* is split by `SplitDependency`, collect `E_CONFIG`, `[[Subject]]` *name*, naming *s* in its
       message; otherwise, if *s* with each placeholder replaced by `x` is not a valid Pattern
@@ -618,12 +627,16 @@ Diagnostics it collects, all with an empty `[[File]]`:
 `ExpandRules(rules, universe)` returns the Declarations that the Rules make and a List of warnings:
 
 1. Let *made* be an empty List, *warnings* an empty List and *unmatched* an empty List.
-2. For each *rule* of *rules*, in order, and for each *path* of *universe* in path order: let
-   *bindings* be `MatchTemplate(rule.[[Key]], path)`; if it is none, continue. Append to *made* the
+2. For each *rule* of *rules*, in order, let *spared* be an empty Set, and for each *path* of
+   *universe* in path order: let *bindings* be `MatchTemplate(rule.[[Key]], path)`; if it is none,
+   continue. If `PatternMatches(e, path)` (§8.3) holds for some *e* of `rule.[[Except]]`, add each
+   such *e* to *spared* and continue. Append to *made* the
    Declaration { `[[File]]`: *path*, `[[Dependencies]]`: `Substitute(s, bindings)` for each *s* of
    `rule.[[Dependencies]]`, in order, `[[Shorthands]]` and `[[Selected]]`: « », `[[Use]]`:
    `rule.[[Use]]`, `[[Origin]]`: `config`, `[[Recorded]]`: none, `[[Rule]]`: `rule.[[Key]]`,
-   `[[Note]]`: `rule.[[Note]]` }. If no *path* matched, append *rule* to *unmatched*.
+   `[[Note]]`: `rule.[[Note]]` }. If no *path* fitted the template, append *rule* to *unmatched*;
+   otherwise, for each *e* of `rule.[[Except]]` not in *spared*, append `W_EMPTY_EXCLUSION` to
+   *warnings*, with an empty `[[File]]` and `[[Subject]]` *e* (a global Diagnostic).
 3. For each *rule* of *unmatched*, append `W_EMPTY_RULE` to *warnings*, with an empty `[[File]]` and
    `[[Subject]]` the template (a global Diagnostic).
 4. Return *made* and *warnings*.
@@ -631,6 +644,26 @@ Diagnostics it collects, all with an empty `[[File]]`:
 NOTE: A Rule that fits no file declares nothing and is warned, as an exclusion that matches nothing
 is (`W_EMPTY_EXCLUSION`, §8.5): a Rule may be written before its first file exists, or survive the
 deletion of its last. The warning changes no state, Hash or exit code, and the run goes on.
+
+NOTE: `except` leaves out of the Rule the files it selects: such a file gets no Declaration from
+this Rule, so it may be declared under `files`, inline or by another Rule, or not at all, and no
+`E_DUPLICATE_DECLARATION` follows from this Rule. The skipped files are not listed by any command.
+An `except` Pattern is a plain Pattern, matched as §8.3 says (a directory selects what is under it),
+and a Rule that spares a file does not read its dependencies: a spared file with no source page is
+not `E_EMPTY_PATTERN`. An `except` Pattern that spares no file that fits the template is
+`W_EMPTY_EXCLUSION`, as an exclusion that matches nothing is (§8.5), and is not raised for a Rule
+that fits no file, which `W_EMPTY_RULE` already reports.
+
+```yaml
+version: 2
+rules:
+  "docs/de/{path}.md":
+    except: ["docs/de/common/**"]
+    dependencies: ["docs/en/{path}.md"]
+files:
+  docs/de/common/translation-note.md:
+    dependencies: ["docs/de/common/glossary.md"]
+```
 
 NOTE: A file is a candidate only if it is in the Universe (§7), so an ignored file, the
 Configuration file and the Lockfile are never made a Declaration. The file need not be a text file.

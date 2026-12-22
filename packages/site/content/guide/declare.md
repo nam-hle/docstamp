@@ -84,7 +84,9 @@ files: {}
 `docs/de/guide/install.md` now depends on `docs/en/guide/install.md`, and a new translation needs no
 new entry. A capture may span `/`. The `note` is advice that `check` prints under the stale file; it
 changes no verdict. A translation whose source page is missing is invalid, and a file that a rule and
-an entry of `files` both declare is an error. Details:
+an entry of `files` both declare is an error. A page that has no source, such as a note that exists
+only in German, is left out of the rule with `except: ["docs/de/common/**"]`; it may then be declared
+under `files` or not at all. Details:
 [rules topic](/reference/topics/rules), [SPEC §9.7](/spec/configuration-file#97-rules).
 
 ## Depend on one value of a JSON or YAML file

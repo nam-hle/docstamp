@@ -283,6 +283,7 @@ A new translation needs no new entry.
 - A file name with * or [ in it never widens the pattern: the capture is escaped.
 - use works as in a files entry (docstamp help presets). note is one line of advice; check and list-dependencies print it under a rule line, and it changes no verdict or hash.
 - A dependency that matches no file is E_EMPTY_PATTERN for that file alone: a translation without its source page is invalid, the others are unaffected.
+- except is an optional list of plain patterns (no ! no {name} no path:selector; a bad one is E_CONFIG or E_PATTERN). A file one selects is left out of the rule, so it may be declared under files or inline, or not at all, and its dependencies are never read: "except: [\"docs/de/common/**\"]" spares a German-only page. An except pattern that spares no file the rule fits is the warning W_EMPTY_EXCLUSION. A spared file is not listed by any command.
 - A rule that fits no file is only the warning W_EMPTY_RULE, so a rule can be written before its first file.
 - A file declared by a rule and also under files, inline, or by another rule is E_DUPLICATE_DECLARATION. A rule never overrides a declaration of the file itself.
 - Only files of the universe fit a rule; ignored files do not.
