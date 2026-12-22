@@ -141,7 +141,7 @@ function partsOf(f: FragmentChange): string {
 function fragmentLines(r: Result): string {
   return (r.fragments ?? [])
     .map((f) => {
-      const subject = shown(f.written ?? canonicalForm(f));
+      const subject = shown(f.written ?? f.display ?? canonicalForm(f));
       return `  fragment  ${subject}  (${f.status})${partsOf(f)}\n`;
     })
     .join('');
@@ -354,7 +354,7 @@ function dependsLines(r: Result): string {
     return `  depends   ${shown(c)}${preset === null ? '' : ` (preset ${shown(preset)})`}\n`;
   });
   const selected = (r.selected ?? []).map(
-    (entry) => `  depends   ${shown(entry.written ?? canonicalForm(entry))}\n`,
+    (entry) => `  depends   ${shown(entry.written ?? entry.display ?? canonicalForm(entry))}\n`,
   );
   return [...patterns, ...selected].join('');
 }
@@ -427,7 +427,7 @@ export function diagnosticsText(ds: readonly Diagnostic[]): string {
     .map((d) => {
       const parts: string[] = [d.severity, d.code];
       if (d.file !== '') parts.push(shown(d.file));
-      if (d.subject !== '') parts.push(shownSubject(d.written ?? d.subject));
+      if (d.subject !== '') parts.push(shownSubject(d.written ?? d.display ?? d.subject));
       const tag = d.pluginCode === undefined ? '' : ` [${d.pluginCode}]`;
       return `${parts.join(': ')}: ${d.message}${tag}\n`;
     })
@@ -442,7 +442,9 @@ function reverseRows(dependents: readonly ReverseDependent[], depth: number): st
   dependents.forEach((d, i) => {
     const where = d.below === true ? ' (listed below)' : ' (listed above)';
     const mark = d.cycle === true ? ' (cycle)' : d.repeated === true ? where : '';
-    const via = d.via.map((entry) => shown(d.written?.get(entry) ?? entry)).join(', ');
+    const via = d.via
+      .map((entry) => shown(d.written?.get(entry) ?? d.display?.get(entry) ?? entry))
+      .join(', ');
     out += `${'  '.repeat(depth + 1)}${names[i]!.padEnd(width)}   via ${via}${mark}\n`;
     out += reverseRows(d.dependents ?? [], depth + 1);
   });
@@ -512,7 +514,7 @@ function breakdownText(f: FileStats): string {
   const table = [
     ['dependency', 'commits', 'only'],
     ...f.dependencies.map((d) => [
-      `${shown(d.written ?? d.dependency)}${d.preset === null ? '' : ` (preset ${shown(d.preset)})`}`,
+      `${shown(d.written ?? d.display ?? d.dependency)}${d.preset === null ? '' : ` (preset ${shown(d.preset)})`}`,
       String(d.commits),
       String(d.only),
     ]),

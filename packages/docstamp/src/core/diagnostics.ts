@@ -113,10 +113,11 @@ export function withWritten(
   diagnostics: readonly Diagnostic[],
   entry: SelectedEntry,
 ): Diagnostic[] {
-  const { written } = entry;
-  if (written === undefined) return [...diagnostics];
+  const { written, display } = entry;
+  if (written === undefined && display === undefined) return [...diagnostics];
   const subject = canonicalForm(entry);
-  return diagnostics.map((d) => (d.subject === subject ? { ...d, written } : d));
+  const form = written === undefined ? { display } : { written };
+  return diagnostics.map((d) => (d.subject === subject ? { ...d, ...form } : d));
 }
 
 // SPEC §5.5

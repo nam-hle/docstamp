@@ -321,6 +321,10 @@ The following are not breaking:
   with its `select` as the String verbatim, and one without `meta.schema` has its `select` checked
   by itself only. An old release ignores both (§8.7), so its own Shorthand is the breaking part, not
   these members; none was released before the Shorthand;
+- the optional `formatSelect` member of a Plugin (§8.7 `FormatSelector`): an optional member of the
+  Plugin API, which keeps `[[ApiVersion]]` 1; a Plugin without it, and an old release that ignores
+  it, show a Selected Dependency written as a Map by its canonical form, as before. Only a text
+  report changes, and no `--json`, Hash, Lockfile, state or exit code does;
 - the JSON document of a usage error given `--json` (§13.2), which was a text line on standard
   error: the exit code and the Diagnostic are the same, and a command line without `--json` prints
   what it printed;

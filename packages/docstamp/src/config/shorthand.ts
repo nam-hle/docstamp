@@ -1,7 +1,7 @@
 import type { Declaration, Diagnostic, Json, SelectedEntry, Shorthand } from '../core/types.ts';
 import { literalPath, parsePattern } from '../pattern/parse.ts';
 import { splitDependency } from '../pattern/split.ts';
-import { claim, runParseSelect } from '../plugin/plugins.ts';
+import { claim, runFormatSelect, runParseSelect } from '../plugin/plugins.ts';
 import type { DocstampPlugin } from '../plugin/types.ts';
 import { dedupeSelected } from './selected.ts';
 
@@ -34,6 +34,17 @@ export function resolveSelector(
   return runParseSelect(plugin, file, shorthand);
 }
 
+// SPEC §8.7 FormatSelector: a Map written dependency shown as the Shorthand a Plugin gives for it
+function withDisplay(
+  entry: SelectedEntry,
+  file: string,
+  plugins: readonly DocstampPlugin[],
+): SelectedEntry {
+  if (entry.written !== undefined) return entry;
+  const raw = runFormatSelect(plugins, file, entry.path, entry.select);
+  return raw === undefined ? entry : { ...entry, display: `${entry.path}:${raw}` };
+}
+
 // SPEC §12.2 step 5: the Shorthands of a Declaration become Selected Dependencies
 export function resolveShorthands(
   declaration: Declaration,
@@ -54,6 +65,8 @@ export function resolveShorthands(
       });
     }
   }
-  const selected = dedupeSelected([...(declaration.selected ?? []), ...resolved]);
+  const selected = dedupeSelected([...(declaration.selected ?? []), ...resolved]).map((entry) =>
+    withDisplay(entry, declaration.file, plugins),
+  );
   return { declaration: { ...rest, ...(selected.length > 0 ? { selected } : {}) }, problems };
 }

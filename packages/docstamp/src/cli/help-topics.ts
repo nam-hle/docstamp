@@ -223,7 +223,7 @@ to the root and use / as the separator on every platform.
 - Matching is case-sensitive, and a leading . is not special. No leading or trailing /, no . or .. segment.
 - A file is never its own dependency. An ignored file cannot be a dependency: depend on its source.
 - In YAML, quote a pattern that starts with ! or *.
-- path:selector depends on one part of a file (package.json:scripts.build, docs/guide.md:Install). A : in a file name is written \\:. A plugin defines the text after the first : (its parseSelect). Reports print it as written; --json adds a written member. SPEC section 8.7 has the rules; docstamp help spec.
+- path:selector depends on one part of a file (package.json:scripts.build, docs/guide.md:Install). A : in a file name is written \\:. A plugin defines the text after the first : (its parseSelect). Reports print it as written, or an object form as the Shorthand the plugin's formatSelect gives; --json adds a written member for the former only. SPEC section 8.7 has the rules; docstamp help spec.
 
 docstamp list-dependencies <file> shows what a list selects.`,
   },

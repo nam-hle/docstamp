@@ -34,7 +34,8 @@ The same entry fits in one string: `'docs/guide.md:Install'`. What follows the f
 plugin's own text: with a `parseSelect` (below) the plugin turns it into the `select`, as the
 Markdown plugin does for `'docs/guide.md:## Install'`; without one it is the `select` as a String.
 Reports print the string as written (`docs/guide.md:Install`), where a map entry is printed in the
-canonical form of the output below ([SPEC §14.2](/spec/output#142-paths-and-patterns-in-text)).
+canonical form of the output below, unless the plugin offers a `formatSelect` (below)
+([SPEC §14.2](/spec/output#142-paths-and-patterns-in-text)).
 
 Editing another section of `docs/guide.md` leaves `CLAUDE.md` `ok`; editing `Install` makes it stale,
 and the report names the part that changed:
@@ -128,6 +129,11 @@ const plugin = {
   `{ diagnostics }` back (errors may carry a `code`). The parsed value is what is hashed, so the
   shorthand and the written form of the same `select` share one Dependency Hash. A plugin without
   it gets the text as a String.
+- `formatSelect(select)` is the inverse, optional and for display only: it returns the text after the
+  `:` that `parseSelect` reads back to `select` (`'## Install'` for `{ heading: 'Install', level: 2 }`),
+  or `undefined`. A dependency written as an object is then shown as `path:text` in text reports,
+  as if it had been written so. docstamp calls `parseSelect` on the result and shows it only when
+  it gives the same `select`. It is never hashed, and `--json` is unchanged.
 
 A third optional member concerns the doc that declares dependencies, not the file it depends on.
 `suggest` and `check --undeclared` find the paths a doc mentions with a scanner for Markdown (code

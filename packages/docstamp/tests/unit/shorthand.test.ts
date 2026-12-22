@@ -274,6 +274,64 @@ describe('§12.2 step 5 resolveShorthands', () => {
   });
 });
 
+describe('§8.7 FormatSelector', () => {
+  const formatting = (formatSelect: DocstampPlugin['formatSelect']): DocstampPlugin => ({
+    ...sections,
+    formatSelect,
+  });
+  const entry = { path: 'docs/guide.md', select: { heading: 'Install', level: 2 } };
+  const shown = (plugin: DocstampPlugin) =>
+    resolveShorthands({ file: 'CLAUDE.md', dependencies: [], selected: [entry] }, [plugin])
+      .declaration.selected![0]!;
+
+  it('shows a Map as the Shorthand that parseSelect reads back to it', () => {
+    const plugin = formatting((select) => {
+      const { heading, level } = select as { heading: string; level: number };
+      return `${'#'.repeat(level)} ${heading}`;
+    });
+    const raw = '## Install';
+    expect(shown(plugin)).toEqual({ ...entry, display: `docs/guide.md:${raw}` });
+    expect(canonicalJson(plugin.parseSelect!(raw).select!)).toBe(canonicalJson(entry.select));
+  });
+
+  it.each([
+    ['another select', () => '## Other'],
+    ['nothing', () => undefined],
+    ['an empty String', () => ''],
+    [
+      'a throw',
+      () => {
+        throw new Error('x');
+      },
+    ],
+    ['a Promise', () => Promise.resolve('## Install') as unknown as string],
+  ])('keeps the canonical form for %s', (_, format) => {
+    expect(shown(formatting(format))).toEqual(entry);
+  });
+
+  it('needs parseSelect, and leaves a written Shorthand as it is', () => {
+    const { parseSelect: _omitted, ...bare } = formatting(() => '## Install');
+    expect(shown(bare)).toEqual(entry);
+    const { declaration } = resolveShorthands(
+      {
+        file: 'CLAUDE.md',
+        dependencies: [],
+        shorthands: [{ path: 'docs/guide.md', raw: '## Install' }],
+      },
+      [formatting(() => '## Install')],
+    );
+    expect(declaration.selected![0]).toEqual({ ...entry, written: 'docs/guide.md:## Install' });
+  });
+
+  it('is E_PLUGIN when formatSelect is not a function', () => {
+    expect(() =>
+      validatePlugins([
+        { name: 'p', apiVersion: 1, files: ['**/*.md'], extract, formatSelect: 'x' },
+      ]),
+    ).toThrow(Raised);
+  });
+});
+
 describe('§8.7 parseSelect and meta of a plugin', () => {
   const plugin = (members: Record<string, unknown>) => () =>
     validatePlugins([{ name: 'p', apiVersion: 1, files: ['**/*.md'], extract, ...members }]);

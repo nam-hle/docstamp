@@ -299,7 +299,11 @@ resolves them through the plugin's `parseSelect`, never running `extract`. The p
 A Shorthand keeps its text as `SelectedEntry.written` (`path:raw`), which text reports print in place
 of the canonical `path#select` (SPEC §8.7, §14.2): `depends`, `fragment` and `via` lines, the `stats`
 rows, and a Diagnostic subject through `Diagnostic.written` (`withWritten` in `core/diagnostics.ts`).
-It is never hashed or compared, and `--json` keeps the canonical members and adds `written`.
+It is never hashed or compared, and `--json` keeps the canonical members and adds `written`. A Map
+entry gets `SelectedEntry.display` instead, from the plugin's optional `formatSelect` (`withDisplay` in
+`config/shorthand.ts`, `runFormatSelect` in `plugin/plugins.ts`, accepted only when `parseSelect` reads
+it back to the same `select`): the text sites print `written ?? display ?? canonical`, `--json` never
+sees `display`.
 
 ## Part Keys
 

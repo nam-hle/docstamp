@@ -250,10 +250,12 @@ Lockfile and no comparison of two Selected Dependencies; the one that stays when
 dropped keeps its own `[[Written]]` or lack of it, so the first in `[[Selected]]` decides, and that
 order is the Maps in order of appearance, then the Shorthands in order of appearance (§12.2 step
 5): the same selection written as two Shorthands is shown as the first, and one written as a Map
-and as a Shorthand is shown by its canonical form. The *display form* of a Selected Dependency is its
-`[[Written]]` when present, else its `[[Path]]`, `#` and `CanonicalJson([[Select]])`, the *canonical
-form*. A text report (§14.2) prints the display form and a JSON report (§14.5) the canonical form,
-with the written form as the additive member `written`.
+and as a Shorthand is shown as a Map is. The *canonical form* of a Selected Dependency is its
+`[[Path]]`, `#` and `CanonicalJson([[Select]])`. Its *display form* is its `[[Written]]` when
+present, else `[[Path]]`, `:` and the String that `FormatSelector` (below) returns for its
+`[[Select]]`, else the canonical form. A text report (§14.2) prints the display form and a JSON
+report (§14.5) the canonical form, with the written form as the additive member `written`; the
+display form of a Map is never in a JSON report.
 
 A *Shorthand* is { `[[Path]]`: a RepoPath, `[[Raw]]`: a String }. `SplitDependency(s)` reads the code
 points of the String *s* in order, a `\` and the code point after it counting as one escaped unit,
@@ -287,6 +289,23 @@ grammar for it.
    that is not finite at any depth, a function) is the `E_SELECT` of step 2.
 4. Otherwise return `select`, a copy of it, which is the Selected Dependency's `[[Select]]`.
 
+`FormatSelector(plugins, path, select)` returns a String or none. It is the inverse of
+`ResolveSelector`, for display only, so that a Selected Dependency written as a Map is shown as the
+Shorthand that would have made it (§12.2 step 5).
+
+1. Let *plugin* be `Claim(plugins, path)`. If that raises, or *plugin* has no `[[ParseSelect]]` or no
+   `[[FormatSelect]]`, return none.
+2. Call `plugin.[[FormatSelect]]` synchronously with *select*. If it throws, returns a Promise or
+   anything but a non-empty String *raw*, return none, without a diagnostic.
+3. Call `ResolveSelector` (above) with the Shorthand { *path*, *raw* }. If it returns a plain value
+   whose `CanonicalJson` is that of *select*, return *raw*; otherwise return none.
+
+Step 3 keeps the display honest: a report never shows a Shorthand that reads as another `select`. The
+String is never hashed or compared, no more than `[[Written]]`, and it is not the `select`: it is
+shown only where `[[Written]]` would be (§14.2). A canonical form that is not rendered this way keeps
+its quoting and escaping (§14.2), because the JSON of a Map holds `"`, which `Quote` (§3.4) replaces,
+so an unquoted form would be a different String, not the same one without a backslash.
+
 The `E_SELECT` has `[[File]]` the file declaring it and `[[Subject]]` `[[Path]]`, `:` and `[[Raw]]`. The
 message of one docstamp raises names the Plugin and the path. `ResolveSelector` is called from the
 CLI layer only, at load (§12.2 step 5) and at §12.3 step 1.4, never from the engine (§12.2).
@@ -319,9 +338,9 @@ else.
 
 A *Plugin* is { `[[Name]]`: a non-empty String, `[[ApiVersion]]`: 1, `[[Files]]`: a non-empty List
 of Patterns, `[[Extract]]`: a function, `[[ValidateSelect]]`: a function, when present,
-`[[ParseSelect]]`: a function, when present, `[[Mentions]]`: a function, when present, `[[Meta]]`:
+`[[ParseSelect]]`: a function, when present, `[[FormatSelect]]`: a function, when present, `[[Mentions]]`: a function, when present, `[[Meta]]`:
 { `schema`: a *Select Schema* (below), when present }, when present }, other members being ignored.
-Plugin names are unique. A `validateSelect`, a `parseSelect` or a `mentions` that is present and not
+Plugin names are unique. A `validateSelect`, a `parseSelect`, a `formatSelect` or a `mentions` that is present and not
 a function, a `meta` that is present and not a Map, or a `meta.schema` that is not a Select Schema
 is an invalid Plugin (`E_PLUGIN`, §9.5); the message of a schema names the keyword.
 

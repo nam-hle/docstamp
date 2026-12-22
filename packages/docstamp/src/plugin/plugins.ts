@@ -70,7 +70,17 @@ function readMeta(raw: unknown, name: string): JsonSchema | undefined {
 
 function validateEntry(entry: unknown, label: string, names: Set<string>): DocstampPlugin {
   if (!isObject(entry)) return bad(label, 'A plugin must be an object.');
-  const { name, apiVersion, files, extract, validateSelect, parseSelect, mentions, meta } = entry;
+  const {
+    name,
+    apiVersion,
+    files,
+    extract,
+    validateSelect,
+    parseSelect,
+    formatSelect,
+    mentions,
+    meta,
+  } = entry;
   if (typeof name !== 'string' || name === '') return bad(label, 'A plugin needs a "name".');
   if (apiVersion !== 1) {
     return bad(
@@ -94,6 +104,9 @@ function validateEntry(entry: unknown, label: string, names: Set<string>): Docst
   if (parseSelect !== undefined && typeof parseSelect !== 'function') {
     return bad(name, `Plugin "${name}" has a "parseSelect" that is not a function.`);
   }
+  if (formatSelect !== undefined && typeof formatSelect !== 'function') {
+    return bad(name, `Plugin "${name}" has a "formatSelect" that is not a function.`);
+  }
   if (mentions !== undefined && typeof mentions !== 'function') {
     return bad(name, `Plugin "${name}" has a "mentions" that is not a function.`);
   }
@@ -113,6 +126,12 @@ function validateEntry(entry: unknown, label: string, names: Set<string>): Docst
       : {
           parseSelect: (raw: string) =>
             Reflect.apply(parseSelect, entry, [raw]) as ParseSelectResult,
+        }),
+    ...(formatSelect === undefined
+      ? {}
+      : {
+          formatSelect: (select: Json) =>
+            Reflect.apply(formatSelect, entry, [select]) as string | undefined,
         }),
     ...(validateSelect === undefined
       ? {}
@@ -463,4 +482,34 @@ export function runParseSelect(
   if (raw.select === undefined) return failed('returned neither a select nor an error');
   const select = toPlainJson(raw.select);
   return select === undefined ? failed('returned a select that is not a plain value') : { select };
+}
+
+// SPEC §8.7 FormatSelector: the Shorthand text that reads back as this select, or none
+export function runFormatSelect(
+  plugins: readonly DocstampPlugin[],
+  file: string,
+  path: string,
+  select: Json,
+): string | undefined {
+  let plugin: DocstampPlugin;
+  try {
+    plugin = claim(plugins, path);
+  } catch {
+    return undefined;
+  }
+  if (plugin.parseSelect === undefined || plugin.formatSelect === undefined) return undefined;
+  let raw: unknown;
+  try {
+    raw = plugin.formatSelect(select);
+  } catch {
+    return undefined;
+  }
+  if (types.isPromise(raw)) {
+    raw.then(undefined, () => {});
+    return undefined;
+  }
+  if (typeof raw !== 'string' || raw === '') return undefined;
+  const parsed = runParseSelect(plugin, file, { path, raw });
+  if ('problems' in parsed) return undefined;
+  return canonicalJson(parsed.select) === canonicalJson(select) ? raw : undefined;
 }
