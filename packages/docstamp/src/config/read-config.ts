@@ -3,7 +3,7 @@ import { Raised, diag } from '../core/diagnostics.ts';
 import { comparePaths } from '../core/order.ts';
 import { closestKey, unknownKeyMessage } from '../core/did-you-mean.ts';
 import { readKey } from '../core/part.ts';
-import type { Declaration, Config, Diagnostic, Rule } from '../core/types.ts';
+import type { Declaration, Config, CoverageEntry, Diagnostic, Rule } from '../core/types.ts';
 import type { Host } from '../host/host.ts';
 import { parsePattern } from '../pattern/parse.ts';
 import { parseTemplate, placeholdersOf, probeOf } from '../pattern/rule.ts';
@@ -315,17 +315,42 @@ function collectUndeclaredIgnore(
   return ignore;
 }
 
-// SPEC §9.3 step 6: `coverage`
-function collectCoverage(coverage: Value | undefined, fatal: Diagnostic[]): readonly string[] {
+// SPEC §9.3 step 6: a Pattern or a non-empty List of Patterns of `coverage`
+function readPatterns(value: Value | undefined): string[] | null {
+  if (typeof value === 'string') return [value];
+  return isStrings(value) && value.length > 0 ? value : null;
+}
+
+// SPEC §9.3 step 6: `coverage`; the plain Strings together are one entry, as they always were
+function collectCoverage(
+  coverage: Value | undefined,
+  fatal: Diagnostic[],
+): readonly CoverageEntry[] {
   if (coverage === undefined) return [];
-  if (!isStrings(coverage)) {
+  if (!Array.isArray(coverage)) {
     fatal.push(diag('E_CONFIG', { subject: 'coverage' }));
     return [];
   }
-  for (const pattern of coverage) {
+  const plain: string[] = [];
+  const entries: CoverageEntry[] = [];
+  for (const item of coverage) {
+    if (typeof item === 'string') {
+      plain.push(item);
+      continue;
+    }
+    const files = isMap(item) ? readPatterns(item.get('files')) : null;
+    const by = isMap(item) && item.has('by') ? readPatterns(item.get('by')) : undefined;
+    const keys = isMap(item) ? [...item.keys()] : [];
+    if (files === null || by === null || keys.some((key) => key !== 'files' && key !== 'by')) {
+      fatal.push(diag('E_CONFIG', { subject: 'coverage' }));
+      continue;
+    }
+    entries.push({ files, ...(by === undefined ? {} : { by }) });
+  }
+  for (const pattern of [...plain, ...entries.flatMap((e) => [...e.files, ...(e.by ?? [])])]) {
     if (!parsePattern(pattern)) fatal.push(diag('E_PATTERN', { subject: pattern }));
   }
-  return coverage;
+  return plain.length > 0 ? [{ files: plain }, ...entries] : entries;
 }
 
 // SPEC §9.5 NOTE: `plugins` is a script Carrier member, never a YAML key

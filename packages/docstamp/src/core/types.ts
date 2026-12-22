@@ -100,6 +100,12 @@ export interface Rule {
   readonly note?: string;
 }
 
+// SPEC §5.2: the files that some Declaration must depend on, and which Declarations count
+export interface CoverageEntry {
+  readonly files: readonly string[];
+  readonly by?: readonly string[];
+}
+
 // SPEC §5.2
 export interface Config {
   readonly ignore: readonly string[];
@@ -108,7 +114,7 @@ export interface Config {
   readonly presets: ReadonlyMap<string, readonly string[]>;
   readonly defaultPresets: readonly string[];
   readonly undeclaredIgnore: readonly string[];
-  readonly coverage: readonly string[];
+  readonly coverage: readonly CoverageEntry[];
   readonly rules: readonly Rule[];
   readonly declarations: readonly Declaration[];
 }

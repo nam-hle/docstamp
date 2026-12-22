@@ -2,7 +2,7 @@ import { readConfig } from '../config/read-config.ts';
 import { resolveSelector, resolveShorthands } from '../config/shorthand.ts';
 import { Raised, diag } from '../core/diagnostics.ts';
 import { comparePaths } from '../core/order.ts';
-import type { Declaration, Diagnostic } from '../core/types.ts';
+import type { CoverageEntry, Declaration, Diagnostic } from '../core/types.ts';
 import type { Host } from '../host/host.ts';
 import { expandPresets } from '../engine/presets.ts';
 import { expandRules } from '../engine/rules.ts';
@@ -34,7 +34,7 @@ export interface Workspace {
   presets: ReadonlyMap<string, readonly string[]>;
   defaultPresets: readonly string[];
   undeclaredIgnore: readonly string[];
-  coverage: readonly string[];
+  coverage: readonly CoverageEntry[];
   plugins: readonly DocstampPlugin[];
   script?: string;
 }

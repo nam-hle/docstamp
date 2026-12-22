@@ -346,7 +346,8 @@ Markdown; a plugin with a `mentions` member that claims the doc replaces it (SPE
 Declaration must depend on. `runCheck` (`src/cli/check.ts`) calls `uncoveredPaths`
 (`src/cli/coverage.ts`) on a whole check only (no file argument) when `Config.coverage` is not
 empty: the selected files minus the union of every Result's `resolved`, which already holds the
-paths of Selected Dependencies, so a part of a file covers the whole file. It is a finding with
+paths of Selected Dependencies, so a part of a file covers the whole file. A `coverage` element `{ files, by }` (`CoverageEntry`) counts only the Results whose
+Declaration name `by` selects (a Part Key by its path); each entry is judged alone. It is a finding with
 exit 1, like a stale file, never a state or a Diagnostic. Output: the uncovered lines of
 `checkChunks` (`src/report/text.ts`) and the `uncovered` member (`src/report/json.ts`). Tests:
 `tests/scenarios/coverage.test.ts`.

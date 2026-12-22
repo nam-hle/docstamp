@@ -113,3 +113,70 @@ scenario('§9.3 a coverage pattern that is not valid is E_PATTERN', async (repo)
   expect(result.exit).toBe(2);
   expect(result.stderr).toContain('E_PATTERN');
 });
+
+const COMPONENTS =
+  'version: 2\ncoverage:\n  - files: src/components/*/*.module.ts\n    by: docs/components/*.md\n' +
+  'files:\n  docs/components/button.md:\n    dependencies: [src/components/button/**]\n' +
+  '  docs/placement-rules.md:\n    dependencies: [src/components/**]\n';
+
+async function components(repo: Repo, config = COMPONENTS): Promise<void> {
+  repo.write('docstamp.yaml', config);
+  repo.write('src/components/button/button.module.ts', 'export const b = 1;\n');
+  repo.write('src/components/slider/slider.module.ts', 'export const s = 1;\n');
+  repo.write('docs/components/button.md', '# Button\n');
+  repo.write('docs/placement-rules.md', '# Placement\n');
+  repo.commit('init');
+  await repo.run(['update', '--all'], { expectExit: 0, snapshot: false });
+}
+
+scenario(
+  '§13.5 by: an overview doc does not cover a file with no page of its own',
+  async (repo) => {
+    await components(repo);
+    const result = await repo.run(['check']);
+    expect(result.exit).toBe(1);
+    expect(result.stdout).toContain(
+      'UNCOVERED  src/components/slider/slider.module.ts\n1 uncovered\n',
+    );
+    const json = await repo.run(['check', '--json'], { snapshot: false });
+    expect(json.json().uncovered).toEqual(['src/components/slider/slider.module.ts']);
+  },
+);
+
+scenario('§13.5 by: a page selected by by covers the file', async (repo) => {
+  await components(repo);
+  repo.write('docs/components/slider.md', '# Slider\n');
+  repo.write(
+    'docstamp.yaml',
+    COMPONENTS + '  docs/components/slider.md:\n    dependencies: [src/components/slider/**]\n',
+  );
+  await repo.run(['update', '--all', '--reviewed'], { expectExit: 0, snapshot: false });
+  const result = await repo.run(['check', '--quiet']);
+  expect(result.exit).toBe(0);
+});
+
+scenario(
+  '§13.5 by: a Part Key counts by its path, a rule-made Declaration like any other',
+  async (repo) => {
+    repo.write('docs/components/slider.json', '{"a":1}\n');
+    repo.write('docs/components/button.json', '{"a":1}\n');
+    await components(
+      repo,
+      'version: 2\ncoverage:\n  - files: src/components/*/*.module.ts\n    by: docs/components/*\n' +
+        'rules:\n  "docs/components/{name}.json":\n' +
+        '    dependencies: ["src/components/{name}/**"]\nfiles:\n' +
+        '  "docs/components/button.json:a": { dependencies: [src/components/button/**] }\n',
+    );
+    const json = await repo.run(['check', '--json'], { snapshot: false });
+    expect(json.json().uncovered).toEqual([]);
+  },
+);
+
+scenario('§13.5 by: strings and entries mix, each entry judged alone', async (repo) => {
+  await components(
+    repo,
+    COMPONENTS.replace('coverage:\n', 'coverage:\n  - src/components/button/*.ts\n'),
+  );
+  const json = await repo.run(['check', '--json'], { snapshot: false });
+  expect(json.json().uncovered).toEqual(['src/components/slider/slider.module.ts']);
+});

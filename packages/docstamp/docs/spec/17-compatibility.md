@@ -175,6 +175,8 @@ The following are not breaking:
   §14.5. Only a configuration that opts in sees a new finding, exit code 1 as for a stale file; no
   Diagnostic, state, Reason, Hash or Lockfile input is touched. Before, `coverage` was
   `E_UNKNOWN_KEY`;
+- the Map element `{ files, by }` of `coverage` (§9.3, §13.5): before, an element that was not a
+  String was `E_CONFIG`; a list of Strings reads and judges as before;
 - `--limit` of `check --undeclared` (§13.5) and `suggest --all` (§13.10): a new option that no
   existing command line uses (it was an unknown option, `E_USAGE`), and the closing line of the text
   output (§14.3, §14.9). Only the text of those two commands is paged, by default at 10 findings;

@@ -1,0 +1,4 @@
+$ docstamp check --quiet
+exit: 0
+--- stdout ---
+--- stderr ---

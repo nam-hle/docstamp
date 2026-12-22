@@ -104,9 +104,11 @@ raises:
    `E_CONFIG` into *fatal*, `[[Subject]]` `undeclared.ignore`; otherwise, for each string *s* of it
    that is not a valid Pattern (§8.1), collect `E_PATTERN` into *fatal*, `[[Subject]]` *s*. The
    List may be empty, and a Pattern may have a Negation (§8.4). If `coverage` is present and not a
-   List of Strings, collect `E_CONFIG` into *fatal*, `[[Subject]]` `coverage`; otherwise, for each
-   string *s* of it that is not a valid Pattern (§8.1), collect `E_PATTERN` into *fatal*,
-   `[[Subject]]` *s*. That List may be empty too, and a Pattern may have a Negation.
+   List, or an element is neither a String nor a Map whose only keys are `files` and `by`, with
+   `files` a Pattern or a non-empty List of Strings and `by`, when present, the same, collect
+   `E_CONFIG` into *fatal*, `[[Subject]]` `coverage`. For each string of an element (§13.5) that is
+   not a valid Pattern (§8.1), collect `E_PATTERN` into *fatal*, `[[Subject]]` *s*. That List may
+   be empty too, and a Pattern may have a Negation.
 7. If `files` is not a Map, or is absent while no key of step 5 has `files` as its near key
    (NOTE below), collect `E_CONFIG` into *fatal*, `[[Subject]]` `files`. When it is absent, the
    message says that `files` is required and to write `files: {}` for none. When it is absent and
@@ -166,6 +168,7 @@ files: {}
 NOTE: `coverage` is read only by `check` (§13.5), never by a verdict, a Hash, the Universe or any
 other command, and it lives in the Configuration file alone: an inline block (§9.6.2) has no such
 key. Configuring it is the opt-in: without it, or with an empty List, `check` is as it was.
+An element may also be `{ files, by }`, which says which Declarations count (§13.5).
 
 ```yaml
 version: 2
@@ -175,6 +178,18 @@ coverage:
 files:
   docs/elements/button.md:
     dependencies: [src/elements/button/**]
+```
+
+```yaml
+version: 2
+coverage:
+  - files: src/components/*/*.module.ts
+    by: docs/components/*.md
+files:
+  docs/components/button.md:
+    dependencies: [src/components/button/**]
+  docs/placement-rules.md:
+    dependencies: [src/components/**]
 ```
 
 NOTE: `plugins` is accepted only in a script Carrier (§9.5), which removes it from the value before

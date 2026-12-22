@@ -262,12 +262,32 @@ describe('§9.3 coverage', () => {
   it('defaults to an empty list and reads the patterns, with a negation', () => {
     expect(read('version: 2\nfiles: {}\n').config.coverage).toEqual([]);
     expect(read(coverage('[]')).config.coverage).toEqual([]);
-    expect(read(coverage('[src/*, "!src/gen"]')).config.coverage).toEqual(['src/*', '!src/gen']);
+    expect(read(coverage('[src/*, "!src/gen"]')).config.coverage).toEqual([
+      { files: ['src/*', '!src/gen'] },
+    ]);
   });
   it.each(['a', '{}', '[1]', 'null'])('%s is E_CONFIG with subject coverage', (value) => {
     expect(failures(coverage(value))).toEqual([['E_CONFIG', '', 'coverage']]);
   });
   it('an invalid pattern is E_PATTERN', () => {
     expect(failures(coverage('["/abs"]'))).toEqual([['E_PATTERN', '', '/abs']]);
+    expect(failures(coverage('[{files: a, by: "/abs"}]'))).toEqual([['E_PATTERN', '', '/abs']]);
+  });
+  it('reads { files, by } with a pattern or a list, mixed with Strings', () => {
+    const read1 = read(coverage('[x/*, {files: a/*, by: [d/*, "!d/o"]}, {files: [b]}]'));
+    expect(read1.config.coverage).toEqual([
+      { files: ['x/*'] },
+      { files: ['a/*'], by: ['d/*', '!d/o'] },
+      { files: ['b'] },
+    ]);
+  });
+  it.each([
+    '[{by: a}]',
+    '[{files: []}]',
+    '[{files: a, by: []}]',
+    '[{files: a, x: b}]',
+    '[{files: 1}]',
+  ])('%s is E_CONFIG with subject coverage', (value) => {
+    expect(failures(coverage(value))).toEqual([['E_CONFIG', '', 'coverage']]);
   });
 });

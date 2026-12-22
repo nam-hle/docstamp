@@ -88,6 +88,25 @@ A dependency on part of a file (`package.json:scripts.build`) covers the whole f
 (`docstamp docs/elements/button.md`) skips the check, because only a whole run knows what the other
 docs cover ([check](/reference/commands/check), [SPEC §13.5](/spec/command-line#135-check)).
 
+Any doc covers a file, so an overview doc that depends on `src/components/**` also covers a new
+component that has no page. To require a page of its own, say which docs count with `by`:
+
+```yaml
+version: 2
+coverage:
+  - files: src/components/*/*.module.ts
+    by: docs/components/*.md
+files:
+  docs/components/button.md:
+    dependencies: [src/components/button/**]
+  docs/placement-rules.md:
+    dependencies: [src/components/**]
+```
+
+A new `src/components/slider/slider.module.ts` is now `UNCOVERED`, because `docs/placement-rules.md`
+is not selected by `by`. Both patterns take `!` exclusions, a list of strings and such entries may
+be mixed, and `uncovered` in `--json` is still a list of paths.
+
 ## Measure how noisy a list is
 
 `docstamp stats` takes the files each doc resolves to today, replays the commits of a window against

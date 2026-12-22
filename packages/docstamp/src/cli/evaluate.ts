@@ -7,7 +7,7 @@ import { partEntry } from '../core/part.ts';
 import { claim, runExtract, runValidateSelect, type Extracted } from '../plugin/plugins.ts';
 import type { DocstampPlugin } from '../plugin/types.ts';
 import { comparePaths } from '../core/order.ts';
-import type { Declaration, Diagnostic, Lock, Result } from '../core/types.ts';
+import type { CoverageEntry, Declaration, Diagnostic, Lock, Result } from '../core/types.ts';
 import { evaluate, orphans, type EngineFs } from '../engine/evaluate.ts';
 import { fileHash, selectableText } from '../hash/hash.ts';
 import type { FragmentProbe } from '../history/fragments.ts';
@@ -39,7 +39,7 @@ export interface Evaluated {
   presets: ReadonlyMap<string, readonly string[]>;
   defaultPresets: readonly string[];
   undeclaredIgnore: readonly string[];
-  coverage: readonly string[];
+  coverage: readonly CoverageEntry[];
   lock: Lock;
   global: Diagnostic[];
 }
