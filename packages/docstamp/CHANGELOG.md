@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.8.1](https://github.com/nam-hle/docstamp/compare/v0.8.0...v0.8.1) (2026-12-22)
+
+
+### Features
+
+* leave files out of a naming rule with except ([#194](https://github.com/nam-hle/docstamp/issues/194)) ([7c02e15](https://github.com/nam-hle/docstamp/commit/7c02e15d591b6c6447e958a275c56c7b1a5c91ab))
+* let a coverage entry say which Declarations count ([#195](https://github.com/nam-hle/docstamp/issues/195)) ([3b2647d](https://github.com/nam-hle/docstamp/commit/3b2647d2348b589dd1413ef0abce1a083f2b3847))
+* show an object-form selected dependency as its Shorthand in text reports ([#191](https://github.com/nam-hle/docstamp/issues/191)) ([83db7f2](https://github.com/nam-hle/docstamp/commit/83db7f217d0f1886c71ae36fe211f1caf4ca458a))
+
 ## [0.8.0](https://github.com/nam-hle/docstamp/compare/v0.7.0...v0.8.0) (2026-12-21)
 
 
