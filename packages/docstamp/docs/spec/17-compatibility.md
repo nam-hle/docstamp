@@ -245,6 +245,9 @@ The following are not breaking:
   and a Root without it behaves exactly as before. `{name}` in a pattern was invalid and is
   now a placeholder only inside a Rule. Hash inputs, the pattern dialect and the Lockfile are
   unchanged: a made Declaration is hashed as one written under `files`;
+- the optional member `except` of a Rule (§9.7.1, §9.7.5). A Rule without it makes the same
+  Declarations as before, and a file it spares is only no longer made a Declaration by that Rule;
+  hash inputs and the Lockfile are unchanged;
 - default Presets (§8.6): the optional key `default-presets` of the Configuration file (§9.3), the
   empty `use` that opts out of them, and `E_UNKNOWN_PRESET` as a global Diagnostic for one of their
   names. No existing input uses them: an old release refuses `default-presets` with
