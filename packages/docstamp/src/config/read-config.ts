@@ -33,7 +33,7 @@ const UNDECLARED_KEYS = ['ignore'];
 const DEFAULT_INCLUDE: readonly string[] = ['**/*.md'];
 
 const FILE_KEYS = ['dependencies', 'use'];
-const RULE_KEYS = ['dependencies', 'use', 'note'];
+const RULE_KEYS = ['dependencies', 'except', 'use', 'note'];
 const CONTROL = /[\u0000-\u001f\u007f]/u;
 
 const EMPTY_USE_MESSAGE =
@@ -174,6 +174,16 @@ function ruleDependencyProblem(text: string, template: string, names: Set<string
   return parsePattern(probe) ? [] : [diag('E_PATTERN', { subject: text })];
 }
 
+// SPEC §9.7.4 step 2.3: the Diagnostics of one `except` String of a Rule
+function ruleExceptProblem(text: string, template: string): Diagnostic[] {
+  const subject = `rules.${template}`;
+  if (text.startsWith('!') || splitDependency(text) !== null) {
+    const message = `"${text}" is not a plain pattern; except takes patterns without "!" or ":".`;
+    return [diag('E_CONFIG', { subject, message })];
+  }
+  return parsePattern(text) ? [] : [diag('E_PATTERN', { subject: text })];
+}
+
 // SPEC §9.7.4
 function collectRules(rules: Value, defaults: boolean, fatal: Diagnostic[]): Rule[] {
   if (!isMap(rules)) {
@@ -202,6 +212,11 @@ function collectRules(rules: Value, defaults: boolean, fatal: Diagnostic[]): Rul
     }
     const use = value.get('use');
     const note = value.get('note');
+    const except = value.get('except');
+    if (except !== undefined && !isStrings(except)) {
+      const message = 'An "except" is a list of patterns.';
+      fatal.push(diag('E_CONFIG', { subject, message }));
+    } else fatal.push(...(except ?? []).flatMap((text) => ruleExceptProblem(text, key)));
     if (use !== undefined && !isNameList(use)) fatal.push(diag('E_CONFIG', { subject }));
     else if (use !== undefined && use.length === 0 && !defaults) {
       fatal.push(diag('E_CONFIG', { subject, message: EMPTY_USE_MESSAGE }));
@@ -217,6 +232,7 @@ function collectRules(rules: Value, defaults: boolean, fatal: Diagnostic[]): Rul
     found.push({
       key,
       dependencies: items,
+      except: isStrings(except) ? except : [],
       ...(isStrings(use) ? { use } : {}),
       ...(typeof note === 'string' ? { note } : {}),
     });

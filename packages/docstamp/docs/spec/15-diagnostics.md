@@ -32,7 +32,7 @@ default message of a code (one with no detail of its own) may name only its firs
 | `E_SELECT_NOT_FOUND` | error | §8.7, §9.4.1 | correct `select`, or the file, so the Plugin returns at least one Part, then run `docstamp check` again; subject the path, `#` and the selector; for a Part Key (§9.4.1) whose section was renamed or removed, rename the key |
 | `W_SELECT` | warning | §8.7 | change `select` or the file as the Plugin's message says, or ignore it: the Part still stands and nothing else changes; attached to the file, subject the path, `#` and the selector |
 | `W_ORPHAN` | warning | §12.2 | run `docstamp update` on any file to remove it |
-| `W_EMPTY_EXCLUSION` | warning | §8.5 | correct or remove the exclusion, or keep it: it matches no file of the Universe and changes nothing; attached to the file, subject the pattern |
+| `W_EMPTY_EXCLUSION` | warning | §8.5, §9.7.5 | correct or remove the exclusion, or keep it: it matches no file of the Universe and changes nothing; attached to the file, subject the pattern (for the `except` of a Rule: global, it spares no file that fits the template) |
 | `W_EMPTY_RULE` | warning | §9.7.5 | correct the template, or keep the Rule until its first file exists: it fits no file of the Universe and declares nothing; global, subject the template |
 | `W_SHADOWED_EXCLUSION` | warning | §8.5 | move the exclusion after the named later pattern (for a Preset, list it last in `use`), or narrow that pattern, unless re-selecting those files is intended; attached to the file, subject the exclusion |
 | `W_DUPLICATE_PATTERN` | warning | §8.5 | keep one copy of the repeated pattern, unless the order of the patterns needs both (§8.4); attached to the file, subject the pattern, once per distinct repeated pattern |

@@ -220,3 +220,60 @@ scenario('§9.7.4 a rule with a bad placeholder stops evaluation', {}, async (re
   expect(result.stderr).toContain('E_CONFIG: rules.docs/de/{path}.md');
   expect(result.stderr).toContain('{name}');
 });
+
+const EXCEPT =
+  'version: 2\nrules:\n  "docs/de/{path}.md":\n    except: ["docs/de/common/**"]\n' +
+  '    dependencies: ["docs/en/{path}.md"]\n';
+
+function germanOnly(repo: Repo): void {
+  repo.write('docs/en/guide/install.md', 'Install\n');
+  repo.write('docs/de/guide/install.md', 'Installation\n');
+  repo.write('docs/de/common/translation-note.md', 'Nur auf Deutsch\n');
+  repo.write('docs/de/common/glossary.md', 'Glossar\n');
+}
+
+scenario(
+  '§9.7.5 a file the except list selects is left out of the rule, and check passes',
+  {},
+  async (repo) => {
+    germanOnly(repo);
+    repo.write('docstamp.yaml', `${EXCEPT}files: {}\n`);
+    repo.commit('initial');
+    const first = await repo.run([]);
+    expect(first.exit).toBe(1);
+    expect(first.stdout).toContain('0 ok, 1 stale, 0 invalid\n');
+    await repo.run(['update', '--all'], { expectExit: 0 });
+    expect(await repo.run([])).toMatchObject({ exit: 0, stdout: '1 ok, 0 stale, 0 invalid\n' });
+  },
+);
+
+scenario('§9.7.5 a file the except list selects may be declared under files', {}, async (repo) => {
+  germanOnly(repo);
+  repo.write(
+    'docstamp.yaml',
+    `${EXCEPT}files:\n  docs/de/common/translation-note.md:\n    dependencies:\n` +
+      '      - docs/de/common/glossary.md\n',
+  );
+  repo.commit('initial');
+  await repo.run(['update', '--all'], { expectExit: 0 });
+  const result = await repo.run([]);
+  expect(result).toMatchObject({ exit: 0, stdout: '2 ok, 0 stale, 0 invalid\n' });
+  expect(result.stderr).not.toContain('E_DUPLICATE_DECLARATION');
+  const listed = await repo.run(['list-dependencies', 'docs/de/common/translation-note.md']);
+  expect(listed.stdout).toContain('docs/de/common/glossary.md');
+  expect(listed.stdout).not.toContain('rule ');
+});
+
+scenario('§9.7.5 an except pattern that spares no file is a warning', {}, async (repo) => {
+  germanOnly(repo);
+  repo.write(
+    'docstamp.yaml',
+    EXCEPT.replace('common/**"]', 'common/**", "docs/de/old/**"]') + 'files: {}\n',
+  );
+  repo.commit('initial');
+  await repo.run(['update', '--all'], { expectExit: 0 });
+  const result = await repo.run([]);
+  expect(result.exit).toBe(0);
+  expect(result.stderr).toContain('warning: W_EMPTY_EXCLUSION: docs/de/old/**');
+  expect(result.stderr).not.toContain('docs/de/common/**');
+});

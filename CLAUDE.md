@@ -399,7 +399,7 @@ substitution are `src/pattern/rule.ts` (a leaf), the validation is `collectRules
 over `Universe.paths`, before presets, so everything downstream sees ordinary Declarations with
 `rule` and `note` set (`ruleLines` in `src/report/text.ts`, `ruleMembers` in `src/report/json.ts`).
 A file claimed twice (`files`, inline, another rule) is `E_DUPLICATE_DECLARATION` in `workspace.ts`;
-a rule that fits no file is the global warning `W_EMPTY_RULE` (from `expandRules`). The `note` is advice and is never hashed or
+a rule that fits no file is the global warning `W_EMPTY_RULE` (from `expandRules`). `except` (`Rule.except`, validated by `ruleExceptProblem`) leaves files out of a rule in `expandRules`; an `except` that spares nothing is the global `W_EMPTY_EXCLUSION`. The `note` is advice and is never hashed or
 compared. Tests: `tests/unit/rules.test.ts`, `tests/scenarios/rules.test.ts`, the carrier case in
 `tests/e2e/scenarios/config-carriers.test.ts`.
 

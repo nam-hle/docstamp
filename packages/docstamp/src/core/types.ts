@@ -95,6 +95,7 @@ export interface Declaration {
 export interface Rule {
   readonly key: string;
   readonly dependencies: readonly string[];
+  readonly except: readonly string[];
   readonly use?: readonly string[];
   readonly note?: string;
 }

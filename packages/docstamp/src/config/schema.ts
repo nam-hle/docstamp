@@ -40,6 +40,7 @@ const configSchema = {
         required: ['dependencies'],
         properties: {
           dependencies: { type: 'array', minItems: 1, items: PATTERN_SCHEMA },
+          except: { type: 'array', items: PATTERN_SCHEMA },
           use: USE,
           note: { type: 'string', pattern: '^[^\\u0000-\\u001f\\u007f]+$' },
         },

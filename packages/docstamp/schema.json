@@ -109,6 +109,16 @@
               }
             }
           },
+          "except": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "not": {
+                "const": "!"
+              }
+            }
+          },
           "use": {
             "type": "array",
             "uniqueItems": true,

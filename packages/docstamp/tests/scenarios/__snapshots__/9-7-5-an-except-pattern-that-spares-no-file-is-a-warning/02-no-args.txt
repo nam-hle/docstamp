@@ -1,0 +1,6 @@
+$ docstamp
+exit: 0
+--- stdout ---
+1 ok, 0 stale, 0 invalid
+--- stderr ---
+warning: W_EMPTY_EXCLUSION: docs/de/old/**: The except pattern spares no file the rule docs/de/{path}.md fits.

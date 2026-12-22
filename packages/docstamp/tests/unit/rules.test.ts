@@ -127,6 +127,7 @@ describe('§9.7.4 Reading', () => {
         'docstamp.yaml':
           'version: 2\npresets:\n  p: [a.md]\nfiles: {}\nrules:\n' +
           '  "docs/de/{path}.md":\n    dependencies: ["docs/en/{path}.md"]\n    use: [p]\n' +
+          '    except: ["docs/de/common/**"]\n' +
           '    note: Update the translation.\n',
       }),
     );
@@ -134,6 +135,7 @@ describe('§9.7.4 Reading', () => {
       {
         key: 'docs/de/{path}.md',
         dependencies: ['docs/en/{path}.md'],
+        except: ['docs/de/common/**'],
         use: ['p'],
         note: 'Update the translation.',
       },
@@ -157,6 +159,17 @@ describe('§9.7.4 Reading', () => {
     ['rules:\n  "d/{p}":\n    dependencies: [a]\n    use: []', [['E_CONFIG', 'rules.d/{p}']]],
     ['rules:\n  "d/{p}":\n    dependencies: [a]\n    note: ""', [['E_CONFIG', 'rules.d/{p}']]],
     ['rules:\n  "d/{p}":\n    dependencies: [a]\n    note: "a\\nb"', [['E_CONFIG', 'rules.d/{p}']]],
+    ['rules:\n  "d/{p}":\n    dependencies: [a]\n    except: x', [['E_CONFIG', 'rules.d/{p}']]],
+    [
+      'rules:\n  "d/{p}":\n    dependencies: [a]\n    except: ["!d/x"]',
+      [['E_CONFIG', 'rules.d/{p}']],
+    ],
+    [
+      'rules:\n  "d/{p}":\n    dependencies: [a]\n    except: ["d/x.md:y"]',
+      [['E_CONFIG', 'rules.d/{p}']],
+    ],
+    ['rules:\n  "d/{p}":\n    dependencies: [a]\n    except: ["d/[x"]', [['E_PATTERN', 'd/[x']]],
+    ['rules:\n  "d/{p}":\n    dependencies: [a]\n    except: ["d/{p}"]', [['E_PATTERN', 'd/{p}']]],
     [
       'rules:\n  "d/{p}":\n    dependencies: [a]\n    nots: x',
       [['E_UNKNOWN_KEY', 'rules.d/{p}.nots']],
@@ -178,7 +191,9 @@ describe('§9.7.4 Reading', () => {
 });
 
 describe('§9.7.5 Expansion', () => {
-  const rules = [{ key: 'docs/de/{path}.md', dependencies: ['docs/en/{path}.md'], note: 'n' }];
+  const rules = [
+    { key: 'docs/de/{path}.md', dependencies: ['docs/en/{path}.md'], except: [], note: 'n' },
+  ];
 
   it('makes a Declaration for each file that fits, in path order, with the substitution', () => {
     const paths = ['docs/de/b/c.md', 'docs/de/a.md', 'docs/en/a.md', 'other.md'].sort();
@@ -200,17 +215,46 @@ describe('§9.7.5 Expansion', () => {
 
   it('carries use and leaves out an absent note', () => {
     const { declarations: made } = expandRules(
-      [{ key: 'a/{x}', dependencies: ['b/{x}'], use: ['p'] }],
+      [{ key: 'a/{x}', dependencies: ['b/{x}'], except: [], use: ['p'] }],
       ['a/1'],
     );
     expect(made).toEqual([{ file: 'a/1', dependencies: ['b/1'], use: ['p'], rule: 'a/{x}' }]);
   });
 
+  it('skips the files an except pattern selects, and does not read their dependencies', () => {
+    const { declarations, warnings } = expandRules(
+      [{ key: 'de/{p}.md', dependencies: ['en/{p}.md'], except: ['de/common/**', 'de/a.md'] }],
+      ['de/a.md', 'de/b.md', 'de/common/n.md'],
+    );
+    expect(declarations.map((d) => d.file)).toEqual(['de/b.md']);
+    expect(warnings).toEqual([]);
+  });
+
+  it('warns W_EMPTY_EXCLUSION, globally, for an except that spares no file the rule fits', () => {
+    const { declarations, warnings } = expandRules(
+      [{ key: 'de/{p}.md', dependencies: ['en/{p}.md'], except: ['de/common/**', 'x/**'] }],
+      ['de/a.md', 'x/b.md'],
+    );
+    expect(declarations.map((d) => d.file)).toEqual(['de/a.md']);
+    expect(warnings.map((w) => [w.code, w.file, w.subject])).toEqual([
+      ['W_EMPTY_EXCLUSION', '', 'de/common/**'],
+      ['W_EMPTY_EXCLUSION', '', 'x/**'],
+    ]);
+  });
+
+  it('raises no except warning for a rule that fits no file, only W_EMPTY_RULE', () => {
+    const { warnings } = expandRules(
+      [{ key: 'de/{p}.md', dependencies: ['en/{p}.md'], except: ['de/common/**'] }],
+      ['en/a.md'],
+    );
+    expect(warnings.map((w) => w.code)).toEqual(['W_EMPTY_RULE']);
+  });
+
   it('warns W_EMPTY_RULE for each rule that fits no file, and declares nothing for it', () => {
     const none = [
-      { key: 'x/{a}', dependencies: ['y/{a}'] },
-      { key: 'docs/de/{path}.md', dependencies: ['d'] },
-      { key: 'z/{a}', dependencies: ['y/{a}'] },
+      { key: 'x/{a}', dependencies: ['y/{a}'], except: [] },
+      { key: 'docs/de/{path}.md', dependencies: ['d'], except: [] },
+      { key: 'z/{a}', dependencies: ['y/{a}'], except: [] },
     ];
     const { declarations, warnings } = expandRules(none, ['docs/de/a.md']);
     expect(declarations.map((d) => d.file)).toEqual(['docs/de/a.md']);
