@@ -32,7 +32,7 @@ a class or a namespace are part of the shape of the declaration that holds them 
 
 The default export is a docstamp plugin (SPEC §8.7) with `name` `docstamp-plugin-js`, `apiVersion` 1
 and `files` « `**/*.js`, `**/*.mjs`, `**/*.cjs`, `**/*.jsx`, `**/*.ts`, `**/*.mts`, `**/*.cts`,
-`**/*.tsx` ». Its `extract` is `Extract` (§8), its `validateSelect` is `ValidateSelect` (§8.1), its `parseSelect` is `ParseSelect` (§4.1) and its `meta.schema` (SPEC §8.7 Select Schema) is { `type`: « `string`, `object` », `minLength`: 1, `required`: « `name` », `properties`: { `name`: { `type`: `string`, `minLength`: 1 }, `kind`: { `enum`: « `function`, `class`, `interface`, `type`, `enum`, `variable`, `namespace` » }, `part`: { `enum`: « `shape`, `source` » }, `member`: { `type`: `string`, `minLength`: 1 } }, `additionalProperties`: `false` }: it names the shape of §4 step 2 and the values of step 5, so docstamp refuses another key, a kind or a part that is not listed before `ValidateSelect` runs.
+`**/*.tsx` ». Its `extract` is `Extract` (§8), its `validateSelect` is `ValidateSelect` (§8.1), its `parseSelect` is `ParseSelect` (§4.1), its `formatSelect` is `FormatSelect` (§4.2) and its `meta.schema` (SPEC §8.7 Select Schema) is { `type`: « `string`, `object` », `minLength`: 1, `required`: « `name` », `properties`: { `name`: { `type`: `string`, `minLength`: 1 }, `kind`: { `enum`: « `function`, `class`, `interface`, `type`, `enum`, `variable`, `namespace` » }, `part`: { `enum`: « `shape`, `source` » }, `member`: { `type`: `string`, `minLength`: 1 } }, `additionalProperties`: `false` }: it names the shape of §4 step 2 and the values of step 5, so docstamp refuses another key, a kind or a part that is not listed before `ValidateSelect` runs.
 
 ## 4 Selector
 
@@ -87,6 +87,16 @@ NOTE: A selector that raises, and a file that does not parse, are returned as `{
 *d* an `error` whose message says what is wrong; docstamp reports it as `E_SELECT` (SPEC §8.7). A
 valid selector that matches nothing returns a `warning` (§8.2), which docstamp reports with `E_SELECT_NOT_FOUND`;
 one that matches more than one Group is an `error` as well (§8).
+
+### 4.2 FormatSelect
+
+`FormatSelect(select)` is the inverse of `ParseSelect`, for display only (SPEC §8.7
+`FormatSelector`); it is never hashed. For a non-empty String it returns the String with each `,`,
+`=` and `\` written as an escape (§4.1 step 1). For a Map whose keys are all among `name`, `kind`,
+`part` and `member`, each value a String, it returns the pairs as `key=value`, the value escaped the
+same way, joined by `,`, in the order `name`, `kind`, `part`, `member`:
+`{ member: toolbar.publish, name: en }` is `name=en,member=toolbar.publish`. It returns none for any
+other `select`. docstamp shows the result only when `ParseSelect` reads it back to *select*.
 
 ## 5 Parsing
 

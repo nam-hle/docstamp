@@ -209,6 +209,20 @@ describe('§8 the plugin through the docstamp CLI', () => {
     expect(run().exit).toBe(1);
   });
 
+  it('§4.2 shows a dependency written as an object as its Shorthand', () => {
+    const strings = 'export const en = { toolbar: { publish: "Publish" } };\n';
+    const { run, write } = repository(
+      "{ path: 'api.ts', select: { name: 'en', member: 'toolbar.publish' } }",
+      strings,
+    );
+    expect(run('update', 'CLAUDE.md').exit).toBe(0);
+    write('api.ts', strings.replace('"Publish"', '"Send"'));
+    const result = run();
+    expect(result.exit).toBe(1);
+    expect(result.stdout).toContain('depends   api.ts:name=en,member=toolbar.publish');
+    expect(run('--json').stdout).not.toContain('name=en');
+  });
+
   it('§8.4 reports a mistyped member as E_SELECT_NOT_FOUND with the nearest names', () => {
     const strings = 'export const en = { toolbar: { publish: "Publish" } };\n';
     const result = repository("'api.ts:name=en,member=toolbar.publsh'", strings).run();

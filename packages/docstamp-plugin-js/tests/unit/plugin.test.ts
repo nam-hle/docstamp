@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
+import { formatSelect } from '../../src/format-select.ts';
 import { parseSelect } from '../../src/parse-select.ts';
 import plugin from '../../src/index.ts';
 
@@ -551,6 +552,30 @@ describe('§4 Selector: a long run of blanks', () => {
     expect(plugin.validateSelect(tabs as never).diagnostics).toHaveLength(1);
     expect(plugin.validateSelect(`${tabs}a${tabs}x${tabs}` as never)).toEqual({});
     expect(plugin.validateSelect(`${tabs}!` as never)).toEqual({});
+  });
+});
+
+describe('§4.2 FormatSelect', () => {
+  it.each([
+    [{ member: 'toolbar.publish', name: 'en' }, 'name=en,member=toolbar.publish'],
+    [{ part: 'source', kind: 'interface', name: 'User' }, 'name=User,kind=interface,part=source'],
+    [{ name: 'a,b=c\\d' }, 'name=a\\,b\\=c\\\\d'],
+    ['createUser', 'createUser'],
+    ['a,b=c\\d', 'a\\,b\\=c\\\\d'],
+  ])('writes %j as %j, which ParseSelect reads back', (select, raw) => {
+    expect(formatSelect(select)).toBe(raw);
+    expect(parseSelect(raw)).toEqual({ select });
+  });
+
+  it.each([[''], [{}], [{ name: 'a', other: 'b' }], [{ name: 1 }], [['a']], [null], [true]])(
+    'has no Shorthand for %j',
+    (select) => {
+      expect(formatSelect(select as never)).toBeUndefined();
+    },
+  );
+
+  it('is a member of the plugin', () => {
+    expect(plugin.formatSelect).toBe(formatSelect);
   });
 });
 

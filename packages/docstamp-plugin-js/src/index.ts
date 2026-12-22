@@ -10,6 +10,7 @@ import type {
 
 import { declarations, groups, type Group } from './declarations.ts';
 import { membersOf, type Member } from './members.ts';
+import { formatSelect } from './format-select.ts';
 import { parseFile } from './parse.ts';
 import { notFound, notFoundMember, pathText } from './not-found.ts';
 import { parseSelect } from './parse-select.ts';
@@ -169,6 +170,7 @@ const plugin = {
   extract,
   validateSelect,
   parseSelect,
+  formatSelect,
   meta: { schema },
 } satisfies DocstampPlugin;
 
