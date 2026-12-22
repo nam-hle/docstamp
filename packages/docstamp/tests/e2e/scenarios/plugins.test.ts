@@ -163,6 +163,50 @@ scenario(
   },
 );
 
+scenario(
+  '§8.7 FormatSelector shows a Map dependency as its Shorthand in text, never in JSON',
+  options,
+  async (repo) => {
+    const formatting =
+      ', formatSelect: (select: unknown) => typeof select === "string" ? `## ${select}` : undefined';
+    repo.write(
+      'docstamp.config.ts',
+      shorthandConfig("{ path: 'docs/guide.md', select: 'Install' }", formatting),
+    );
+    await repo.run(['update', 'CLAUDE.md'], { expectExit: 0 });
+    repo.write(
+      'docs/guide.md',
+      '# Guide\n\n## Install\n\nRun it twice.\n\n## Usage\n\nRun the tool.\n',
+    );
+    const text = await repo.run([], { expectExit: 1 });
+    expect(text.stdout).toContain('depends   "docs/guide.md:## Install"');
+    expect(text.stdout).not.toContain('#{');
+    const json = await repo.run(['--json'], { expectExit: 1 });
+    expect(json.stdout).not.toContain('"written"');
+    expect(json.stdout).not.toContain('## Install');
+  },
+);
+
+scenario(
+  '§8.7 FormatSelector keeps the canonical form when the Shorthand reads back as another select',
+  options,
+  async (repo) => {
+    const formatting = ', formatSelect: () => "## Other"';
+    repo.write(
+      'docstamp.config.ts',
+      shorthandConfig("{ path: 'docs/guide.md', select: 'Install' }", formatting),
+    );
+    await repo.run(['update', 'CLAUDE.md'], { expectExit: 0 });
+    repo.write(
+      'docs/guide.md',
+      '# Guide\n\n## Install\n\nRun it twice.\n\n## Usage\n\nRun the tool.\n',
+    );
+    const text = await repo.run([], { expectExit: 1 });
+    expect(text.stdout).not.toContain('Other');
+    expect(text.stdout).toContain('docs/guide.md#');
+  },
+);
+
 scenario('§8.7 ResolveSelector reports what parseSelect refuses', options, async (repo) => {
   repo.write('docstamp.config.ts', shorthandConfig("'docs/guide.md:Install'"));
   const result = await repo.run([], { expectExit: 2 });

@@ -31,7 +31,7 @@ of its own.
 
 The default export is a docstamp plugin (SPEC §8.7) with `name` `docstamp-plugin-asciidoc`,
 `apiVersion` 1 and `files` « `**/*.adoc`, `**/*.asciidoc`, `**/*.asc` ». Its `extract` is `Extract`
-(§6), its `validateSelect` is `ValidateSelect` (§6.1), its `parseSelect` is `ParseSelect` (§4.1), its
+(§6), its `validateSelect` is `ValidateSelect` (§6.1), its `parseSelect` is `ParseSelect` (§4.1), its `formatSelect` is `FormatSelect` (§4.2), its
 `mentions` is `Mentions` (§7.1) and its `meta.schema` (SPEC §8.7 Select Schema) is { `type`: « `string`, `object` », `minLength`: 1,
 `properties`: { `title`: { `type`: `string`, `minLength`: 1 }, `level`: { `type`: `integer`,
 `minimum`: 1, `maximum`: 6 }, `anchor`: { `type`: `string`, `minLength`: 1 } },
@@ -82,6 +82,15 @@ NOTE: A selector that raises is returned as `{ diagnostics: « d » }`, *d* an `
 says what is wrong and the three forms that are accepted (`Install`, `{ title: Install, level: 2 }`
 and `{ anchor: install }`); docstamp reports it as `E_SELECT` (SPEC §8.7). A selector that is valid
 but matches nothing returns a `warning` (§6.2), which docstamp reports with `E_SELECT_NOT_FOUND`.
+
+### 4.2 FormatSelect
+
+`FormatSelect(select)` is the inverse of `ParseSelect`, for display only (SPEC §8.7
+`FormatSelector`); it is never hashed. It returns *select* when it is a String, `== Install` for
+`{ title: Install, level: 2 }` (`level` `=` for a level from 1 to 6, a space and *title*),
+`#install-steps` for `{ anchor: install-steps }`, and none for any other `select`. docstamp shows
+the result only when `ParseSelect` reads it back to *select*, so a title that starts with `=` and a
+blank, or with `#` and a non-blank, is shown as its canonical form.
 
 ## 5 Source, Sections
 

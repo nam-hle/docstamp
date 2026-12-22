@@ -47,6 +47,7 @@ export function fragmentChanges(
       path: entry.path,
       select: entry.select,
       ...(entry.written === undefined ? {} : { written: entry.written }),
+      ...(entry.display === undefined ? {} : { display: entry.display }),
       status,
       ...(described ? { parts: infos } : {}),
     });

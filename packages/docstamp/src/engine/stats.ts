@@ -16,10 +16,14 @@ export type StatsDependency =
   | { readonly label: string; readonly preset: null; readonly entry: SelectedEntry };
 
 // SPEC §12.5: the written form of a Selected Dependency, when it has one
-const writtenOf = (dependency: StatsDependency): { written?: string } =>
-  'entry' in dependency && dependency.entry.written !== undefined
-    ? { written: dependency.entry.written }
-    : {};
+const writtenOf = (dependency: StatsDependency): { written?: string; display?: string } => {
+  if (!('entry' in dependency)) return {};
+  const { written, display } = dependency.entry;
+  return {
+    ...(written === undefined ? {} : { written }),
+    ...(display === undefined ? {} : { display }),
+  };
+};
 
 export interface StatsInput {
   readonly file: string;
@@ -40,6 +44,7 @@ const SWEEP_SIZE = 200;
 interface DependencyStats {
   readonly dependency: string;
   readonly written?: string;
+  readonly display?: string;
   readonly preset: string | null;
   readonly commits: number;
   readonly only: number;
@@ -164,9 +169,10 @@ function breakdownOf(
       position,
     }))
     .sort((a, b) => b.commits - a.commits || a.position - b.position)
-    .map(({ dependency, written, preset, commits, only }) => ({
+    .map(({ dependency, written, display, preset, commits, only }) => ({
       dependency,
       ...(written === undefined ? {} : { written }),
+      ...(display === undefined ? {} : { display }),
       preset,
       commits,
       only,

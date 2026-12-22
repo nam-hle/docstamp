@@ -45,6 +45,8 @@ export interface SelectedEntry {
   readonly path: string;
   readonly select: Json;
   readonly written?: string;
+  // SPEC §8.7 FormatSelector: the Shorthand shown for a Map in text reports; never in JSON
+  readonly display?: string;
 }
 
 // SPEC §8.7: `path:selector` as written, before a Plugin's selector grammar reads `raw`
@@ -62,6 +64,8 @@ export interface Diagnostic {
   readonly pluginCode?: string;
   // SPEC §5.5: the written form of the Selected Dependency that `subject` names canonically
   readonly written?: string;
+  // SPEC §8.7 FormatSelector: text only, as `SelectedEntry.display`
+  readonly display?: string;
 }
 
 // SPEC §9.4.1: the part of a document that a Part Key names; `select` is what ResolveSelector made
@@ -142,6 +146,7 @@ export interface FragmentChange {
   readonly path: string;
   readonly select: Json;
   readonly written?: string;
+  readonly display?: string;
   readonly status: 'changed' | 'new';
   // one PartInfo for each part now; absent when no part has a focus or lines
   readonly parts?: readonly PartInfo[];
@@ -174,6 +179,8 @@ export interface ReverseDependent {
   readonly via: readonly string[];
   // SPEC §13.8 step 4.2: the written form of each canonical `via` String that has one
   readonly written?: ReadonlyMap<string, string>;
+  // SPEC §8.7 FormatSelector: the same for a Map, text only
+  readonly display?: ReadonlyMap<string, string>;
   readonly dependents?: readonly ReverseDependent[];
   readonly cycle?: boolean;
   readonly repeated?: boolean;

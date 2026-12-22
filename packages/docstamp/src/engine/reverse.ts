@@ -26,6 +26,11 @@ export function dependentsOf(
         entry.written === undefined ? [] : [[canonicalForm(entry), entry.written]],
       ),
     );
+    const display = new Map(
+      selectedEntries.flatMap((entry): [string, string][] =>
+        entry.display === undefined ? [] : [[canonicalForm(entry), entry.display]],
+      ),
+    );
     if (select(patterns, [path]).length === 0 && selectedVia.length === 0) continue;
     const patternVia = declaration.dependencies.filter(
       (_, i) => !patterns[i]!.negated && patternMatches(patterns[i]!, path),
@@ -34,6 +39,7 @@ export function dependentsOf(
       file: declaration.file,
       via: [...patternVia, ...selectedVia],
       ...(written.size === 0 ? {} : { written }),
+      ...(display.size === 0 ? {} : { display }),
     });
   }
   return found;

@@ -112,10 +112,11 @@ computed from the repository history (§12.3); it is *unknown* whenever that his
 | `[[Message]]` | String | informative; see below |
 | `[[PluginCode]]` | String, optional | the stable identifier a Plugin gave the Diagnostic (§8.7 step 3); absent for every other |
 | `[[Written]]` | String, optional | the `[[Written]]` of the Selected Dependency (§8.7) whose canonical form is the `[[Subject]]`; absent for every other |
+| `[[Display]]` | String, optional | the display form (§8.7) that `FormatSelector` gave the Selected Dependency whose canonical form is the `[[Subject]]`; absent when it has a `[[Written]]` and for every other |
 
-`[[Written]]` only changes how text mode shows the `[[Subject]]` (§14.3): the code, the severity, the
+`[[Written]]` and `[[Display]]` only change how text mode shows the `[[Subject]]` (§14.3): the code, the severity, the
 `[[Subject]]` and the meaning are those of the canonical form, and it is no part of Diagnostic
-order or of the comparison that removes duplicates.
+order or of the comparison that removes duplicates. `[[Display]]` is never in a JSON report (§14.5).
 
 A Diagnostic with a non-empty `[[File]]` is *attached* to that file; any other is
 *global*.

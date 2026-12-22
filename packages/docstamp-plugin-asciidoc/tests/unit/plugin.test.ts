@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import plugin from '../../src/index.ts';
+import { formatSelect } from '../../src/format-select.ts';
 import { parseSelect } from '../../src/parse-select.ts';
 import { headings, titleText } from '../../src/sections.ts';
 
@@ -81,6 +82,33 @@ describe('§4 Selector', () => {
     expect(result.parts).toBeUndefined();
     expect(result.diagnostics?.[0]?.severity).toBe('error');
     expect(result.diagnostics?.[0]?.code).toBe('invalid-selector');
+  });
+});
+
+describe('§4.2 FormatSelect', () => {
+  it.each([
+    [{ title: 'Install', level: 2 }, '== Install'],
+    [{ anchor: 'install-steps' }, '#install-steps'],
+    ['Install', 'Install'],
+  ])('writes %j as %j, which ParseSelect reads back', (select, raw) => {
+    expect(formatSelect(select)).toBe(raw);
+    expect(parseSelect(raw)).toEqual({ select });
+  });
+
+  it.each([
+    [{ title: 'Install' }],
+    [{ title: 'Install', level: 7 }],
+    [{ title: 'Install', anchor: 'a' }],
+    [{ anchor: 'a', level: 2 }],
+    [{ title: 'Install', level: 2, extra: 1 }],
+    [['Install']],
+    [null],
+  ])('has no Shorthand for %j', (select) => {
+    expect(formatSelect(select as never)).toBeUndefined();
+  });
+
+  it('is a member of the plugin', () => {
+    expect(plugin.formatSelect).toBe(formatSelect);
   });
 });
 

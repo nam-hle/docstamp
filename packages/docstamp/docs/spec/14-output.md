@@ -17,7 +17,8 @@ In text mode, a RepoPath or pattern *s* is written as *s* if it contains no code
 `Quote` (§3.4) would replace and no U+0020, `(` or `)`; otherwise as `Quote(s)`.
 
 A Selected Dependency (§8.7) is written in text mode as its *display form*, the String *s* of this
-section: the `[[Written]]` it has from a Shorthand (`docs/guide.md:Install`), else its canonical form
+section: the `[[Written]]` it has from a Shorthand (`docs/guide.md:Install`), else the Shorthand that
+the Plugin's `FormatSelector` gives for it (`docs/guide.md:Install`, §8.7), else its canonical form
 (`docs/guide.md#{"heading":"Install"}`). Wherever text mode names a Selected Dependency (a `depends`,
 `fragment` or `via` entry, a row of `stats`, a Diagnostic subject), it is the display form; the
 canonical form is the identity and stays that of every Hash, the Lockfile and `--json` (§14.5).

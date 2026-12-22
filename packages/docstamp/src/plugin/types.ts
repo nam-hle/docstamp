@@ -88,5 +88,6 @@ export interface DocstampPlugin {
   extract(input: ExtractInput): ExtractResult;
   validateSelect?(select: Json): ValidateSelectResult;
   parseSelect?(raw: string): ParseSelectResult;
+  formatSelect?(select: Json): string | undefined;
   mentions?(input: MentionsInput): MentionsResult;
 }
