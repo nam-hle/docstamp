@@ -1,6 +1,6 @@
 {
   "name": "docstamp-plugin-js",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "docstamp plugin: depend on one top-level declaration of a JavaScript or TypeScript file, by its kind and name",
   "license": "MIT",
   "author": {
