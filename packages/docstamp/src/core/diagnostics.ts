@@ -82,11 +82,29 @@ const SEPARATOR_HINT =
   'escapes the next character.';
 const BACKSLASH_LETTER = /\\\p{L}/u;
 
+// SPEC §8.1, §15: a segment "." or "..", with `\.` read as "."
+const DOT_SEGMENT = /(?:^!?|\/)\.{1,2}(?:\/|$)/u;
+const DOT_SEGMENT_MESSAGE =
+  'A pattern cannot contain a "." or ".." segment; patterns are relative to the root.';
+const ABOVE_PATTERN = /^!?\.\.(?:\/|$)/u;
+const ROOT_HINT =
+  ' To depend on a file above the directory of the configuration file, set its "root" key ' +
+  '(docstamp help config).';
+
 function defaultMessage(code: Code, subject: string): string {
-  if (code === 'E_PATTERN') return PATTERN_FIX[subject] ?? FIX[code];
+  if (code === 'E_PATTERN') {
+    const dotted = DOT_SEGMENT.test(subject.replaceAll('\\.', '.'));
+    return PATTERN_FIX[subject] ?? (dotted ? DOT_SEGMENT_MESSAGE : FIX[code]);
+  }
   if (code === 'E_EMPTY_PATTERN' && BACKSLASH_LETTER.test(subject)) return SEPARATOR_HINT;
   return FIX[code];
 }
+
+// SPEC §15: for a Configuration file without "root", a pattern that climbs out names that key
+export const withRootHint = (d: Diagnostic): Diagnostic =>
+  d.code === 'E_PATTERN' && ABOVE_PATTERN.test(d.subject)
+    ? { ...d, message: `${d.message}${ROOT_HINT}` }
+    : d;
 
 // SPEC §5
 export function diag(

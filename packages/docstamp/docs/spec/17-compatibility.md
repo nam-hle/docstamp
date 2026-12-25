@@ -258,6 +258,14 @@ The following are not breaking:
   `use` and `origins` (§14.5) are the members Presets already added, now also present, with
   `"use": []`, on a file that gets the default Presets. Hash inputs, the pattern dialect, the
   Lockfile and its `version`, and the vectors of §17.7 are unchanged.
+- the optional key `root` of the Configuration file (§6). No existing input uses it: an old release
+  refuses it with `E_UNKNOWN_KEY`, so a Configuration file that has it never passes unnoticed on one,
+  and without it the Configuration directory is the Root, with the same Universe, Dependency Hashes,
+  verdicts, exit codes, output and Lockfile bytes. No code, Hash input or Lockfile `version` is new.
+  With it, a Diagnostic of the Lockfile and `[[Edited]]` name their file by RepoPath;
+- the review line without `--cwd` run below the Root (§14.3.4), which now says `git -C <dir>` so that
+  the command shown runs as printed, and the message of `E_PATTERN` for a segment `.` or `..`:
+  text layout of §14.3 and an informative `[[Message]]` (§5.5);
 - Part Keys (§9.4.1): a key of `files` written `path:selector` and the Lockfile key of its Declaration.
   The one input that meant something else is a key with a bare `:` (§17.2 NOTE); a key without one,
   and so every Lockfile written before, is read exactly as before. An old release reads a Part Key

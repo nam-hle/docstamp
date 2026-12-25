@@ -36,12 +36,15 @@ interface FileReport {
   diagnostics: Diagnostic[];
 }
 
+type State = 'stale' | 'invalid';
+
 export interface Report {
   version: number;
   exitCode: number;
   summary?: { ok: number; stale: number; invalid: number };
   files: FileReport[];
   diagnostics: Diagnostic[];
+  next?: { state: string; command: string[] }[];
 }
 
 const LIMIT = 60_000;
@@ -51,7 +54,16 @@ const SAFE = /^[A-Za-z0-9_./:@%+=,-]+$/u;
 const quoted = (text: string): string =>
   SAFE.test(text) ? text : `'${text.replaceAll("'", `'\\''`)}'`;
 
-// the command that names a file the way the report does: from the working directory
+// The report names files from the Root, a command from the working directory (SPEC §14.3.3): what
+// the first file of a `next` command has before its name is the way from the one to the other
+const rootPrefix = (report: Report, state: State): string => {
+  const file = report.files.find((found) => found.state === state)?.file;
+  const argument = report.next?.find((next) => next.state === state)?.command[2];
+  if (file === undefined || argument === undefined || !argument.endsWith(`/${file}`)) return '';
+  return argument.slice(0, -file.length);
+};
+
+// the command that names a file the way docstamp reads it: from the working directory
 const command = (verb: string, file: string, workingDirectory: string): string => {
   const dir = workingDirectory.replace(/^(\.\/)+/u, '').replace(/\/+$/u, '');
   if (dir === '' || dir === '.') return `docstamp ${verb} ${quoted(file)}`;
@@ -91,7 +103,7 @@ const patternLines = (file: FileReport, intro: string): string[] => [
   ...file.dependencies.map((pattern) => `- ${code(pattern)}`),
 ];
 
-const renderStale = (file: FileReport, root: string): string[] => {
+const renderStale = (file: FileReport, root: string, prefix: string): string[] => {
   const edited = file.dependenciesEdited === true ? ['- its dependency list was edited'] : [];
   const selection = (file.selection ?? []).map(
     (entry) => `- ${entry.status} ${code(entry.path)} (selection)`,
@@ -112,16 +124,16 @@ const renderStale = (file: FileReport, root: string): string[] => {
     file.changes === null
       ? [...edited, ...selection, ...patternLines(file, unknown)]
       : [...edited, ...selection, ...capped(changeLines(file.changes)), ...fragments];
-  const next = `After review: ${code(command('update', file.file, root))}`;
+  const next = `After review: ${code(command('update', `${prefix}${file.file}`, root))}`;
   return [`#### ${code(file.file)} (stale)`, '', ...body, '', next];
 };
 
-const renderInvalid = (file: FileReport, root: string): string[] => [
+const renderInvalid = (file: FileReport, root: string, prefix: string): string[] => [
   `#### ${code(file.file)} (invalid)`,
   '',
   ...file.diagnostics.map(renderDiagnostic),
   '',
-  `After the fix: ${code(command('check', file.file, root))}`,
+  `After the fix: ${code(command('check', `${prefix}${file.file}`, root))}`,
 ];
 
 const fit = (lines: string[]): string => {
@@ -159,14 +171,16 @@ export const renderComment = (report: Report, root = '.'): string => {
     ? [`docstamp exited with code ${report.exitCode} and reported no error; see the job log.`, '']
     : [];
 
+  const toUpdate = rootPrefix(report, 'stale');
+  const toCheck = rootPrefix(report, 'invalid');
   const lines = [
     MARKER,
     `### docstamp: ${heading.join(', ')}`,
     '',
     ...(globalErrors.length > 0 ? [...globalErrors.map(renderDiagnostic), ''] : []),
     ...unexplained,
-    ...stale.flatMap((file) => [...renderStale(file, root), '']),
-    ...invalid.flatMap((file) => [...renderInvalid(file, root), '']),
+    ...stale.flatMap((file) => [...renderStale(file, root, toUpdate), '']),
+    ...invalid.flatMap((file) => [...renderInvalid(file, root, toCheck), '']),
   ];
   const footer =
     stale.length === 0

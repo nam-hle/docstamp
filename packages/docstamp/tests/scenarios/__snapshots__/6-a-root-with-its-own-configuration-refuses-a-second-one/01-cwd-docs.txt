@@ -1,0 +1,5 @@
+$ docstamp --cwd docs
+exit: 2
+--- stdout ---
+--- stderr ---
+error: E_CONFIG_AMBIGUOUS: "docstamp.yaml, docs/docstamp.yaml": The "root" key of docs/docstamp.yaml names a directory with a configuration file of its own, docstamp.yaml; keep one, or remove the "root" key.

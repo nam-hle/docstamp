@@ -25,14 +25,14 @@ next: fix the configuration of each invalid file, then run: docstamp check p01.m
 error: E_PATTERN: p01.md: src//a.ts: Correct the pattern; "/" separates its segments and "\" escapes the next character.
 error: E_PATTERN: p02.md: /src/a.ts: Correct the pattern; "/" separates its segments and "\" escapes the next character.
 error: E_PATTERN: p03.md: src/: Correct the pattern; "/" separates its segments and "\" escapes the next character.
-error: E_PATTERN: p04.md: src/../a.ts: Correct the pattern; "/" separates its segments and "\" escapes the next character.
+error: E_PATTERN: p04.md: src/../a.ts: A pattern cannot contain a "." or ".." segment; patterns are relative to the root.
 error: E_PATTERN: p05.md: src/**x: Correct the pattern; "/" separates its segments and "\" escapes the next character.
 error: E_PATTERN: p06.md: src/[z-a].ts: Correct the pattern; "/" separates its segments and "\" escapes the next character.
 error: E_PATTERN: p07.md: src/{a}.ts: Correct the pattern; "/" separates its segments and "\" escapes the next character.
 error: E_PATTERN: p08.md: Write a path or a glob, or remove the pattern; it is empty.
 error: E_PATTERN: p09.md: !: Write the path to exclude after the "!", as in "!src/gen", or remove the pattern.
 error: E_PATTERN: p10.md: src/[!].ts: Correct the pattern; "/" separates its segments and "\" escapes the next character.
-error: E_PATTERN: p11.md: src/./a.ts: Correct the pattern; "/" separates its segments and "\" escapes the next character.
+error: E_PATTERN: p11.md: src/./a.ts: A pattern cannot contain a "." or ".." segment; patterns are relative to the root.
 error: E_PATTERN: p12.md: é.md: Correct the pattern; "/" separates its segments and "\" escapes the next character.
 --- setup: docstamp.yaml ---
 version: 2

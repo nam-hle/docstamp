@@ -56,11 +56,14 @@ asserting that a Review happened.
 **Window**: the commits of the repository history that `stats` replays (§12.4). A commit makes a
 file *stale* in the window when it touched at least one of the file's dependencies (§12.5).
 
-**Configuration file**: the one file at Root, among the names of §9.1, that holds the Config.
-Written by people.
+**Configuration directory**: the directory that holds the Configuration file and the Lockfile: the
+Root, or with the key `root` a directory below it (§6).
+
+**Configuration file**: the one file in the Configuration directory, among the names of §9.1, that
+holds the Config. Written by people.
 
 **Carrier**: the format a Configuration file is written in (§9.1). Every Carrier produces the same
 *normalized value* (§9.2, §9.5), and only that value is validated (§9.3).
 
-**Lockfile**: the file `docstamp-lock.yaml` at Root. Written only by `docstamp update`. It holds
+**Lockfile**: the file `docstamp-lock.yaml` in the Configuration directory. Written only by `docstamp update`. It holds
 the Dependency Hash of configured Declarations only (§5.3).

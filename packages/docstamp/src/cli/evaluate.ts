@@ -13,7 +13,7 @@ import { fileHash, selectableText } from '../hash/hash.ts';
 import type { FragmentProbe } from '../history/fragments.ts';
 import { renamedTo } from '../history/renamed.ts';
 import { readLock } from '../lock/lock.ts';
-import { isIgnoredPath, type Universe } from '../universe/walk.ts';
+import { isIgnoredPath, type Located, type Universe } from '../universe/walk.ts';
 import { loadWorkspace } from './workspace.ts';
 
 // SPEC §9.4: exact-name match in the parent's listing, and a file, not a link
@@ -33,6 +33,7 @@ export interface Evaluated {
   results: Result[];
   plugins: readonly DocstampPlugin[];
   script?: string;
+  configDir: string;
   fragmentProbe: (entries: readonly SelectedEntry[]) => FragmentProbe;
   declarations: Declaration[];
   universe: Universe;
@@ -87,12 +88,13 @@ function validatedSelects(
 
 function evaluateDeclarations(
   host: Host,
-  root: string,
+  located: Located,
   readLockFor: () => Lock,
   hashFiles: boolean,
 ) {
-  const workspace = loadWorkspace(host, root);
-  const { warnings } = workspace;
+  const { root } = located;
+  const workspace = loadWorkspace(host, root, located);
+  const { warnings, configDir } = workspace;
   const {
     universe,
     declarations,
@@ -172,6 +174,7 @@ function evaluateDeclarations(
     lock,
     fragmentProbe,
     plugins,
+    configDir,
     ...(script === undefined ? {} : { script }),
   };
 }
@@ -179,18 +182,18 @@ function evaluateDeclarations(
 // SPEC §12.2
 export function evaluateAll(
   host: Host,
-  root: string,
+  located: Located,
   policy: 'strict' | 'discard-invalid',
 ): Evaluated {
   const readLockFor = (): Lock => {
     try {
-      return readLock(host, root);
+      return readLock(host, located.root, located.configDir);
     } catch (e) {
       if (!(e instanceof Raised) || policy === 'strict') throw e;
       return { entries: new Map() };
     }
   };
-  const evaluated = evaluateDeclarations(host, root, readLockFor, true);
+  const evaluated = evaluateDeclarations(host, located, readLockFor, true);
   return {
     ...evaluated,
     global: [...evaluated.warnings, ...orphans(evaluated.declarations, evaluated.lock)],
@@ -198,6 +201,6 @@ export function evaluateAll(
 }
 
 // SPEC §13.7
-export function listWorkspace(host: Host, root: string) {
-  return evaluateDeclarations(host, root, () => ({ entries: new Map() }), false);
+export function listWorkspace(host: Host, located: Located) {
+  return evaluateDeclarations(host, located, () => ({ entries: new Map() }), false);
 }

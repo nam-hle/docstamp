@@ -137,11 +137,12 @@ Every command except `help` and `version` takes `--json` and `--cwd <dir>` (act 
 
 ## Configuration
 
-`docstamp.yaml` at the repository root, or the same value as a script, `docstamp.config.ts`, with `defineConfig` from `docstamp`. Without one, only [inline declarations](https://nam-hle.github.io/docstamp/guide/declare#in-the-doc-itself) exist.
+`docstamp.yaml` at the repository root (or in a subfolder, with `root`, below), or the same value as a script, `docstamp.config.ts`, with `defineConfig` from `docstamp`. Without one, only [inline declarations](https://nam-hle.github.io/docstamp/guide/declare#in-the-doc-itself) exist.
 
 | Key | |
 | --- | --- |
 | `version` | Required, exactly `2`. |
+| `root` | Only `..` segments (`..`, `../..`): the root is that directory above the configuration file, while the file and the lock stay where they are ([SPEC §6](packages/docstamp/docs/spec/06-root.md#6-root)). |
 | `files` | Required, even when empty (`files: {}`). Maps each file, by its path from the root, to its `dependencies` (a non-empty list of patterns, or `path:selector`, e.g. `package.json:scripts.build`, [SPEC §8.7](packages/docstamp/docs/spec/08-patterns.md#87-selected-dependencies)) and optionally `use` (preset names). A key may name one part of a file, `path:selector` (`docs/guide.md:Install`), with its own dependencies and lock entry ([SPEC §9.4.1](packages/docstamp/docs/spec/09-configuration-file.md#941-part-keys)). |
 | `presets`, `default-presets` | Named pattern lists, and the ones every file without its own `use` gets. |
 | `rules` | A naming rule instead of one entry per file: `"docs/de/{path}.md"` with `dependencies: ["docs/en/{path}.md"]` makes each translation depend on its source page; `except` leaves out files that have none ([SPEC §9.7](packages/docstamp/docs/spec/09-configuration-file.md#97-rules)). |
@@ -149,6 +150,16 @@ Every command except `help` and `version` takes `--json` and `--cwd <dir>` (act 
 | `coverage` | Patterns of files that some declaration must depend on. A whole `check` then fails for each such file that none does (`UNCOVERED <path>`); a dependency on part of a file covers the whole file. An element `{ files, by }` counts only the declarations that `by` selects, so each file needs a doc of its own. |
 | `include` | The files searched for inline `docstamp` blocks (default `**/*.md`). |
 | `gitignore`, `ignore` | Read the `.gitignore` files (default `true`), and more ignore rules. Ignored files cannot be dependencies. |
+
+To keep the configuration and the lock in `docs/` while a doc depends on `../src`, write `docs/docstamp.yaml` and run `docstamp --cwd docs` from the repository root:
+
+```yaml
+version: 2
+root: ..
+files:
+  docs/guide.md:
+    dependencies: [src]
+```
 
 Any other key is an error (`E_UNKNOWN_KEY`). Every key, with an example, is in the [config reference](https://nam-hle.github.io/docstamp/reference/topics/config); the patterns are in the [pattern reference](https://nam-hle.github.io/docstamp/reference/topics/patterns).
 

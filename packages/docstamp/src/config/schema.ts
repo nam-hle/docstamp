@@ -28,6 +28,8 @@ const configSchema = {
   required: ['version', 'files'],
   properties: {
     version: { const: 2 },
+    // SPEC §6: ".." segments only
+    root: { type: 'string', pattern: '^\\.\\.(/\\.\\.)*$' },
     gitignore: { type: 'boolean', default: true },
     ignore: { type: 'array', items: { type: 'string' }, default: [] },
     include: { type: 'array', minItems: 1, items: PATTERN_SCHEMA, default: ['**/*.md'] },

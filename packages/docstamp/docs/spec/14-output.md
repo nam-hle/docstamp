@@ -236,9 +236,10 @@ not none, or with a `[[ConfigEdited]]` that is not none, or with `[[Fragments]]`
 ```
 
 two spaces, `review: `, and a read-only git command that shows what changed: *C* is `[[Base]]`
-as git printed it, and each *arg* is written with `ShellQuote`. If `--cwd` was given, `git diff`
-is `git -C <dir> diff`, *dir* the `--cwd` value as given, followed, when the working directory is
-not Root, by `/` and the relative path from it to Root (§6 NOTE), written with `ShellQuote`, so
+as git printed it, and each *arg* is written with `ShellQuote`. If `--cwd` was given or the working
+directory is not Root, `git diff` is `git -C <dir> diff`, written with `ShellQuote`: *dir* is the
+`--cwd` value as given, if any, followed, when the working directory is not Root, by the relative
+path from it to Root (§6 NOTE), the two joined by `/`, so
 that the RepoPaths below are relative to the directory git acts in. `-M` lets git show a
 renamed file as one rename rather than a deletion and an addition. The *args* are:
 

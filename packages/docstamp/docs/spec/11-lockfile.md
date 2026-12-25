@@ -4,13 +4,18 @@
 
 `ReadLock(root)` returns a Lock or raises:
 
-1. If an entry named `docsync.lock` exists at Root, whatever its content, raise
+The Lockfile and `docsync.lock` are entries of the Configuration directory (§6), and a Diagnostic
+names either by its RepoPath: the Configuration path (§6) before the name, the bare name when the
+directory is the Root.
+
+1. If an entry named `docsync.lock` exists there, whatever its content, raise
    « `E_LOCK_VERSION` » with `[[Subject]]` `docsync.lock`. Its message names the fix: delete
    `docsync.lock`, review every file, then run `docstamp update --all`.
-2. If `docstamp-lock.yaml` does not exist at Root, return a Lock with no entries.
+2. If `docstamp-lock.yaml` does not exist there, return a Lock with no entries.
 3. Parse it under §9.2. On failure, or if the document is not a mapping, raise « `E_LOCK` ». Every
    « `E_LOCK` » and « `E_LOCK_VERSION` » of steps 3 to 5, and one for a Lockfile that cannot be read,
-   carries `[[Subject]]` `docstamp-lock.yaml`, so the file is named without a path.
+   carries as `[[Subject]]` the RepoPath of the Lockfile (§6), `docstamp-lock.yaml` at the Root, so no
+   absolute path is named.
 4. If the key `version` is absent, or its value is not the plain scalar `4`, raise
    « `E_LOCK_VERSION` ». For a version 2 or 3 Lockfile its message names the migration: review
    every file, then run `docstamp update --all` to rewrite it as version 4.
@@ -70,8 +75,8 @@ makes a file stale (§12.1 step 9), so either side is safe.
 2. If `docstamp-lock.yaml` exists and its contents, with every 0x0D 0x0A replaced by 0x0A, equal the
    UTF-8 encoding of *text*, return without writing.
 3. Replace `docstamp-lock.yaml` atomically with the UTF-8 encoding of *text*: a concurrent reader sees
-   either the old contents or the new. If this fails, for example because Root is not writable,
-   raise « `E_UNREADABLE` » with `[[Subject]]` `docstamp-lock.yaml`, leaving the old contents.
+   either the old contents or the new. If this fails, for example because the Configuration directory is
+   not writable, raise « `E_UNREADABLE` » with `[[Subject]]` the RepoPath of the Lockfile (§6), leaving the old contents.
 
 NOTE: Step 2 tolerates a checkout that converted the Lockfile to CR LF. Repositories SHOULD
 declare `docstamp-lock.yaml text eol=lf` in `.gitattributes`.

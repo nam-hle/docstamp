@@ -1,0 +1,7 @@
+$ docstamp list-dependents ../src/limit.ts
+cwd: docs
+exit: 0
+--- stdout ---
+src/limit.ts
+  docs/guide.md   via src
+--- stderr ---

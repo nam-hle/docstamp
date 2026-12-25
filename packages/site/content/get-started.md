@@ -34,6 +34,12 @@ files:
       - "!src/core/generated"
 ```
 
+::: tip Configuration in a subfolder
+To keep `docstamp.yaml` and the lock in `docs/` while a doc depends on `../src`, put
+`root: ..` in `docs/docstamp.yaml`; keys and patterns are then written from the repository root, and
+from there you run `docstamp --cwd docs`. See [the config reference](/reference/topics/config).
+:::
+
 ::: tip No configuration file
 A Markdown doc can declare its own dependencies in its frontmatter instead, with no configuration
 file and no lock. See [Declare dependencies](/guide/declare#in-the-doc-itself).

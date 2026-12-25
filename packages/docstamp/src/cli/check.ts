@@ -56,10 +56,11 @@ export function withChanges(
     },
     evaluated.script,
     {
-      admits: admits(evaluated.universe),
+      admits: admits(evaluated.universe, evaluated.configDir),
       isStamped: (path) => evaluated.universe.marked?.has(path) ?? false,
       cache: memo.reviewed,
     },
+    evaluated.configDir,
   );
   if (report === null) return { ...result, changes: null };
   if ('unknown' in report) return { ...result, changes: null, changesUnknown: report.unknown };
@@ -106,8 +107,9 @@ export function runCheck(
   };
   try {
     const cwd = resolveCwd(host, processCwd, args.cwd);
-    const root = determineRoot(host, cwd);
-    const evaluated = evaluateAll(host, root, 'strict');
+    const located = determineRoot(host, cwd);
+    const { root } = located;
+    const evaluated = evaluateAll(host, located, 'strict');
     const selected = selectResults(args.paths, cwd, root, evaluated.results, host.windows);
     const global = evaluated.global;
     const refused = hasError(global) || selected.some((r) => r.state === 'invalid');

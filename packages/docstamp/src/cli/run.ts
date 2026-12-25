@@ -18,7 +18,7 @@ import {
 } from '../report/json.ts';
 import { suggestJsonText } from '../report/suggest.ts';
 import { diagnosticsText, listText, reverseText, statsText } from '../report/text.ts';
-import { determineRoot, existsUnderRoot, resolveCwd } from '../universe/walk.ts';
+import { determineRoot, existsUnderRoot, resolveCwd, type Located } from '../universe/walk.ts';
 import { UsageError, parseArgs, type Args } from './args.ts';
 import { runCheck } from './check.ts';
 import { hasError } from './emit.ts';
@@ -49,8 +49,9 @@ function runList(
   let exitCode = 2;
   try {
     const cwd = resolveCwd(host, processCwd, args.cwd);
-    const root = determineRoot(host, cwd);
-    const listed = listWorkspace(host, root);
+    const located = determineRoot(host, cwd);
+    const { root } = located;
+    const listed = listWorkspace(host, located);
     global = listed.warnings;
     selected = selectResults(args.paths, cwd, root, listed.results, host.windows);
     exitCode = selected.some((r) => r.state === 'invalid') ? 2 : 0;
@@ -70,13 +71,14 @@ function runList(
 // SPEC §13.8
 function reverseEntries(
   host: Host,
-  root: string,
+  located: Located,
   cwd: string,
   paths: readonly string[],
   transitive: boolean,
   directFirst: boolean,
 ): { entries: ReverseEntry[]; attached: Diagnostic[] } {
-  const { universe: walked, declarations, attached, warnings } = loadWorkspace(host, root);
+  const { root } = located;
+  const { universe: walked, declarations, attached, warnings } = loadWorkspace(host, root, located);
   const universe = new Set(walked.paths);
   const keyed = new Map<string, string | null>();
   for (const arg of paths) {
@@ -116,9 +118,9 @@ function runReverse(
   let exitCode = 2;
   try {
     const cwd = resolveCwd(host, processCwd, args.cwd);
-    const root = determineRoot(host, cwd);
+    const located = determineRoot(host, cwd);
     // SPEC §14.7: text prints DirectFirstTree, JSON DependentTree
-    const found = reverseEntries(host, root, cwd, args.paths, args.transitive, !args.json);
+    const found = reverseEntries(host, located, cwd, args.paths, args.transitive, !args.json);
     entries = found.entries;
     global = found.attached;
     exitCode = hasError(global) || entries.some((e) => hasError(e.diagnostics)) ? 2 : 0;
@@ -162,8 +164,9 @@ function runStats(
   let files: readonly FileStats[] = [];
   try {
     const cwd = resolveCwd(host, processCwd, args.cwd);
-    const root = determineRoot(host, cwd);
-    const workspace = listWorkspace(host, root);
+    const located = determineRoot(host, cwd);
+    const { root } = located;
+    const workspace = listWorkspace(host, located);
     const selected = selectResults(args.paths, cwd, root, workspace.results, host.windows);
     const invalid = selected.filter((r) => r.state === 'invalid');
     if (invalid.length > 0) throw new Raised(invalid.flatMap((r) => [...r.diagnostics]));

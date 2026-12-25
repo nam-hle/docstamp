@@ -25,7 +25,8 @@ Never run it without the re-check, and never use `--all` to make the check pass.
 
 - **`review:`** is a read-only git command showing the change since the last `update`: the work tree
   against that commit, so uncommitted edits count, and `-M` shows renames. Over 10 changed files it
-  gives a pathspec of the patterns instead.
+  gives a pathspec of the patterns instead. Run below the root, or with `--cwd`, it starts with
+  `git -C <dir>`, so it runs as printed.
 - **Untracked files** need `git add -N` to appear in a diff, so the report adds an
   `untracked: git add -N -- <path>` line. docstamp never runs it, since it changes the index.
 - **`(whitespace only)`** is git's judgement, to help you skim. It never changes the verdict.

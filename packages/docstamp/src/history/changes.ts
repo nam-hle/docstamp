@@ -13,6 +13,7 @@ import { fragmentChanges, type FragmentProbe } from './fragments.ts';
 import { reviewedState, type ReviewedSearch } from './reviewed.ts';
 import { parseShorthand } from '../config/shorthand.ts';
 import { readKey } from '../core/part.ts';
+import { joinRepoPath } from '../core/repo-path.ts';
 import { splitDependency } from '../pattern/split.ts';
 import { parseStrictYaml, type YamlMap, type YamlValue } from '../config/yaml-profile.ts';
 import { parseBlock } from '../inline/block.ts';
@@ -60,10 +61,17 @@ export function buildChanges(
     .sort((a, b) => comparePaths(a.path, b.path));
 }
 
-function recordedHash(git: Git, rev: string, file: string, inline: boolean): string | undefined {
+// SPEC §12.3 step 1: the file that records the Hash: the inline file itself, else the Lockfile
+function recordedHash(
+  git: Git,
+  rev: string,
+  file: string,
+  inline: boolean,
+  carrier: string,
+): string | undefined {
   try {
     if (inline) return inlineHash(git.fileAt(rev, file)) ?? undefined;
-    const text = git.fileAt(rev, 'docstamp-lock.yaml');
+    const text = git.fileAt(rev, carrier);
     return parseLock(Buffer.from(text)).entries.get(file);
   } catch {
     return undefined;
@@ -71,12 +79,18 @@ function recordedHash(git: Git, rev: string, file: string, inline: boolean): str
 }
 
 // SPEC §12.3 step 1
-function reviewCommit(git: Git, file: string, hash: string, inline: boolean): string | null {
-  const carrier = inline ? file : 'docstamp-lock.yaml';
+function reviewCommit(
+  git: Git,
+  file: string,
+  hash: string,
+  inline: boolean,
+  configDir: string,
+): string | null {
+  const carrier = inline ? file : joinRepoPath(configDir, 'docstamp-lock.yaml');
   for (const commit of git.pickaxe(carrier, hash)) {
     if (
-      recordedHash(git, commit, file, inline) === hash &&
-      recordedHash(git, `${commit}^`, file, inline) !== hash
+      recordedHash(git, commit, file, inline, carrier) === hash &&
+      recordedHash(git, `${commit}^`, file, inline, carrier) !== hash
     ) {
       return commit;
     }
@@ -180,8 +194,9 @@ function editedCarrier(
   result: Result,
   inline: boolean,
   resolve?: ShorthandResolver,
+  configDir = '',
 ): { carrier: string; ownThen: OwnList } | null {
-  const carrier = inline ? result.file : 'docstamp.yaml';
+  const carrier = inline ? result.file : joinRepoPath(configDir, 'docstamp.yaml');
   let then: OwnList | null;
   try {
     const text = git.fileAt(rev, carrier);
@@ -197,7 +212,7 @@ function editedCarrier(
     sameList(then.dependencies, now.dependencies) &&
     sameList(then.use, now.use) &&
     sameList(then.selected ?? [], now.selected ?? []);
-  return same ? null : { carrier, ownThen: then };
+  return same ? null : { carrier: carrier.normalize('NFC'), ownThen: then };
 }
 
 // SPEC §12.3 step 8: each deleted Change takes the first unpaired added Change of equal content
@@ -260,10 +275,11 @@ export function changedSince(
   resolve?: ShorthandResolver,
   script?: string,
   search?: ReviewedSearch,
+  configDir = '',
 ): ChangedReport | UnknownReport | null {
   try {
     if (git.isShallow()) return null;
-    let id = reviewCommit(git, result.file, entry, inline);
+    let id = reviewCommit(git, result.file, entry, inline, configDir);
     if (id === null) return null;
     const diff = git.changesSince(id);
     if (diff === null) return null;
@@ -280,7 +296,7 @@ export function changedSince(
     };
     let changes = buildChanges(diff, untracked, keep);
     if (changes === null) return null;
-    const edited = editedCarrier(git, id, result, inline, resolve);
+    const edited = editedCarrier(git, id, result, inline, resolve, configDir);
     const fragments = probe === undefined ? undefined : fragmentChanges(git, id, probe);
     const configEdited =
       edited === null &&

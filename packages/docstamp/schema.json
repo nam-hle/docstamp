@@ -11,6 +11,10 @@
     "version": {
       "const": 2
     },
+    "root": {
+      "type": "string",
+      "pattern": "^\\.\\.(/\\.\\.)*$"
+    },
     "gitignore": {
       "type": "boolean",
       "default": true

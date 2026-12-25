@@ -27,8 +27,12 @@ export const DIAGNOSTIC_HELP: Record<Code, { meaning: string; fix: string }> = {
       'the frontmatter of a Markdown file; see docstamp help start.',
   },
   E_CONFIG_AMBIGUOUS: {
-    meaning: 'More than one configuration file is at the root; the subject lists them.',
-    fix: 'Keep exactly one of docstamp.yaml, docstamp.config.ts, .mts, .js and .mjs.',
+    meaning:
+      'More than one configuration file claims the root: two in one directory, or one there and ' +
+      'one whose root key names that directory. The subject lists them.',
+    fix:
+      'Keep exactly one of docstamp.yaml, docstamp.config.ts, .mts, .js and .mjs, or remove the ' +
+      'root key.',
   },
   E_CONFIG: {
     meaning:
@@ -41,8 +45,8 @@ export const DIAGNOSTIC_HELP: Record<Code, { meaning: string; fix: string }> = {
       'paths of check --undeclared, coverage for the files check requires a declaration to ' +
       'depend on; an empty use needs default-presets); for a ' +
       'missing files, write files: {} for none (a key one or two edits from files, such as ' +
-      'fils, is E_UNKNOWN_KEY alone); a script must export default plain data. See docstamp ' +
-      'help config.',
+      'fils, is E_UNKNOWN_KEY alone); a script must export default plain data; root takes ".." ' +
+      'segments only. See docstamp help config.',
   },
   E_CONFIG_VERSION: {
     meaning: 'The configuration file has no version: 2 (a version 1 file used other key names).',
@@ -60,7 +64,8 @@ export const DIAGNOSTIC_HELP: Record<Code, { meaning: string; fix: string }> = {
     meaning: 'A pattern is not valid: see docstamp help patterns. The file is invalid.',
     fix:
       'Correct the pattern; an empty pattern or a lone ! names nothing: write a path or ' +
-      'remove it.',
+      'remove it. A pattern has no . or .. segment and is relative to the root; to depend on a ' +
+      'file above the configuration file, set its root key (docstamp help config).',
   },
   E_UNKNOWN_PRESET: {
     meaning:

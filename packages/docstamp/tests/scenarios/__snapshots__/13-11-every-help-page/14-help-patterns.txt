@@ -4,8 +4,8 @@ exit: 0
 docstamp help patterns: The pattern language: paths, globs, ! exclusions, last match wins, escapes.
 
 A pattern selects files of the universe: the files under the root, without ignored files (.gitignore
-and the ignore key), .git, the root configuration file and docstamp-lock.yaml. Patterns are relative
-to the root and use / as the separator on every platform.
+and the ignore key), .git, the configuration file and docstamp-lock.yaml. Patterns are relative to
+the root (docstamp help config) and use / as the separator on every platform.
 
     src/cli           the file src/cli, or every file under the directory src/cli
     src/*             * matches within one segment; a matched directory selects its files

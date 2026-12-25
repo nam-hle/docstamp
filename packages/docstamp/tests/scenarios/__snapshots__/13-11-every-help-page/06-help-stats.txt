@@ -22,7 +22,7 @@ git history (fetch-depth: 0 in CI), else E_HISTORY.
 Options:
   --json        Print one JSON document instead of text (docstamp help json).
   --cwd <dir>   Act as if run from <dir>: the root is searched upward from it, and file arguments
-                are resolved against it.
+                are resolved against it. With a root key, name the folder of the configuration file.
   --since <n>d  The last <n> days, written like 30d (1d to 3650d). The default: 30d.
   --from <rev>  The commits of <rev>..HEAD, which does not move from day to day.
   <file>...     Measure only these stamped files, and break each down by dependency.

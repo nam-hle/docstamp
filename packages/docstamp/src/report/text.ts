@@ -208,8 +208,9 @@ export function reviewLine(r: Result, cwdArg?: string, rootFromCwd = ''): string
     .filter((path) => !r.changes!.some((c) => c.path === path))
     .map(pathArg);
   const args = [...listed, ...extra];
-  const gitDir =
-    cwdArg === undefined ? undefined : rootFromCwd === '' ? cwdArg : `${cwdArg}/${rootFromCwd}`;
+  // SPEC §14.3.4: git acts in the Root, so that the RepoPaths are relative to it
+  const below = [cwdArg, rootFromCwd].filter((part) => part !== undefined && part !== '');
+  const gitDir = below.length === 0 ? undefined : below.join('/');
   const git = gitDir === undefined ? 'git' : `git -C ${shellQuote(gitDir)}`;
   const review = `  review: ${git} diff -M ${r.base} -- ${args.map(shellQuote).join(' ')}\n`;
   const untracked = byPath ? r.changes.filter((c) => c.untracked === true) : [];

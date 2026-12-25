@@ -110,9 +110,9 @@ docstamp help patterns to declare dependencies, docstamp help states for ok, sta
   config: {
     summary: 'The configuration file: docstamp.yaml or docstamp.config.ts, and every key.',
     body: `
-The configuration file sits at the root. It is one of docstamp.yaml, docstamp.config.ts,
-docstamp.config.mts, docstamp.config.js and docstamp.config.mjs; two of them are
-E_CONFIG_AMBIGUOUS. Without one, only inline declarations exist (docstamp help inline).
+The configuration file sits at the root, or in a folder below it (root, below). It is one of
+docstamp.yaml, docstamp.config.ts, docstamp.config.mts, docstamp.config.js and
+docstamp.config.mjs; two of them are E_CONFIG_AMBIGUOUS. Without one, only inline declarations exist (docstamp help inline).
 
     # yaml-language-server: $schema=https://unpkg.com/docstamp/schema.json
     version: 2
@@ -138,6 +138,7 @@ E_CONFIG_AMBIGUOUS. Without one, only inline declarations exist (docstamp help i
           - "!src/gen"
 
 - version: required, exactly 2. A file without it is E_CONFIG_VERSION: add version: 2 (or, for a version 1 file, migrate its keys).
+- root: optional. Only ".." segments ("..", "../.."): the root is that directory above the configuration file (see below).
 - files: required, even when empty (E_CONFIG otherwise). Maps each file, by its path from the root, to dependencies (a non-empty list of patterns, docstamp help patterns) and optionally use (preset names, docstamp help presets). Write files: {} when every file is inline.
 - A files key may name one part of a file, path:selector (docs/guide.md:Install), with its own dependencies and its own lock entry, so each section of a long doc is stale and reviewed on its own. The selector is read by a plugin (a Markdown heading, an AsciiDoc section; docstamp help patterns). Name it in a command in quotes: docstamp update 'docs/guide.md:Install'. A section that was renamed or removed is E_SELECT_NOT_FOUND, with the nearest sections; editing the section text is no review. A : in a file name is written \\: in a key. SPEC section 9.4.1.
 - gitignore: read the .gitignore files (default true). Ignored files are not in the universe and cannot be dependencies.
@@ -170,8 +171,24 @@ or inline-only repository needs a docstamp.config.ts to use one; in YAML plugins
     export default defineConfig({ version: 2, plugins: [markdown], files: {} });
 
 The root is the nearest directory upward from the current one (or from --cwd) with a configuration
-file, else the nearest with .git. docstamp update writes docstamp-lock.yaml next to it; commit it. After a merge conflict
-in the lock, take either side, run docstamp, review what is stale and update again.`,
+file, or the directory that file's root key names; else the nearest with .git. docstamp update
+writes docstamp-lock.yaml next to the configuration file; commit it. After a merge conflict in the
+lock, take either side, run docstamp, review what is stale and update again.
+
+To keep the configuration and the lock in docs/ while a doc depends on ../src, write
+docs/docstamp.yaml:
+
+    version: 2
+    root: ..
+    files:
+      docs/guide.md:
+        dependencies: [src]
+
+Every file key, pattern, ignore rule and reported path is then relative to the root, the parent of
+docs/; only the configuration file and docstamp-lock.yaml stay in docs/. The search goes upward
+only, so from the root run docstamp --cwd docs: without it that configuration is not found, and
+only inline declarations, if any, are checked. A root that has a configuration file of its own is
+E_CONFIG_AMBIGUOUS.`,
   },
   inline: {
     summary: 'Declaring dependencies in the frontmatter of a Markdown file.',
@@ -205,8 +222,8 @@ The JSON Schema for this frontmatter: docstamp help schema.`,
     summary: 'The pattern language: paths, globs, ! exclusions, last match wins, escapes.',
     body: `
 A pattern selects files of the universe: the files under the root, without ignored files (.gitignore
-and the ignore key), .git, the root configuration file and docstamp-lock.yaml. Patterns are relative
-to the root and use / as the separator on every platform.
+and the ignore key), .git, the configuration file and docstamp-lock.yaml. Patterns are relative
+to the root (docstamp help config) and use / as the separator on every platform.
 
     src/cli           the file src/cli, or every file under the directory src/cli
     src/*             * matches within one segment; a matched directory selects its files
