@@ -1,5 +1,12 @@
 import { createHash } from 'node:crypto';
-import type { Git, LogEntry, LogWindow, RawChange } from '../../src/host/git.ts';
+import type {
+  ChainCommit,
+  Git,
+  LogEntry,
+  LogWindow,
+  RawChange,
+  TreeEntry,
+} from '../../src/host/git.ts';
 import { isIgnored, parseIgnoreLines, type IgnoreRule } from '../../src/universe/ignore.ts';
 import type { MemoryFs } from './memory-fs.ts';
 
@@ -198,6 +205,44 @@ export class MemoryGit implements Git {
       if (blob.mode !== '120000') objects.set(path, blob.id);
     }
     return objects;
+  }
+
+  entriesAt(rev: string): ReadonlyMap<string, TreeEntry> {
+    return new Map(
+      [...this.require(rev).files].map(([path, { mode, id }]) => [path, { mode, object: id }]),
+    );
+  }
+
+  firstParentChain(rev: string, limit: number): ChainCommit[] {
+    const chain: ChainCommit[] = [];
+    let commit: Commit | undefined = this.require(rev);
+    while (commit !== undefined && chain.length < limit) {
+      const parent: Commit | undefined = this.parentOf(commit);
+      const before = parent?.files ?? new Map<string, Blob>();
+      const changes = [...new Set([...commit.files.keys(), ...before.keys()])]
+        .filter((path) => {
+          const [now, then] = [commit!.files.get(path), before.get(path)];
+          return now?.id !== then?.id || now?.mode !== then?.mode;
+        })
+        .sort()
+        .map((path) => {
+          const then = before.get(path);
+          return {
+            path,
+            before: then === undefined ? null : { mode: then.mode, object: then.id },
+          };
+        });
+      chain.push({ id: commit.id, parent: parent?.id ?? null, changes });
+      commit = parent;
+    }
+    return chain;
+  }
+
+  blobs(objects: readonly string[]): ReadonlyMap<string, Buffer> {
+    const stored = new Map(
+      this.commits.flatMap((c) => [...c.files.values()].map((b) => [b.id, b.content] as const)),
+    );
+    return new Map(objects.map((id) => [id, stored.get(id)!]));
   }
 
   hashWorkFiles(paths: readonly string[]): string[] {

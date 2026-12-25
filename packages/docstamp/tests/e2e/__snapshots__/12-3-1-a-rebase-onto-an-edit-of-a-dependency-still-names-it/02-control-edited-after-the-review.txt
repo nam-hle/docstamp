@@ -1,0 +1,11 @@
+# control: edited after the review
+$ docstamp
+exit: 1
+--- stdout ---
+STALE    CLAUDE.md  (content-changed)
+  modified  src/util.ts
+  review: git diff -M 00b8706d567a1bcbf0aeda7ce3959270d0a6a46b -- src/util.ts
+0 ok, 1 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update CLAUDE.md
+  run update only after the review, never --all just to pass; see docstamp help agents
+--- stderr ---

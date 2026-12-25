@@ -45,6 +45,40 @@ scenario('§12.3 the review commit may be rebased', { fixture }, async (repo) =>
   expect(rebased.stdout).not.toContain('other.txt');
 });
 
+scenario(
+  '§12.3.1 a rebase onto an edit of a dependency still names it',
+  { fixture },
+  async (repo) => {
+    const review = await reviewedRepo(repo);
+    repo.git('checkout', '-q', '-b', 'feature', `${review}^`);
+    repo.git('cherry-pick', review);
+    repo.append('src/util.ts', 'later\n');
+    const control = await repo.run([], { label: 'control: edited after the review' });
+    expect(control.stdout).toContain('  modified  src/util.ts\n');
+    repo.git('checkout', '-q', 'src/util.ts');
+    repo.git('checkout', '-q', 'main');
+    repo.git('reset', '-q', '--hard', 'HEAD^');
+    repo.append('src/util.ts', 'main side\n');
+    repo.commit('main raises it');
+    // a merge on the target branch, as a pull request leaves one
+    repo.git('checkout', '-q', '-b', 'other');
+    repo.write('src/other.ts', 'other\n');
+    repo.commit('other work');
+    repo.git('checkout', '-q', 'main');
+    repo.git('merge', '-q', '--no-ff', '-m', 'merge other', 'other');
+    repo.git('checkout', '-q', 'feature');
+    repo.git('rebase', '-q', 'main');
+    const rebased = await repo.run([], { label: 'after the rebase' });
+    expect(rebased.exit).toBe(1);
+    expect(rebased.stdout).toContain('  added     src/other.ts\n  modified  src/util.ts\n');
+    const [file] = (await repo.run(['--json'])).json().files;
+    expect(file.changes.map((c: { path: string }) => c.path)).toEqual([
+      'src/other.ts',
+      'src/util.ts',
+    ]);
+  },
+);
+
 scenario('§12.3 the review commit may be merged', { fixture }, async (repo) => {
   await reviewedRepo(repo);
   repo.git('checkout', '-q', '-b', 'feature');

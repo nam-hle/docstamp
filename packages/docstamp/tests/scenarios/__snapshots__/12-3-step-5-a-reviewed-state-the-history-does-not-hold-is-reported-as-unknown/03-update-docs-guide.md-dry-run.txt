@@ -1,0 +1,7 @@
+$ docstamp update docs/guide.md --dry-run
+exit: 0
+--- stdout ---
+changed since last review: docs/guide.md
+  changes   unknown: no dependency differs from the review commit (rebase, squash or cherry-pick? preset or ignore rule edited?)
+would write  docs/guide.md
+--- stderr ---

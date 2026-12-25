@@ -277,7 +277,7 @@ before step 6 writes, from the Results of step 3, and sets `[[Changes]]` of *t* 
 - otherwise (`unrecorded`) `[[Changes]]` is *unknown*: there is no last Review to compare with.
 
 Text mode (§14.4) outputs the changes of a target whose `[[Changes]]` is known and not empty, or
-whose `[[Edited]]`, `[[ConfigEdited]]` or `[[Fragments]]` is not none; and, unless `--all` is given,
+whose `[[Edited]]`, `[[ConfigEdited]]`, `[[Fragments]]` or `[[ChangesUnknown]]` is not none; and, unless `--all` is given,
 the *nothing-to-review note* for a target whose `[[State]]` was `ok`. JSON mode (§14.5) outputs
 `[[Changes]]` of every target.
 
@@ -287,7 +287,7 @@ of the caller: a note says that the Write records a Review of nothing, it does n
 file that is not recorded yet (first update) has no note, since there is nothing to compare with.
 Under `--all` the note is not output, as every unchanged file would print one; the changes are.
 When §12.3 returns *unknown* (no git, a shallow clone, a Write not yet committed), nothing of the
-review input is output and `update` behaves as it did.
+review input is output, except the reason of §12.3 step 5 when there is one.
 
 With `--dry-run`, steps 6 to 9 decide what they would write, but `WriteLock` and `Stamp` are not
 called, so no file changes. Step 10 outputs the same targets, *written*, *unchanged*, *removed*

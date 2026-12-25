@@ -7,7 +7,7 @@ import { lockExists, writeLock } from '../lock/lock.ts';
 import { checkChunks, reviewInputText, updateText } from '../report/text.ts';
 import { determineRoot, resolveCwd } from '../universe/walk.ts';
 import type { Args } from './args.ts';
-import { withChanges } from './check.ts';
+import { createReportMemo, withChanges } from './check.ts';
 import { emit, hasError, type Output } from './emit.ts';
 import { evaluateAll } from './evaluate.ts';
 import type { Io } from './io.ts';
@@ -54,9 +54,9 @@ export function runUpdate(
       throw new Raised([diag('E_UNREVIEWED', { subject: '--all', message })]);
     }
     // SPEC §13.6: the review input, read before the write
-    const whitespace = new Map<string, boolean>();
+    const memo = createReportMemo();
     const reviewed = selected.map((r) =>
-      r.state === 'ok' ? { ...r, changes: [] } : withChanges(host, root, r, evaluated, whitespace),
+      r.state === 'ok' ? { ...r, changes: [] } : withChanges(host, root, r, evaluated, memo),
     );
     const wasOk = new Set(selected.filter((r) => r.state === 'ok').map((r) => r.file));
     const plan = planUpdate(selected, evaluated.declarations, evaluated.lock);

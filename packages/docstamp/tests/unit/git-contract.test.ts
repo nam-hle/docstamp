@@ -170,6 +170,18 @@ describe('Git contract: a real repository and the in-memory one answer alike', (
     both((git) => git.objectAt('HEAD', 'missing'));
   });
 
+  it('§12.3.1 lists the entries, the first-parent chain and the stored bytes', () => {
+    for (const rev of ['HEAD', 'HEAD^^^']) {
+      both((git) => [...git.entriesAt(rev)].sort(([x], [y]) => (x < y ? -1 : 1)));
+      both((git) => git.firstParentChain(rev, 1000));
+    }
+    both((git) => git.firstParentChain('HEAD', 2));
+    both((git) => {
+      const objects = [...git.entriesAt('HEAD').values()].map(({ object }) => object).sort();
+      return [...git.blobs(objects)].map(([id, bytes]) => [id, bytes.toString('utf8')]);
+    });
+  });
+
   it('hashes work tree files as git hashes a blob', () => {
     both((git) => git.hashWorkFiles(['a.ts', 'new.ts', 'lib/x.ts']));
     both((git) => git.hashWorkFiles([]));

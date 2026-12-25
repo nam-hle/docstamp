@@ -439,7 +439,8 @@ Each stream alone must stay what
 §14.1 says; `tests/unit/run.test.ts` pins the interleaving. `reviewLine` (§14.3.4) only builds the
 text of a git command for the reader; `git` still runs in `src/host/node-git.ts` alone, read-only: `history/` asks the `Git` port
 (`isWhitespaceOnly` for §12.3 step 7, `objectsAt` and `hashWorkFiles` for step 8, `fileAt` for step
-1.4 and, per selected dependency, for step 11 in `src/history/fragments.ts`, `objectAt`,
+1.4 and, per selected dependency, for step 11 in `src/history/fragments.ts`, `entriesAt`,
+`firstParentChain` and `blobs` for the reviewed state of §12.3.1 in `src/history/reviewed.ts`, `objectAt`,
 `lastCommitTouching` and `objectsAt` for `renamedTo`, §12.7) and the adapter turns each into the
 command line and parses the output. `fragmentChanges` never runs a plugin: `cli/evaluate.ts` hands it a
 `FragmentProbe`, so a plugin still runs only from there. Every command goes through one function in

@@ -37,23 +37,39 @@ interface Normalized {
   readonly binary: boolean;
 }
 
-// SPEC §10.1: the binary decision is made once, on the file's own bytes
+// SPEC §10.2 step 1
+const normalizeLink = (target: string): Normalized => {
+  const stored = Buffer.from(target.replaceAll('\\', '/'), 'utf8');
+  return { content: Buffer.concat([Buffer.from('link\u0000'), stored]), binary: false };
+};
+
+// SPEC §10.2 steps 3 to 5; the binary decision is made once, on the file's own bytes (§10.1)
+function normalizeBytes(bytes: Buffer, hashLines: readonly number[] | undefined): Normalized {
+  if (isBinary(bytes)) {
+    return { content: Buffer.concat([Buffer.from('file\u0000'), bytes]), binary: true };
+  }
+  const body = crlfToLf(bytes);
+  const kept = hashLines === undefined ? body : withoutLines(body, hashLines);
+  return { content: Buffer.concat([Buffer.from('file\u0000'), kept]), binary: false };
+}
+
+// SPEC §12.3.1: the file Hash of an object git stores, a link's object being its target
+export function storedHash(
+  bytes: Buffer,
+  link: boolean,
+  hashLines: readonly number[] | undefined,
+): string {
+  const normalized = link
+    ? normalizeLink(bytes.toString('utf8'))
+    : normalizeBytes(bytes, hashLines);
+  return sha256Hex(normalized.content);
+}
+
 function normalize(host: Host, root: string, u: Universe, path: string): Normalized {
   const abs = join(root, u.onDisk.get(path) ?? path);
   try {
-    if (u.kinds.get(path) === 'link') {
-      const target = host.fs.readLink(abs).replaceAll('\\', '/');
-      const content = Buffer.concat([Buffer.from('link\u0000'), Buffer.from(target, 'utf8')]);
-      return { content, binary: false };
-    }
-    const bytes = host.fs.readFile(abs);
-    if (isBinary(bytes)) {
-      return { content: Buffer.concat([Buffer.from('file\u0000'), bytes]), binary: true };
-    }
-    const body = crlfToLf(bytes);
-    const hashLines = u.marked?.get(path);
-    const kept = hashLines === undefined ? body : withoutLines(body, hashLines);
-    return { content: Buffer.concat([Buffer.from('file\u0000'), kept]), binary: false };
+    if (u.kinds.get(path) === 'link') return normalizeLink(host.fs.readLink(abs));
+    return normalizeBytes(host.fs.readFile(abs), u.marked?.get(path));
   } catch {
     throw new Raised([diag('E_UNREADABLE', { subject: path })]);
   }

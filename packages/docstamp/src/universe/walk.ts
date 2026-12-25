@@ -47,6 +47,18 @@ export function determineRoot(host: Host, cwd: string): string {
 const joinPath = (prefix: string, name: string) => (prefix === '' ? name : `${prefix}/${name}`);
 const isValidUtf8 = (name: Buffer) => Buffer.from(name.toString('utf8'), 'utf8').equals(name);
 
+// SPEC §7.2 step 3: the configuration files and the Lockfile are never in the Universe
+const isReserved = (path: string): boolean =>
+  (CONFIG_NAMES as readonly string[]).includes(path) || path === 'docstamp-lock.yaml';
+
+// SPEC §12.3.1 step 1: whether a path, present now or not, could be in the Universe of now
+export function admits(universe: Universe): (path: string) => boolean {
+  const ignored = new Set(universe.ignored);
+  return (path) =>
+    !isReserved(path) &&
+    !path.split('/').some((_, i, segments) => ignored.has(segments.slice(0, i + 1).join('/')));
+}
+
 // SPEC §7.1, §7.2, §7.4, §7.5
 export function computeUniverse(
   host: Host,
@@ -108,8 +120,7 @@ export function computeUniverse(
 
   const universe: Universe = { paths: [], kinds: new Map(), onDisk: new Map(), ignored };
   for (const { path, kind } of found) {
-    if ((CONFIG_NAMES as readonly string[]).includes(path) || path === 'docstamp-lock.yaml')
-      continue;
+    if (isReserved(path)) continue;
     const nfc = path.normalize('NFC');
     if (universe.kinds.has(nfc)) errors.push(diag('E_PATH_COLLISION', { subject: nfc }));
     universe.kinds.set(nfc, kind);

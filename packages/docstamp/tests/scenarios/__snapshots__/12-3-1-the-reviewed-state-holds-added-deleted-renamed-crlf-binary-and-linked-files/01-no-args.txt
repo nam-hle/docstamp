@@ -1,0 +1,12 @@
+$ docstamp
+exit: 1
+--- stdout ---
+STALE    docs/guide.md  (content-changed)
+  added     src/added.ts
+  deleted   src/gone.ts
+  renamed   src/old-name.ts -> src/new-name.ts
+  review: git diff -M 4709fef50b0bdd97eb912cc69727ea535b9f00b5 -- src/added.ts src/gone.ts src/new-name.ts src/old-name.ts
+0 ok, 1 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update docs/guide.md
+  run update only after the review, never --all just to pass; see docstamp help agents
+--- stderr ---

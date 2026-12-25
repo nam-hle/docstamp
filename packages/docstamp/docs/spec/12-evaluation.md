@@ -168,7 +168,17 @@ Hash *entry*; for every other Result `[[Changes]]` is *unknown*.
    `result.[[Dependencies]]`, so a path that only a Selected Dependency names is not a Change
    (step 11 reports its Fragment).
 5. If the Changes are empty, *edited* is false, *configEdited* is none and the *fragments* of
-   step 11 are empty, return *unknown*.
+   step 11 are empty, then history shows no difference since *C* although the Hash differs: *C*
+   does not tell what changed, as after a rebase, a squash or a cherry-pick of the review commit
+   onto an edit of a dependency, or after an edit of a Preset or of an ignore rule changed the
+   selection. Then:
+   1. If `result.[[Selected]]` is empty, let *X* be `ReviewedState(C, result, entry)` (§12.3.1),
+      else none. A Part Declaration (§9.4.1) has a Selected Dependency, so its *X* is none.
+   2. If *X* is not none, build the Changes again by steps 2 to 4 with *X* in place of *C*.
+   3. If *X* is none, or those Changes are empty or unknown, return *unknown* with
+      `[[ChangesUnknown]]` `no-difference`.
+   4. Otherwise *C* is *X* from here on: steps 6 to 9 run with it, and it is `[[Base]]`. *edited*,
+      *configEdited* and *fragments* stay as they were found (false, none and empty).
 6. Set `[[Via]]` of each Change to the patterns of `result.[[Dependencies]]` that have no Negation
    and satisfy `PatternMatches(pattern, path)`, in declaration order (as §13.8 step 4.2 does).
 7. Set `[[WhitespaceOnly]]` of each Change: true iff its status is `modified`,
@@ -237,7 +247,11 @@ Any error at any step returns *unknown*. `ChangedSince` never raises a Diagnosti
 the exit code.
 
 NOTE: *entry* is searched as text; no commit ID is stored. A rebase, squash or amend of
-the review commit therefore keeps working. Step 1.3 ignores commits where another file with
+the review commit therefore still finds a commit *C*. That commit need not hold the reviewed state:
+rebased or cherry-picked onto an edit of a dependency, it sits on top of the edit, and the
+difference from *C* does not show it. Step 5 then looks for the reviewed state below *C*
+(§12.3.1). It runs only when nothing else differs: when a dependency also changed after *C*, the
+report lists that change and not the edit below *C*. Step 1.3 ignores commits where another file with
 the same Hash removed it. A shallow clone, or a Write that is not yet committed, yields *unknown*;
 so does an empty result with no edit, since a stale `content-changed` Result must have changed
 something. Removing a pattern from the own list changes the set of dependencies without changing
@@ -259,9 +273,44 @@ listed `modified` (whitespace only) on another. Attributes the repository itself
 
 NOTE: Known limit. The report is the difference between the work tree and the commit *C* that
 introduced the LockEntry, so an edit committed in the same commit as the Write is not in the
-report: the file is `stale` with `content-changed`, but that edit is not listed. This follows from
-storing one Hash and no commit ID. Commit the Lockfile separately from the edits it covers, or
-list the dependencies (§13.7) and review them in full.
+report when something else differs from *C*. When nothing else does, step 5 finds the state before
+*C* if that is the reviewed one; otherwise the report is unknown (`no-difference`). This follows
+from storing one Hash and no commit ID. Commit the Lockfile separately from the edits it covers,
+or list the dependencies (§13.7) and review them in full.
+
+#### 12.3.1 ReviewedState
+
+`ReviewedState(C, result, entry)` returns a commit Id, or none: the newest commit below *C*, along
+first parents, at which the patterns of `result.[[Dependencies]]` select files whose Dependency
+Hash is *entry*. Every command runs as §12.3 step 1 does.
+
+1. A path is *considered* iff `Select(result.[[Dependencies]], « path »)` selects it, it is not
+   `result.[[File]]`, it is not the Lockfile or a Configuration file of §9 at the top of Root, and
+   neither it nor a directory above it is an entry that the walk of §7.2 skips now.
+2. Let *state* be the considered entries of `git ls-tree -r -z <C>` with mode `100644`, `100755`
+   or `120000`, each with its object name.
+3. Let *chain* be the output of `git log --first-parent --diff-merges=first-parent --root
+   --no-renames --no-show-signature --relative --raw --no-abbrev -z --max-count=1000`, with a
+   format that prints each commit's Id and parents, started at *C*: at most 1000 commits, newest
+   first, each with what it changes against its first parent.
+4. For each commit *K* of *chain*, in order, that changes a considered path and has a first parent
+   *P*: undo those changes in *state*, which makes it the state at *P*, and if its Dependency Hash
+   is *entry*, return *P*. Only the first 100 such commits are tried.
+5. Return none.
+
+The Dependency Hash of a *state* is that of §10.4 over its paths in path order, with no Selected
+Dependencies. The file Hash of an entry is that of §10.2 on the stored object in place of the
+file's bytes (for mode `120000` the object is the link's target); when the path is in *marked*
+(§9.6.3) now, the lines removed by §10.2 step 4 are the `[[hashLines]]` of `ScanFrontmatter`
+(§5.6) of the stored text. Any error returns none.
+
+NOTE: A match proves that the state at *P* is the reviewed one, so the base is exact and needs no
+stored commit Id. The rest of the search only decides where to look: the files and ignore rules of
+now, a filter that stores other bytes than the work tree holds, or a dependency that git does not
+track can make it miss, never make it name a wrong base. It misses a reviewed state that the
+history does not hold (the branch edited a dependency before the Write and its commits were
+squashed), one on a side branch of a merge, and one beyond the limits. The limits keep `check`
+fast when the state is not there.
 
 ### 12.4 Replay
 

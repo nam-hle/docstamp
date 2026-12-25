@@ -70,7 +70,8 @@ identical needs no Review (Principle 4).
 | `[[Current]]` | Hash or empty | empty iff `[[State]]` is `invalid` |
 | `[[Diagnostics]]` | List of Diagnostic, §5.5 order | holds an error iff `[[State]]` is `invalid`; any Result may also hold warnings (§8.5, §8.7) |
 | `[[Changes]]` | List of Change in path order, or *unknown* | known only as defined in §12.3 |
-| `[[Base]]` | a commit Id, or none | the commit *C* of §12.3 when `[[Changes]]` is known, else none |
+| `[[ChangesUnknown]]` | `no-difference`, or none | why `[[Changes]]` is *unknown* although the review commit was found (§12.3 step 5), else none |
+| `[[Base]]` | a commit Id, or none | the commit *C* of §12.3, after its step 5, when `[[Changes]]` is known, else none |
 | `[[Edited]]` | RepoPath, or none | the *carrier* of §12.3 step 1.4 when `[[Changes]]` is known and that step found the Declaration's own list edited since *C*, else none |
 | `[[ConfigEdited]]` | RepoPath, or none | the script Configuration file when `[[Changes]]` is known and §12.3 step 1.4 found it differs from *C* and could not compare the list, else none |
 | `[[Selection]]` | List of SelectionChange in path order, or none | the files that entered or left the selection with that edit (§12.3 step 10), when `[[Edited]]` is not none and it is known, else none |

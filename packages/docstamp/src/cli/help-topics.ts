@@ -311,7 +311,8 @@ its declaration fixed, then docstamp check <file>.
 - An edit of the list that selects other files is content-changed too. The report names it (edited line) only once the update is committed; before that the block lists depends lines. With a script configuration (docstamp.config.ts) the old list is never read: the report says "edited <script> (configuration, may concern other files)" when the script differs from the review commit, and the review: line shows its diff.
 - No propagation: if C depends on B and B on code, a code change makes B stale. C becomes stale only when B's content changes.
 - Warnings (W_ codes) never change a state or an exit code.
-- The changed-file report (modified, added, deleted, renamed lines and the review: line) reads git history and is advisory; without history the block lists depends lines instead.`,
+- The changed-file report (modified, added, deleted, renamed lines and the review: line) reads git history and is advisory; without history the block lists depends lines instead.
+- After a rebase, squash or cherry-pick the commit that recorded the review may sit on top of the change. The report then compares with the newest earlier commit whose dependencies have the recorded hash. When history holds none (or the file has selected dependencies), the block lists depends lines and a "changes   unknown" line (--json: changesUnknown).`,
   },
   'exit-codes': {
     summary: 'What each exit code means.',
@@ -337,7 +338,7 @@ pluginCode and written when they apply (written: a selected dependency as it was
 Consumers must ignore members they do not know: later releases only add members. JSON is never
 paged: --limit shortens the text of check --undeclared and suggest --all only.
 
-- check: summary { ok, stale, invalid } and files, one per selected file: { file, state, reasons, dependencies, changes, diagnostics }. changes is null, or a list of { status, path, via } (whitespaceOnly and pair when they apply). dependenciesEdited and selection appear when the file's own list was edited (configurationEdited when a script configuration changed instead); fragments (a list of { path, select, status }, with written, focus and lines when they apply) appears when it has selected dependencies; selected lists { path, select } and written for a shorthand; use and origins when it uses presets (use is [] when they are only default-presets); rule and note when a rule made its declaration.
+- check: summary { ok, stale, invalid } and files, one per selected file: { file, state, reasons, dependencies, changes, diagnostics }. changes is null, or a list of { status, path, via } (whitespaceOnly and pair when they apply); changesUnknown ("no-difference") follows a null changes when the review commit was found and nothing differs from it. dependenciesEdited and selection appear when the file's own list was edited (configurationEdited when a script configuration changed instead); fragments (a list of { path, select, status }, with written, focus and lines when they apply) appears when it has selected dependencies; selected lists { path, select } and written for a shorthand; use and origins when it uses presets (use is [] when they are only default-presets); rule and note when a rule made its declaration.
 - check: a top-level next, a list of { state, command }: the command of each next: line as an argument list, every file included (stale: docstamp update ..., invalid: docstamp check ...). Run a stale one only after the review.
 - check --undeclared: a last top-level undeclared, a list of { file, path }.
 - check with coverage configured, on the whole repository: a last top-level uncovered, a list of paths ([] when none); absent when files are named.

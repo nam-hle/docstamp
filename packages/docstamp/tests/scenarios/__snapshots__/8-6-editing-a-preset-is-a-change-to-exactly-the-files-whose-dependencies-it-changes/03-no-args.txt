@@ -4,10 +4,12 @@ exit: 1
 STALE    CLAUDE.md  (content-changed)
   depends   src
   depends   !**/*.test.ts (preset tests)
+  changes   unknown: no dependency differs from the review commit (rebase, squash or cherry-pick? preset or ignore rule edited?)
 STALE    README.md  (content-changed)
   depends   src/cli
   depends   !**/*.test.ts (preset tests)
   depends   docs/SPEC.md (preset spec)
+  changes   unknown: no dependency differs from the review commit (rebase, squash or cherry-pick? preset or ignore rule edited?)
 1 ok, 2 stale, 0 invalid
 next: review each stale file against its dependencies, then run: docstamp update CLAUDE.md README.md
   run update only after the review, never --all just to pass; see docstamp help agents

@@ -180,6 +180,13 @@ function headLines(r: Result): string {
   return changes.length < GROUP_MIN ? edited : `${edited}  changed   ${counts.join(', ')}\n`;
 }
 
+// SPEC §14.3: why the changed files are not listed
+const unknownLine = (r: Result): string =>
+  r.changesUnknown === undefined
+    ? ''
+    : '  changes   unknown: no dependency differs from the review commit ' +
+      '(rebase, squash or cherry-pick? preset or ignore rule edited?)\n';
+
 // SPEC §14.3.4
 export function reviewLine(r: Result, cwdArg?: string, rootFromCwd = ''): string {
   if (r.base === undefined || !r.changes) return '';
@@ -289,7 +296,7 @@ export function checkChunks(
           const lines = withoutRepeatedRenames(changeLines(r.changes), r, renamesShownBy);
           block +=
             headLines(r) + lines.join('') + fragmentLines(r) + reviewLine(r, cwdArg, rootFromCwd);
-        } else block += dependsLines(r);
+        } else block += dependsLines(r) + unknownLine(r);
       }
       emit('stdout', block);
     }
@@ -391,10 +398,10 @@ export function reviewInputText(
           r.edited !== undefined ||
           r.configEdited !== undefined ||
           (r.fragments?.length ?? 0) > 0);
-      if (!known) return '';
+      const title = `changed since last review: ${shown(r.file)}\n`;
+      if (!known) return r.changesUnknown === undefined ? '' : title + unknownLine(r);
       const lines = withoutRepeatedRenames(changeLines(r.changes!), r, renamesShownBy);
-      const head = `changed since last review: ${shown(r.file)}\n${headLines(r)}`;
-      return head + lines.join('') + fragmentLines(r);
+      return title + headLines(r) + lines.join('') + fragmentLines(r);
     })
     .join('');
 }

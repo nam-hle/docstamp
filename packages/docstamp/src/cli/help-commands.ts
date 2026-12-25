@@ -40,7 +40,8 @@ file name.
 
 A stale block lists, when git history allows, the dependencies that changed since the last review
 and a review: line with a read-only git command that shows the change; otherwise it lists the
-file's patterns as depends lines. That report is advisory: the verdict never reads git.
+file's patterns as depends lines, with a "changes   unknown" line when the history was read and
+shows no difference (docstamp help states). That report is advisory: the verdict never reads git.
 
 When the configuration file sets coverage (docstamp help config), a check of the whole repository
 also fails (exit 1) for each file the coverage patterns select that no declaration depends on,

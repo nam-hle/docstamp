@@ -79,6 +79,8 @@ STALE    <file>  (<reason>, <reason>)
 - For any other `stale`: one `depends` line per pattern, in declaration order, with the
   `(preset <name>)` marker of §14.6 for a pattern that comes from a Preset, then one `depends` line
   per Selected Dependency (§8.7), in order of appearance: its display form, as one String of §14.2.
+  Then, if `[[ChangesUnknown]]` is `no-difference`, the *unknown line*:
+  `  changes   unknown: no dependency differs from the review commit (rebase, squash or cherry-pick? preset or ignore rule edited?)`
 
 Then one summary line:
 
@@ -301,7 +303,9 @@ note: no dependency of <file> differs from its last reviewed state
 The `changed since last review:` line is that text, a space and the file as in §14.2. It is followed
 by the *edited line*, the *configuration line*, the *selection lines*, the *summary line*, the
 *change lines* and the *fragment lines* of §14.3 and §14.3.1 for the target, as for a stale block
-and without its review line (§14.3.4); a target with nothing of these has no such block. The *same
+and without its review line (§14.3.4); a target with nothing of these has no such block, except
+that a target whose `[[ChangesUnknown]]` is not none has the `changed since last review:` line and
+the *unknown line* of §14.3. The *same
 line* of §14.3.1 applies. Then one line per target in path order: `written  <file>` if it was
 written (§13.6 step 10), else `unchanged  <file>`; then one line `removed  <file>` per removed
 entry in path order. With `--dry-run` (§13.6), `written  <file>` reads
@@ -364,6 +368,8 @@ that every string is encoded with `Quote` (§3.4). Object members appear in the 
   `"whitespaceOnly": true`, follows `via` in the entry of a Change whose `[[WhitespaceOnly]]` is
   true, and is absent otherwise. A last member, `"pair"`, is the Change's `[[Pair]]` when it is not
   none (§12.3 step 8), and is absent otherwise; both Changes of a pair stay in the List.
+- `"changesUnknown": "no-difference"` follows `"changes": null` when the Result's
+  `[[ChangesUnknown]]` is not none, and is absent otherwise. A later release may add values.
 - `"dependenciesEdited": true` follows `changes` when the Result's `[[Edited]]` is not none, and
   is absent otherwise. The summary line of §14.3 is text only: its counts follow from `changes`.
 - `"configurationEdited": true` follows `dependenciesEdited` (or `changes`) when the Result's

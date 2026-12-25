@@ -1,0 +1,12 @@
+# after the rebase
+$ docstamp
+exit: 1
+--- stdout ---
+STALE    CLAUDE.md  (content-changed)
+  added     src/other.ts
+  modified  src/util.ts
+  review: git diff -M f3b5026a0e16490f964ad2cb9ff852b2453774b7 -- src/other.ts src/util.ts
+0 ok, 1 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update CLAUDE.md
+  run update only after the review, never --all just to pass; see docstamp help agents
+--- stderr ---

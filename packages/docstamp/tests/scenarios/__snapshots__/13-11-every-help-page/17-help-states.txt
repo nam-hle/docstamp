@@ -30,4 +30,8 @@ its declaration fixed, then docstamp check <file>.
 - Warnings (W_ codes) never change a state or an exit code.
 - The changed-file report (modified, added, deleted, renamed lines and the review: line) reads git
   history and is advisory; without history the block lists depends lines instead.
+- After a rebase, squash or cherry-pick the commit that recorded the review may sit on top of the
+  change. The report then compares with the newest earlier commit whose dependencies have the
+  recorded hash. When history holds none (or the file has selected dependencies), the block lists
+  depends lines and a "changes unknown" line (--json: changesUnknown).
 --- stderr ---
