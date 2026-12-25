@@ -4,8 +4,9 @@ import { selectionChanges } from '../engine/selection.ts';
 import type { Host } from '../host/host.ts';
 import { resolveSelector } from '../config/shorthand.ts';
 import { changedSince } from '../history/changes.ts';
+import { createReviewedCache, type ReviewedCache } from '../history/reviewed.ts';
 import { checkChunks, nextCommands } from '../report/text.ts';
-import { determineRoot, resolveCwd } from '../universe/walk.ts';
+import { admits, determineRoot, resolveCwd } from '../universe/walk.ts';
 import type { Args } from './args.ts';
 import { emit, hasError, type Output } from './emit.ts';
 import { evaluateAll, type Evaluated } from './evaluate.ts';
@@ -14,13 +15,24 @@ import { rootFromCwd, selectResults } from './paths.ts';
 import { uncoveredPaths } from './coverage.ts';
 import { undeclaredPaths } from './undeclared.ts';
 
+// SPEC §12.3: what the reports of one run share
+export interface ReportMemo {
+  readonly whitespace: Map<string, boolean>;
+  readonly reviewed: ReviewedCache;
+}
+
+export const createReportMemo = (): ReportMemo => ({
+  whitespace: new Map(),
+  reviewed: createReviewedCache(),
+});
+
 // SPEC §12.3
 export function withChanges(
   host: Host,
   root: string,
   result: Result,
   evaluated: Evaluated,
-  whitespace: Map<string, boolean>,
+  memo: ReportMemo,
 ): Result {
   const declaration = evaluated.declarations.find((b) => b.file === result.file);
   const inline = declaration?.inline;
@@ -36,15 +48,21 @@ export function withChanges(
     result,
     entry,
     inline !== undefined,
-    whitespace,
+    memo.whitespace,
     probe,
     (shorthand) => {
       const resolved = resolveSelector(evaluated.plugins, result.file, shorthand);
       return 'select' in resolved ? resolved.select : null;
     },
     evaluated.script,
+    {
+      admits: admits(evaluated.universe),
+      isStamped: (path) => evaluated.universe.marked?.has(path) ?? false,
+      cache: memo.reviewed,
+    },
   );
   if (report === null) return { ...result, changes: null };
+  if ('unknown' in report) return { ...result, changes: null, changesUnknown: report.unknown };
   const { universe, presets, defaultPresets } = evaluated;
   const { ownThen } = report;
   const selection =
@@ -113,8 +131,8 @@ export function runCheck(
       (undeclared?.length ?? 0) > 0 ||
       (uncovered?.length ?? 0) > 0;
     const exitCode = refused ? 2 : stale ? 1 : 0;
-    const whitespace = new Map<string, boolean>();
-    const reported = selected.map((r) => withChanges(host, root, r, evaluated, whitespace));
+    const memo = createReportMemo();
+    const reported = selected.map((r) => withChanges(host, root, r, evaluated, memo));
     const fromCwd = rootFromCwd(cwd, root, host.windows);
     const chunks = checkChunks(reported, global, {
       cwd: args.cwd,

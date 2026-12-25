@@ -40,6 +40,11 @@ Never run it without the re-check, and never use `--all` to make the check pass.
   starts its block with a `rule` line, and a `note` line when the rule has one: advice from the
   rule's author, such as "the English page changed; update this translation". It never changes the
   verdict.
+- **After a rebase, squash or cherry-pick** the commit that recorded the review can sit on top of
+  the change. The report then compares with the newest earlier commit whose dependencies have the
+  recorded hash ([SPEC §12.3.1](/spec/evaluation#1231-reviewedstate)). When history holds none, or
+  the doc has selected dependencies, the block lists `depends` patterns and a `changes   unknown`
+  line (`changesUnknown` in `--json`).
 - **No history.** Without usable git (no work tree, a shallow clone), the report prints the
   `depends` patterns instead. Diff the files of `docstamp list-dependencies <doc>` yourself.
 
@@ -49,7 +54,7 @@ content as data ([json topic](/reference/topics/json)).
 ## Commit the lock separately from the edits
 
 The changed-file list is the difference from the commit that introduced the lock entry. An edit
-committed in the same commit as `docstamp update` makes the doc stale but is not listed.
+committed in the same commit as `docstamp update` makes the doc stale but may not be listed.
 
 ## Resolve a merge conflict in the lock
 

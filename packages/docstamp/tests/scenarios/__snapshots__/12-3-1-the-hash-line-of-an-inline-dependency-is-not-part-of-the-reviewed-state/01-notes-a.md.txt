@@ -1,0 +1,10 @@
+$ docstamp notes/a.md
+exit: 1
+--- stdout ---
+STALE    notes/a.md  (content-changed)
+  modified  notes/b.md
+  review: git diff -M f947158bf15ea9ae71b7900dfcb2106c3c92aae6 -- notes/b.md
+0 ok, 1 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update notes/a.md
+  run update only after the review, never --all just to pass; see docstamp help agents
+--- stderr ---

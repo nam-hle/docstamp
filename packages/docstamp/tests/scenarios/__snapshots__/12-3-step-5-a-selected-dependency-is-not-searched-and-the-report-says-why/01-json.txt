@@ -1,0 +1,47 @@
+$ docstamp --json
+exit: 1
+--- stdout ---
+{
+  "version": 2,
+  "mode": "check",
+  "exitCode": 1,
+  "summary": {
+    "ok": 0,
+    "stale": 1,
+    "invalid": 0
+  },
+  "files": [
+    {
+      "file": "docs/guide.md",
+      "state": "stale",
+      "reasons": [
+        "content-changed"
+      ],
+      "dependencies": [
+        "src/**"
+      ],
+      "selected": [
+        {
+          "path": "data.json",
+          "select": "a",
+          "written": "data.json:a"
+        }
+      ],
+      "changes": null,
+      "changesUnknown": "no-difference",
+      "diagnostics": []
+    }
+  ],
+  "diagnostics": [],
+  "next": [
+    {
+      "state": "stale",
+      "command": [
+        "docstamp",
+        "update",
+        "docs/guide.md"
+      ]
+    }
+  ]
+}
+--- stderr ---

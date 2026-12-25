@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { parseLog, parseNameList, parseNameStatus, parseTree } from './git-output.ts';
+import {
+  parseBatch,
+  parseChain,
+  parseEntries,
+  parseLog,
+  parseNameList,
+  parseNameStatus,
+  parseTree,
+} from './git-output.ts';
 import type { Git, LogWindow } from './git.ts';
 import type { Clock } from './host.ts';
 
@@ -21,15 +29,16 @@ const windowArgs = (window: LogWindow): string[] =>
 
 // SPEC §12.3 steps 1 to 10, §12.4, §12.7: git run in `root`, read-only, with no shell
 export function nodeGit(root: string): Git {
-  const run = (args: readonly string[], input?: string): string =>
+  const exec = (args: readonly string[], input?: string): Buffer =>
     execFileSync('git', [...PINNED, ...args], {
       cwd: root,
       env: gitEnv(),
-      encoding: 'utf8',
       stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'ignore'],
       maxBuffer: 256 * 1024 * 1024,
       ...(input === undefined ? {} : { input }),
     });
+  const run = (args: readonly string[], input?: string): string =>
+    exec(args, input).toString('utf8');
   // git reads --stdin-paths from the top level of the work tree, not from Root
   const prefix = (): string => run(['rev-parse', '--show-prefix']).replace(/\r?\n$/u, '');
 
@@ -60,6 +69,27 @@ export function nodeGit(root: string): Git {
     objectAt: (rev, path) =>
       parseTree(run([...LITERAL, 'ls-tree', '-z', rev, '--', path])).get(path) ?? null,
     objectsAt: (rev) => parseTree(run(['ls-tree', '-r', '-z', rev])),
+    entriesAt: (rev) => parseEntries(run(['ls-tree', '-r', '-z', rev])),
+    firstParentChain: (rev, limit) =>
+      parseChain(
+        run([
+          'log',
+          '--first-parent',
+          '--diff-merges=first-parent',
+          '--root',
+          '--no-renames',
+          '--no-show-signature',
+          '--relative',
+          '--raw',
+          '--no-abbrev',
+          '-z',
+          `--max-count=${limit}`,
+          '--format=%x01%H%x00%P',
+          rev,
+        ]),
+      ),
+    blobs: (objects) =>
+      parseBatch(exec(['cat-file', '--batch'], objects.map((object) => `${object}\n`).join(''))),
     hashWorkFiles: (paths) => {
       if (paths.length === 0) return [];
       const lead = prefix();

@@ -12,12 +12,13 @@ shortens the text of check --undeclared and suggest --all only.
 
 - check: summary { ok, stale, invalid } and files, one per selected file: { file, state, reasons,
   dependencies, changes, diagnostics }. changes is null, or a list of { status, path, via }
-  (whitespaceOnly and pair when they apply). dependenciesEdited and selection appear when the file's
-  own list was edited (configurationEdited when a script configuration changed instead); fragments
-  (a list of { path, select, status }, with written, focus and lines when they apply) appears when
-  it has selected dependencies; selected lists { path, select } and written for a shorthand; use and
-  origins when it uses presets (use is [] when they are only default-presets); rule and note when a
-  rule made its declaration.
+  (whitespaceOnly and pair when they apply); changesUnknown ("no-difference") follows a null changes
+  when the review commit was found and nothing differs from it. dependenciesEdited and selection
+  appear when the file's own list was edited (configurationEdited when a script configuration
+  changed instead); fragments (a list of { path, select, status }, with written, focus and lines
+  when they apply) appears when it has selected dependencies; selected lists { path, select } and
+  written for a shorthand; use and origins when it uses presets (use is [] when they are only
+  default-presets); rule and note when a rule made its declaration.
 - check: a top-level next, a list of { state, command }: the command of each next: line as an
   argument list, every file included (stale: docstamp update ..., invalid: docstamp check ...). Run
   a stale one only after the review.

@@ -143,6 +143,9 @@ export function jsonText(doc: JsonDoc): string {
             )
           : null,
       ],
+      ...(r.changesUnknown === undefined
+        ? []
+        : [['changesUnknown', r.changesUnknown] as [string, Json]]),
       ...(r.edited === undefined ? [] : [['dependenciesEdited', true] as [string, Json]]),
       ...(r.configEdited === undefined ? [] : [['configurationEdited', true] as [string, Json]]),
       ...(r.selection === undefined

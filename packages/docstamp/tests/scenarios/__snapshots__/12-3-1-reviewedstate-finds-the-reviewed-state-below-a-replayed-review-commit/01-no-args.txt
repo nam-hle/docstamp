@@ -1,0 +1,10 @@
+$ docstamp
+exit: 1
+--- stdout ---
+STALE    docs/guide.md  (content-changed)
+  modified  src/limit.ts
+  review: git diff -M d73813aa72be238b3eb124ccc521f4857e6a98c2 -- src/limit.ts
+0 ok, 1 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update docs/guide.md
+  run update only after the review, never --all just to pass; see docstamp help agents
+--- stderr ---

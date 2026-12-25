@@ -1,8 +1,16 @@
 import { canonicalJson } from '../core/canonical.ts';
 import { comparePaths } from '../core/order.ts';
-import type { Change, FragmentChange, Json, Result, Shorthand } from '../core/types.ts';
+import type {
+  ChangesUnknown,
+  Change,
+  FragmentChange,
+  Json,
+  Result,
+  Shorthand,
+} from '../core/types.ts';
 import type { Git, RawChange } from '../host/git.ts';
 import { fragmentChanges, type FragmentProbe } from './fragments.ts';
+import { reviewedState, type ReviewedSearch } from './reviewed.ts';
 import { parseShorthand } from '../config/shorthand.ts';
 import { readKey } from '../core/part.ts';
 import { splitDependency } from '../pattern/split.ts';
@@ -235,6 +243,11 @@ export interface ChangedReport {
   readonly fragments?: readonly FragmentChange[];
 }
 
+// SPEC §12.3 step 5: the review commit was found, and nothing differs from it
+export interface UnknownReport {
+  readonly unknown: ChangesUnknown;
+}
+
 // SPEC §12.3; `entry` is the LockEntry, or the recorded Hash of an inline file; `whitespace`
 // remembers the answers of step 7 across the Results of one run
 export function changedSince(
@@ -246,10 +259,11 @@ export function changedSince(
   probe?: FragmentProbe,
   resolve?: ShorthandResolver,
   script?: string,
-): ChangedReport | null {
+  search?: ReviewedSearch,
+): ChangedReport | UnknownReport | null {
   try {
     if (git.isShallow()) return null;
-    const id = reviewCommit(git, result.file, entry, inline);
+    let id = reviewCommit(git, result.file, entry, inline);
     if (id === null) return null;
     const diff = git.changesSince(id);
     if (diff === null) return null;
@@ -257,11 +271,14 @@ export function changedSince(
     const patterns = result.dependencies.map((c) => parsePattern(c));
     if (patterns.some((p) => p === null)) return null;
     const parsed = patterns as ParsedPattern[];
-    const changes = buildChanges(diff, untracked, {
+    const isDependency = (path: string) =>
+      path !== result.file && select(parsed, [path]).length === 1;
+    const keep: Keep = {
       resolved: new Set(result.resolved.filter((path) => select(parsed, [path]).length === 1)),
-      selectsDeleted: (path) => path !== result.file && select(parsed, [path]).length === 1,
+      selectsDeleted: isDependency,
       viaOf: (path) => viaOf(result.dependencies, parsed, path),
-    });
+    };
+    let changes = buildChanges(diff, untracked, keep);
     if (changes === null) return null;
     const edited = editedCarrier(git, id, result, inline, resolve);
     const fragments = probe === undefined ? undefined : fragmentChanges(git, id, probe);
@@ -273,11 +290,20 @@ export function changedSince(
         ? script
         : undefined;
     if (changes.length === 0 && edited === null && !configEdited && !fragments?.length) {
-      return null;
+      // SPEC §12.3 step 5: diff from the reviewed state instead, when history holds it
+      const earlier =
+        search === undefined || result.selected?.length
+          ? null
+          : reviewedState(git, id, entry, isDependency, search);
+      const since = earlier === null ? null : git.changesSince(earlier);
+      changes = since === null ? null : buildChanges(since, untracked, keep);
+      if (!changes?.length) return { unknown: 'no-difference' };
+      id = earlier!;
     }
+    const base = id;
     const whitespaceOnly = (path: string): boolean => {
-      const key = `${id}\0${path}`;
-      const known = whitespace.get(key) ?? git.isWhitespaceOnly(id, path);
+      const key = `${base}\0${path}`;
+      const known = whitespace.get(key) ?? git.isWhitespaceOnly(base, path);
       whitespace.set(key, known);
       return known;
     };
@@ -285,8 +311,8 @@ export function changedSince(
       c.status === 'modified' && whitespaceOnly(c.path) ? { ...c, whitespaceOnly: true } : c,
     );
     return {
-      changes: renamed(git, id, marked),
-      base: id,
+      changes: renamed(git, base, marked),
+      base,
       ...(fragments === undefined ? {} : { fragments }),
       ...(edited === null ? {} : { edited: edited.carrier, ownThen: edited.ownThen }),
       ...(configEdited === undefined ? {} : { configEdited }),

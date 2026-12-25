@@ -9,6 +9,19 @@ export interface RawChange {
   readonly path: string;
 }
 
+// SPEC §12.3.1: a regular file or link as git stores it
+export interface TreeEntry {
+  readonly mode: string;
+  readonly object: string;
+}
+
+// SPEC §12.3.1 step 3: a commit of the first-parent chain; `before` is null for an added path
+export interface ChainCommit {
+  readonly id: string;
+  readonly parent: string | null;
+  readonly changes: readonly { readonly path: string; readonly before: TreeEntry | null }[];
+}
+
 // SPEC §12.4 step 5: a commit of the window, with its id and the paths it touches
 export interface LogEntry {
   readonly id: string;
@@ -34,6 +47,13 @@ export interface Git {
   objectAt(rev: string, path: string): string | null;
   // the object name of every regular file at a revision
   objectsAt(rev: string): ReadonlyMap<string, string>;
+  // every regular file and link at a revision
+  entriesAt(rev: string): ReadonlyMap<string, TreeEntry>;
+  // the commits from a revision along first parents, newest first; null when git's output is
+  // unreadable
+  firstParentChain(rev: string, limit: number): ChainCommit[] | null;
+  // the stored bytes of each object
+  blobs(objects: readonly string[]): ReadonlyMap<string, Buffer>;
   // the object names the work tree files would have, in order
   hashWorkFiles(paths: readonly string[]): string[];
   // the work tree against a revision, staged and unstaged edits included; null when git reports a

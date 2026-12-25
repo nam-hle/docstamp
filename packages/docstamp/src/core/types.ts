@@ -136,6 +136,9 @@ export interface Change {
   readonly untracked?: boolean;
 }
 
+// SPEC §5.4: why the Changes are unknown although the review commit was found
+export type ChangesUnknown = 'no-difference';
+
 // SPEC §5.4
 export interface SelectionChange {
   readonly status: 'added' | 'removed';
@@ -173,6 +176,7 @@ export interface Result {
   readonly current: string;
   readonly diagnostics: readonly Diagnostic[];
   readonly changes?: readonly Change[] | null;
+  readonly changesUnknown?: ChangesUnknown;
   readonly base?: string;
   readonly edited?: string;
   readonly configEdited?: string;

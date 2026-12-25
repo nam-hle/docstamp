@@ -283,6 +283,10 @@ The following are not breaking:
   §14.5 is new. Every existing JSON member, the Dependency Hash, the Lockfile, the codes and the
   exit codes are unchanged. `list-dependents` also finds a Declaration through the path of a Selected
   Dependency (§13.8 step 4.2), which it already did, and its `via` names it;
+- the search for the reviewed state (§12.3 step 5, §12.3.1) and `[[ChangesUnknown]]` (§5.4): the
+  unknown line of §14.3 and the member `changesUnknown` of §14.5 are new. Both are part of the
+  advisory changed-file report: a `changes` that was `null` may now be a List, with its `review:`
+  line, or has a reason next to it. No state, reason, Hash, Lockfile or exit code changes;
 - `[[Selection]]` (§5.4, §12.3 step 10): the selection lines of §14.3 and the member `selection` of
   §14.5, part of the changed-file report; no `changes`, verdict or exit code changes;
 - `[[Fragments]]` (§5.4, §12.3 step 11): the fragment lines of §14.3 and the member `fragments` of
