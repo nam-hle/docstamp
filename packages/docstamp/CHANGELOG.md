@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.8.2](https://github.com/nam-hle/docstamp/compare/v0.8.1...v0.8.2) (2026-12-25)
+
+
+### Features
+
+* let the configuration live in a subfolder with a root key ([#202](https://github.com/nam-hle/docstamp/issues/202)) ([3322cc6](https://github.com/nam-hle/docstamp/commit/3322cc6a90a3604a610641377adf028720046426))
+
+
+### Bug Fixes
+
+* list the changed dependencies after a rebase ([#200](https://github.com/nam-hle/docstamp/issues/200)) ([c5fcc59](https://github.com/nam-hle/docstamp/commit/c5fcc596ec435d4d7afc70ff1273864adda64c46))
+
 ## [0.8.1](https://github.com/nam-hle/docstamp/compare/v0.8.0...v0.8.1) (2026-12-22)
 
 
