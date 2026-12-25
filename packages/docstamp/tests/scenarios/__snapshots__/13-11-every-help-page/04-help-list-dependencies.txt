@@ -13,7 +13,7 @@ lock and does not hash, so it works before the first update.
 Options:
   --json       Print one JSON document instead of text (docstamp help json).
   --cwd <dir>  Act as if run from <dir>: the root is searched upward from it, and file arguments are
-               resolved against it.
+               resolved against it. With a root key, name the folder of the configuration file.
   <file>...    List only these stamped files.
   -h, --help   Print this page.
 

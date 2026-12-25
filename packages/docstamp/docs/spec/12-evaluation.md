@@ -112,7 +112,9 @@ Hash *entry*; for every other Result `[[Changes]]` is *unknown*.
    nothing is written, and with `-c core.autocrlf=false` before the subcommand. If `git` is unavailable, Root is not inside a git work tree, the repository
    is shallow (`git rev-parse --is-shallow-repository` prints anything but `false`), or a command
    fails, return *unknown*.
-   1. List the commits of `git log --format=%H -S<entry> -- docstamp-lock.yaml`, newest first.
+   1. List the commits of `git log --format=%H -S<entry> -- docstamp-lock.yaml`, newest first. Here
+      and below, `docstamp-lock.yaml` and `docstamp.yaml` are the files of the Configuration directory,
+      named by their RepoPaths (§6), which is also what `[[Edited]]` holds.
    2. For each, parse `docstamp-lock.yaml` as of that commit and as of its first parent by §11.1
       steps 3 to 5. The file is *none* for a root commit, when it is absent there, or when it does
       not parse (for example a version 1, 2 or 3 file); that is never an error.
@@ -285,7 +287,8 @@ first parents, at which the patterns of `result.[[Dependencies]]` select files w
 Hash is *entry*. Every command runs as §12.3 step 1 does.
 
 1. A path is *considered* iff `Select(result.[[Dependencies]], « path »)` selects it, it is not
-   `result.[[File]]`, it is not the Lockfile or a Configuration file of §9 at the top of Root, and
+   `result.[[File]]`, it is not the RepoPath (§6) of the Lockfile or of a Configuration file of §9 in
+   the Configuration directory, which §7.2 step 3 leaves out of the Universe, and
    neither it nor a directory above it is an entry that the walk of §7.2 skips now.
 2. Let *state* be the considered entries of `git ls-tree -r -z <C>` with mode `100644`, `100755`
    or `120000`, each with its object name.

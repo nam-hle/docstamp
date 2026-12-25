@@ -1,6 +1,6 @@
-import { readConfig } from '../config/read-config.ts';
+import { AT_ROOT, readConfig, type Place } from '../config/read-config.ts';
 import { resolveSelector, resolveShorthands } from '../config/shorthand.ts';
-import { Raised, diag } from '../core/diagnostics.ts';
+import { Raised, diag, withRootHint } from '../core/diagnostics.ts';
 import { comparePaths } from '../core/order.ts';
 import type { CoverageEntry, Declaration, Diagnostic } from '../core/types.ts';
 import type { Host } from '../host/host.ts';
@@ -37,12 +37,15 @@ export interface Workspace {
   coverage: readonly CoverageEntry[];
   plugins: readonly DocstampPlugin[];
   script?: string;
+  // SPEC §6: '' unless the Configuration file has "root"
+  configDir: string;
 }
 
 // SPEC §12.2 steps 1 to 5: configured and inline Declarations over one Universe
-export function loadWorkspace(host: Host, root: string): Workspace {
-  const { config, attached, present, plugins, script } = readConfig(host, root);
-  const universe = computeUniverse(host, root, config);
+export function loadWorkspace(host: Host, root: string, place: Place = AT_ROOT): Workspace {
+  const { configDir } = place;
+  const { config, attached, present, plugins, script } = readConfig(host, root, place);
+  const universe = computeUniverse(host, root, config, configDir);
   const inline = readInline(host, root, universe, config.include, config.defaultPresets.length > 0);
   universe.marked = inline.marked;
   if (!present && inline.marked.size === 0) throw new Raised([diag('E_CONFIG_MISSING')]);
@@ -91,6 +94,7 @@ export function loadWorkspace(host: Host, root: string): Workspace {
     undeclaredIgnore: config.undeclaredIgnore,
     coverage: config.coverage,
     plugins,
+    configDir,
     ...(script === undefined ? {} : { script }),
     declarations: resolved,
     warnings: made.warnings,
@@ -98,7 +102,10 @@ export function loadWorkspace(host: Host, root: string): Workspace {
       ...attached,
       ...unknownPresets,
       ...unresolved,
-      ...inline.attached.filter((d) => !duplicates.has(d.file)),
+      // SPEC §15: a Configuration file without "root" leaves `configDir` empty
+      ...inline.attached
+        .filter((d) => !duplicates.has(d.file))
+        .map((d) => (present && configDir === '' ? withRootHint(d) : d)),
       ...[...new Set([...duplicates, ...madeTwice])].map((file) =>
         diag('E_DUPLICATE_DECLARATION', { file }),
       ),

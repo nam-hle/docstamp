@@ -3,9 +3,10 @@ exit: 0
 --- stdout ---
 docstamp help config: The configuration file: docstamp.yaml or docstamp.config.ts, and every key.
 
-The configuration file sits at the root. It is one of docstamp.yaml, docstamp.config.ts,
-docstamp.config.mts, docstamp.config.js and docstamp.config.mjs; two of them are E_CONFIG_AMBIGUOUS.
-Without one, only inline declarations exist (docstamp help inline).
+The configuration file sits at the root, or in a folder below it (root, below). It is one of
+docstamp.yaml, docstamp.config.ts, docstamp.config.mts, docstamp.config.js and docstamp.config.mjs;
+two of them are E_CONFIG_AMBIGUOUS. Without one, only inline declarations exist (docstamp help
+inline).
 
     # yaml-language-server: $schema=https://unpkg.com/docstamp/schema.json
     version: 2
@@ -32,6 +33,8 @@ Without one, only inline declarations exist (docstamp help inline).
 
 - version: required, exactly 2. A file without it is E_CONFIG_VERSION: add version: 2 (or, for a
   version 1 file, migrate its keys).
+- root: optional. Only ".." segments ("..", "../.."): the root is that directory above the
+  configuration file (see below).
 - files: required, even when empty (E_CONFIG otherwise). Maps each file, by its path from the root,
   to dependencies (a non-empty list of patterns, docstamp help patterns) and optionally use (preset
   names, docstamp help presets). Write files: {} when every file is inline.
@@ -79,7 +82,22 @@ inline-only repository needs a docstamp.config.ts to use one; in YAML plugins is
     export default defineConfig({ version: 2, plugins: [markdown], files: {} });
 
 The root is the nearest directory upward from the current one (or from --cwd) with a configuration
-file, else the nearest with .git. docstamp update writes docstamp-lock.yaml next to it; commit it.
-After a merge conflict in the lock, take either side, run docstamp, review what is stale and update
-again.
+file, or the directory that file's root key names; else the nearest with .git. docstamp update
+writes docstamp-lock.yaml next to the configuration file; commit it. After a merge conflict in the
+lock, take either side, run docstamp, review what is stale and update again.
+
+To keep the configuration and the lock in docs/ while a doc depends on ../src, write
+docs/docstamp.yaml:
+
+    version: 2
+    root: ..
+    files:
+      docs/guide.md:
+        dependencies: [src]
+
+Every file key, pattern, ignore rule and reported path is then relative to the root, the parent of
+docs/; only the configuration file and docstamp-lock.yaml stay in docs/. The search goes upward
+only, so from the root run docstamp --cwd docs: without it that configuration is not found, and only
+inline declarations, if any, are checked. A root that has a configuration file of its own is
+E_CONFIG_AMBIGUOUS.
 --- stderr ---

@@ -32,13 +32,14 @@ Symbolic links are never followed: a link is an entry of kind *link*, whatever i
          repository); otherwise call `WalkDirectory(e, q)`.
       6. If *e* is a *file* or *link*, add *q* to the Universe.
    4. Remove the rules scoped to *p* from *rules* before returning.
-3. Remove from the Universe the entries of Root named by a Configuration file name of §9.1, and
-   the entry `docstamp-lock.yaml` of Root.
+3. Remove from the Universe the entries of the Configuration directory (§6) named by a
+   Configuration file name of §9.1, and its entry `docstamp-lock.yaml`.
 4. Apply §7.4 and §7.5, collecting their Diagnostics.
 5. If *errors* is not empty, raise it. Otherwise return the Universe in path order.
 
-NOTE: Step 3 means a Write can never make any file stale. It removes only those entries of Root
-itself. A file of the same name below Root, such as `sub/docstamp.yaml` or
+NOTE: Step 3 means a Write can never make any file stale. It removes only those entries of the
+Configuration directory, which is the Root unless the Configuration file says otherwise (§6). A file
+of the same name elsewhere, such as `sub/docstamp.yaml` or
 `sub/docstamp-lock.yaml`, is an ordinary file: it is in the Universe, may be a dependency, and
 is hashed like any other.
 

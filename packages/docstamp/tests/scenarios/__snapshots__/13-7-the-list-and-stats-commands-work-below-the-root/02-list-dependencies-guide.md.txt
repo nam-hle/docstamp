@@ -1,0 +1,8 @@
+$ docstamp list-dependencies guide.md
+cwd: docs
+exit: 0
+--- stdout ---
+docs/guide.md
+  depends   src
+  resolved  src/limit.ts
+--- stderr ---

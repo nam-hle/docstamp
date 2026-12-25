@@ -1,0 +1,6 @@
+$ docstamp update guide.md
+cwd: docs
+exit: 0
+--- stdout ---
+written  docs/guide.md
+--- stderr ---

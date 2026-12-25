@@ -27,7 +27,8 @@ Additional rules:
   point is greater than its second is invalid. `[!]` is invalid.
 - A Pattern is *invalid* if it does not match the grammar, is empty after the Negation, starts
   with `/` after the Negation, ends with `/`, has a segment whose text, with Escapes resolved, is
-  exactly `.` or `..` (so `\.` is invalid), or is not in NFC.
+  exactly `.` or `..` (so `\.` is invalid), or is not in NFC. A pattern cannot climb out of the Root;
+  the key `root` of the Configuration file moves the Root up instead (§6).
 
 NOTE: `\` is the escape character, so a Windows path such as `src\cli` is the literal `srccli`.
 Patterns always use `/`.
@@ -214,7 +215,7 @@ A Declaration with a `use` key does not get them: its `use` replaces them, so a 
 other Presets and a default one names both, and `use: []` uses none (§9.3 step 8.3, §9.6.2 step 6).
 A name of `config.[[DefaultPresets]]` is checked once, when the Configuration file is read (§9.3
 step 6), so this clause never raises for it. The default Presets are those of the Configuration
-file at Root, for configured and inline Declarations alike: an inline file in a Root whose
+file (§6), for configured and inline Declarations alike: an inline file in a Root whose
 Configuration file has `default-presets` gets them unless its block has a `use` key, and a Root
 with no Configuration file has none. The warnings of §8.5 treat them as any Preset: an exclusion of a default Preset that
 matches nothing is silent, `W_SHADOWED_EXCLUSION` names the default Preset as the origin of a

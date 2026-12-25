@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
+import { nodeHost } from '../../src/host/node-fs.ts';
+import { cleanupTrees, makeTree } from '../helpers/fixture.ts';
 import { memoryHost, type Entry, type MemoryOptions } from '../helpers/memory-fs.ts';
 import {
   computeUniverse,
@@ -10,6 +12,10 @@ import {
 import { CONFIG_NAMES } from '../../src/config/value.ts';
 import { Raised } from '../../src/core/diagnostics.ts';
 import type { Config } from '../../src/core/types.ts';
+
+const VALID = 'version: 2\nfiles: {}\n';
+
+afterEach(cleanupTrees);
 
 const config = (over: Partial<Config> = {}): Config => ({
   ignore: [],
@@ -40,32 +46,108 @@ const codes = (fn: () => unknown) => {
 
 describe('§6 determineRoot', () => {
   it('finds nearest docstamp.yaml upward', () => {
-    const { host, root } = tree({ 'docstamp.yaml': '', 'a/b/x': '' });
-    expect(determineRoot(host, join(root, 'a/b'))).toBe(root);
+    const { host, root } = tree({ 'docstamp.yaml': VALID, 'a/b/x': '' });
+    expect(determineRoot(host, join(root, 'a/b')).root).toBe(root);
   });
   it('no docstamp.yaml raises E_CONFIG_MISSING', () => {
     const { host, root } = tree({ 'a/x': '' });
     expect(codes(() => determineRoot(host, join(root, 'a')))).toEqual(['E_CONFIG_MISSING']);
   });
   it.each(CONFIG_NAMES)('finds %s upward', (name) => {
-    const { host, root } = tree({ [name]: '', 'a/b/x': '' });
-    expect(determineRoot(host, join(root, 'a/b'))).toBe(root);
+    const value = name === 'docstamp.yaml' ? VALID : 'export default { version: 2, files: {} };';
+    const root = makeTree({ [name]: value, 'a/b/x': '' });
+    expect(determineRoot(nodeHost, join(root, 'a/b')).root).toBe(root);
   });
-  it('a directory named docstamp.yaml still counts as an entry', () => {
-    const { host, root } = tree({ 'docstamp.yaml/x': '' });
-    expect(determineRoot(host, root)).toBe(root);
+  it('a directory named docstamp.yaml still counts as an entry, so .git is not used', () => {
+    const { host, root } = tree({ 'a/docstamp.yaml/x': '', '.git/HEAD': '' });
+    expect(codes(() => determineRoot(host, join(root, 'a')))).toEqual(['E_CONFIG_MISSING']);
   });
   it('without a configuration file the nearest .git directory is the root', () => {
     const { host, root } = tree({ '.git/HEAD': '', 'a/b/x': '', 'a/.git/HEAD': '' });
-    expect(determineRoot(host, join(root, 'a/b'))).toBe(join(root, 'a'));
+    expect(determineRoot(host, join(root, 'a/b')).root).toBe(join(root, 'a'));
   });
   it('a .git file, as in a linked work tree, counts', () => {
     const { host, root } = tree({ '.git': 'gitdir: elsewhere\n', 'a/b/x': '' });
-    expect(determineRoot(host, join(root, 'a/b'))).toBe(root);
+    expect(determineRoot(host, join(root, 'a/b')).root).toBe(root);
   });
   it('a configuration file further up wins over a nearer .git', () => {
-    const { host, root } = tree({ 'docstamp.yaml': '', 'a/.git/HEAD': '', 'a/b/x': '' });
-    expect(determineRoot(host, join(root, 'a/b'))).toBe(root);
+    const { host, root } = tree({ 'docstamp.yaml': VALID, 'a/.git/HEAD': '', 'a/b/x': '' });
+    expect(determineRoot(host, join(root, 'a/b')).root).toBe(root);
+  });
+});
+
+describe('§6 determineRoot with "root"', () => {
+  const at = (value: string) => `version: 2\nroot: ${value}\nfiles: {}\n`;
+  const raised = (fn: () => unknown) => {
+    try {
+      fn();
+    } catch (e) {
+      if (e instanceof Raised) return e.diagnostics;
+    }
+    return [];
+  };
+
+  it('is the ancestor "root" names, and the Configuration directory stays below it', () => {
+    const { host, root } = tree({ 'docs/docstamp.yaml': at('..'), 'docs/a/x': '' });
+    expect(determineRoot(host, join(root, 'docs/a'))).toMatchObject({ root, configDir: 'docs' });
+  });
+  it('climbs one directory per ".." segment', () => {
+    const { host, root } = tree({ 'p/docs/docstamp.yaml': at('../..') });
+    expect(determineRoot(host, join(root, 'p/docs'))).toMatchObject({
+      root,
+      configDir: 'p/docs',
+    });
+  });
+  it('names the Configuration directory as its parent lists it', () => {
+    const { host, root } = tree({ 'docs/docstamp.yaml': at('..') });
+    // a case-insensitive file system: the directory opens under another case
+    const fold = (path: string) => path.replace('DOCS', 'docs');
+    const fs = Object.assign(Object.create(host.fs) as typeof host.fs, {
+      kind: (path: string) => host.fs.kind(fold(path)),
+      readDir: (path: string) => host.fs.readDir(fold(path)),
+      readFile: (path: string) => host.fs.readFile(fold(path)),
+    });
+    expect(determineRoot({ ...host, fs }, join(root, 'DOCS')).configDir).toBe('docs');
+  });
+  it('is not found from the Root, above the Configuration directory', () => {
+    const { host, root } = tree({ 'docs/docstamp.yaml': at('..'), '.git/HEAD': '' });
+    expect(determineRoot(host, root)).toEqual({ root, configDir: '' });
+  });
+  it.each(['.', '""', '/tmp', 'src', '../src', '../', './..', '..\\..', '[..]', '2', 'null'])(
+    'refuses "root: %s" with E_CONFIG',
+    (value) => {
+      const { host, root } = tree({ 'docs/docstamp.yaml': at(value) });
+      expect(raised(() => determineRoot(host, join(root, 'docs')))).toMatchObject([
+        { code: 'E_CONFIG', subject: 'root', message: expect.stringContaining('".." segments') },
+      ]);
+    },
+  );
+  it('refuses a "root" above the top of the file system', () => {
+    const { host, root } = tree({ 'docstamp.yaml': at(Array(40).fill('..').join('/')) });
+    expect(raised(() => determineRoot(host, root))).toMatchObject([
+      { code: 'E_CONFIG', subject: 'root', message: expect.stringContaining('above the top') },
+    ]);
+  });
+  it('refuses a Root with a Configuration file of its own', () => {
+    const { host, root } = tree({
+      'docstamp.config.ts': '',
+      'docs/docstamp.yaml': at('..'),
+    });
+    expect(raised(() => determineRoot(host, join(root, 'docs')))).toMatchObject([
+      { code: 'E_CONFIG_AMBIGUOUS', subject: 'docstamp.config.ts, docs/docstamp.yaml' },
+    ]);
+  });
+  it('excludes the Configuration file and the Lockfile of the Configuration directory', () => {
+    const { host, root } = tree({
+      'docs/docstamp.yaml': '',
+      'docs/docstamp-lock.yaml': '',
+      'docs/guide.md': '',
+      'docstamp-lock.yaml': '',
+    });
+    expect(computeUniverse(host, root, config(), 'docs').paths).toEqual([
+      'docs/guide.md',
+      'docstamp-lock.yaml',
+    ]);
   });
 });
 
@@ -89,8 +171,8 @@ describe('§13.4 resolveCwd', () => {
     expect(codes(() => resolveCwd(host, root, 'a/x'))).toEqual(['E_CWD']);
   });
   it('does not search: the Root of --cwd is still found by §6', () => {
-    const { host, root } = tree({ 'docstamp.yaml': '', 'a/b/x': '' });
-    expect(determineRoot(host, resolveCwd(host, root, 'a/b'))).toBe(root);
+    const { host, root } = tree({ 'docstamp.yaml': VALID, 'a/b/x': '' });
+    expect(determineRoot(host, resolveCwd(host, root, 'a/b')).root).toBe(root);
   });
 });
 

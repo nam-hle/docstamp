@@ -17,6 +17,7 @@ describe('§9.3 schema.json', () => {
     expect(schema.additionalProperties).toBe(false);
     expect(Object.keys(schema.properties)).toEqual([
       'version',
+      'root',
       'gitignore',
       'ignore',
       'include',

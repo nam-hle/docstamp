@@ -302,6 +302,13 @@ describe('action comment renderer: commands under a working directory', () => {
     expect(body).toContain('`docstamp update CLAUDE.md --cwd docs/site`');
   });
 
+  it('names a file from a working directory below the Root, as the next commands do', () => {
+    const next = [{ state: 'stale', command: ['docstamp', 'update', '../CLAUDE.md'] }];
+    const body = renderComment({ ...failing, next }, 'docs');
+    expect(body).toContain('#### `CLAUDE.md` (stale)');
+    expect(body).toContain('`docstamp update ../CLAUDE.md --cwd docs`');
+  });
+
   it('keeps the plain command for the repository root', () => {
     for (const root of ['.', './', '']) {
       expect(renderComment(failing, root)).toContain('`docstamp update CLAUDE.md`');

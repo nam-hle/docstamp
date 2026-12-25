@@ -1,0 +1,11 @@
+$ docstamp --cwd docs
+exit: 2
+--- stdout ---
+INVALID  guide.md
+INVALID  notes.md
+0 ok, 0 stale, 2 invalid
+next: fix the configuration or docstamp block of each invalid file, then run: docstamp check guide.md notes.md --cwd docs
+--- stderr ---
+error: E_PATTERN: guide.md: ../src/limit.ts: A pattern cannot contain a "." or ".." segment; patterns are relative to the root. To depend on a file above the directory of the configuration file, set its "root" key (docstamp help config).
+error: E_PATTERN: guide.md: ./x: A pattern cannot contain a "." or ".." segment; patterns are relative to the root.
+error: E_PATTERN: notes.md: ../src: A pattern cannot contain a "." or ".." segment; patterns are relative to the root. To depend on a file above the directory of the configuration file, set its "root" key (docstamp help config).

@@ -2,7 +2,7 @@
 
 ### 9.1 Carriers
 
-The Configuration file is a file at Root named, in this order of discovery, one of:
+The Configuration file is a file in the Configuration directory (§6) named, in this order of discovery, one of:
 
 | Name | Carrier |
 |---|---|
@@ -10,7 +10,8 @@ The Configuration file is a file at Root named, in this order of discovery, one 
 | `docstamp.config.ts`, `docstamp.config.mts` | script (§9.5), TypeScript |
 | `docstamp.config.js`, `docstamp.config.mjs` | script (§9.5), JavaScript |
 
-Exactly one of these names MAY be an entry of Root (§9.3). A Root with none of them uses the
+Exactly one of these names MAY be an entry of the Configuration directory (§9.3), and then none of
+them is an entry of the Root unless the two are the same directory (§6). A Root with none of them uses the
 defaults of §5.2 and declares its files inline only (§9.6). The Carrier is only a format: every
 Carrier yields the same normalized value, and the rules of §9.3 apply to that value alone. The
 Lockfile is always YAML.
@@ -66,11 +67,12 @@ version 2.
 
 ### 9.3 Reading
 
-`ReadConfig(root)` returns a Config, a List of attached Diagnostics and a Boolean *present*, or
+`ReadConfig(home)`, *home* the Configuration directory (§6), which §12 and §13 write
+`ReadConfig(root)`, returns a Config, a List of attached Diagnostics and a Boolean *present*, or
 raises:
 
 1. Let *fatal* be an empty List. Let *attached* be an empty List.
-2. Let *names* be the names of §9.1 that are entries of Root, of any kind, in the order of §9.1.
+2. Let *names* be the names of §9.1 that are entries of *home*, of any kind, in the order of §9.1.
    1. If *names* has more than one element, raise « `E_CONFIG_AMBIGUOUS` », `[[Subject]]` the
       elements of *names* joined with `, `.
    2. If *names* is empty, return the Config of the defaults of §5.2, « » and *present* false.
@@ -81,7 +83,7 @@ raises:
    whose message names the migration from version 1 when *value* has the key `version` or
    `dependents`, and otherwise (a first configuration file) says to add `version: 2`.
 5. If step 3 returned a `plugins` member (§9.5) that is not a valid List of Plugins, collect its
-   `E_PLUGIN` into *fatal*. Then, for each key of *value* other than `version`, `gitignore`,
+   `E_PLUGIN` into *fatal*. Then, for each key of *value* other than `version`, `root` (read by §6), `gitignore`,
    `ignore`, `include`, `presets`, `default-presets`, `undeclared`, `coverage`, `rules` and `files`, collect
    `E_UNKNOWN_KEY` into *fatal*, `[[Subject]]` the key.
 6. If `gitignore` is present and not a Boolean, or `ignore` is present and not a List of
@@ -140,6 +142,9 @@ raises:
     `[[DefaultPresets]]` from `default-presets`, `[[UndeclaredIgnore]]` from `undeclared.ignore`,
     `[[Coverage]]` from `coverage`, `[[Rules]]` from `rules`, and the Declarations in path order, *attached* and
     *present* true.
+
+NOTE: `root` is read by `ReadRoot` (§6) alone and is no part of the Config value. It is a key of the
+Configuration file only: in an inline block it is `E_UNKNOWN_KEY` (§9.6.2).
 
 NOTE: An empty `use` means "none of the default Presets" (§8.6), so it is accepted only where there
 are default Presets; without `default-presets` it says nothing and stays `E_CONFIG`, as it was

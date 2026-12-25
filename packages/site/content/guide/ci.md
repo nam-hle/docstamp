@@ -39,7 +39,7 @@ jobs:
 | --- | --- | --- |
 | `version` | required | npm version of `docstamp` to run, or a path to a packed tarball. The action installs it into a temporary directory, so your project needs no `docstamp` dependency. |
 | `comment` | `true` | Post the pull request comment. |
-| `working-directory` | `.` | Passed to `docstamp` as `--cwd`; the commands in the comment then carry it (`docstamp update CLAUDE.md --cwd docs`). |
+| `working-directory` | `.` | Passed to `docstamp` as `--cwd`; the commands in the comment then carry it (`docstamp update CLAUDE.md --cwd docs`). Set it to the folder of a configuration file that has a [`root`](/reference/topics/config) key. |
 | `github-token` | `github.token` | Needs `pull-requests: write` for the comment. |
 
 The comment lists each stale file with its changed dependencies and the resolving command:

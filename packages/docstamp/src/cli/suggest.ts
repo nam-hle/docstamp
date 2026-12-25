@@ -77,15 +77,16 @@ function suggestAll(
   processCwd: string,
 ): SuggestEntry[] {
   const cwd = resolveCwd(host, processCwd, args.cwd);
-  const root = determineRoot(host, cwd);
-  const { config, plugins } = readConfig(host, root);
-  const universe = computeUniverse(host, root, config);
+  const located = determineRoot(host, cwd);
+  const { root, configDir } = located;
+  const { config, plugins } = readConfig(host, root, located);
+  const universe = computeUniverse(host, root, config, configDir);
   const problems: Diagnostic[] = [];
   const texts = new Map<string, string>();
   const absolute = (path: string) => join(root, universe.onDisk.get(path) ?? path);
   // SPEC §13.10 step 2: with --all the paths are the declared files, and unreadable ones are skipped
   const requested = args.all
-    ? loadWorkspace(host, root).declarations.map((d) => d.file)
+    ? loadWorkspace(host, root, located).declarations.map((d) => d.file)
     : args.paths;
   for (const arg of requested) {
     const path = args.all ? arg : toRepoPath(arg, cwd, root, host.windows);

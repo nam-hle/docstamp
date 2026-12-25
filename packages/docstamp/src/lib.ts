@@ -28,6 +28,7 @@ type Dependency = string | SelectedDependency;
 // SPEC §9.5
 export interface DocstampConfig {
   version: 2;
+  root?: string;
   gitignore?: boolean;
   ignore?: string[];
   presets?: Record<string, [string, ...string[]]>;

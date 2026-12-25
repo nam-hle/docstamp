@@ -34,8 +34,9 @@ export function runUpdate(
   };
   try {
     const cwd = resolveCwd(host, processCwd, args.cwd);
-    const root = determineRoot(host, cwd);
-    const evaluated = evaluateAll(host, root, args.all ? 'discard-invalid' : 'strict');
+    const located = determineRoot(host, cwd);
+    const { root, configDir } = located;
+    const evaluated = evaluateAll(host, located, args.all ? 'discard-invalid' : 'strict');
     const selected = args.all
       ? evaluated.results
       : selectResults(args.paths, cwd, root, evaluated.results, host.windows);
@@ -62,8 +63,8 @@ export function runUpdate(
     const plan = planUpdate(selected, evaluated.declarations, evaluated.lock);
     // SPEC §13.6: --dry-run decides the writes and makes none
     if (!args.dryRun) {
-      if (plan.hasLockedFiles || lockExists(host, root)) {
-        writeLock(host, root, { entries: plan.entries });
+      if (plan.hasLockedFiles || lockExists(host, root, configDir)) {
+        writeLock(host, root, { entries: plan.entries }, configDir);
       }
       for (const [file, hash] of plan.stamps) stampFile(host, root, evaluated.universe, file, hash);
     }

@@ -17,7 +17,7 @@ Options:
                 shown in full at the first level, a file reached again is marked (listed above) or
                 (listed below), a cycle (cycle).
   --cwd <dir>   Act as if run from <dir>: the root is searched upward from it, and file arguments
-                are resolved against it.
+                are resolved against it. With a root key, name the folder of the configuration file.
   <file>...     Any files, resolved against the working directory. At least one.
   -h, --help    Print this page.
 

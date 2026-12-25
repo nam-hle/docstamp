@@ -30,7 +30,7 @@ Options:
   --dry-run    Print what would be written, and write nothing.
   --json       Print one JSON document instead of text (docstamp help json).
   --cwd <dir>  Act as if run from <dir>: the root is searched upward from it, and file arguments are
-               resolved against it.
+               resolved against it. With a root key, name the folder of the configuration file.
   <file>...    The stamped files, or parts named path:selector (quote it), you reviewed.
   -h, --help   Print this page.
 

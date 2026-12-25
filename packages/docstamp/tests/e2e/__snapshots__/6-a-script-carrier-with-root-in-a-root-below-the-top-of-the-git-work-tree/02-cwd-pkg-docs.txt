@@ -1,0 +1,11 @@
+$ docstamp --cwd pkg/docs
+exit: 1
+--- stdout ---
+STALE    docs/guide.md  (content-changed)
+  edited    docs/docstamp.config.mjs  (configuration, may concern other files)
+  modified  src/limit.ts
+  review: git -C pkg/docs/.. diff -M 3496d6e872a4039df80a1a06b00bd623ca05d0f4 -- src/limit.ts docs/docstamp.config.mjs
+0 ok, 1 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update ../docs/guide.md --cwd pkg/docs
+  run update only after the review, never --all just to pass; see docstamp help agents
+--- stderr ---

@@ -20,7 +20,7 @@ const JSON_OPTION = [
 const ROOT_OPTION = [
   '--cwd <dir>',
   'Act as if run from <dir>: the root is searched upward from it, and file arguments are ' +
-    'resolved against it.',
+    'resolved against it. With a root key, name the folder of the configuration file.',
 ] as const;
 const ERROR_EXIT = ['2', 'an error diagnostic, or a usage error.'] as const;
 

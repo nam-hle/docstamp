@@ -1,0 +1,13 @@
+$ docstamp --cwd docs
+exit: 1
+--- stdout ---
+STALE    docs/guide.md  (content-changed)
+  edited    docs/docstamp.yaml  (dependency list)
+  added     lib/a.ts  (selection)
+  added     lib/a.ts
+  review: git -C docs/.. diff -M 4467eabe778a5a0aaab8b29cb037e6fdb35c5ce8 -- lib/a.ts docs/docstamp.yaml
+  untracked: git -C docs/.. add -N -- lib/a.ts
+0 ok, 1 stale, 0 invalid
+next: review each stale file against its dependencies, then run: docstamp update ../docs/guide.md --cwd docs
+  run update only after the review, never --all just to pass; see docstamp help agents
+--- stderr ---

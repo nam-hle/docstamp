@@ -1,8 +1,9 @@
 import { join } from 'node:path';
-import { Raised, diag } from '../core/diagnostics.ts';
+import { Raised, diag, withRootHint } from '../core/diagnostics.ts';
 import { comparePaths } from '../core/order.ts';
 import { closestKey, unknownKeyMessage } from '../core/did-you-mean.ts';
 import { readKey } from '../core/part.ts';
+import { joinRepoPath } from '../core/repo-path.ts';
 import type { Declaration, Config, CoverageEntry, Diagnostic, Rule } from '../core/types.ts';
 import type { Host } from '../host/host.ts';
 import { parsePattern } from '../pattern/parse.ts';
@@ -19,6 +20,7 @@ import { parseStrictYaml } from './yaml-profile.ts';
 
 const TOP_KEYS = [
   'version',
+  'root',
   'gitignore',
   'ignore',
   'include',
@@ -72,21 +74,50 @@ function readYaml(host: Host, path: string): Value {
   return value;
 }
 
-// SPEC §9.3 steps 2 and 3; undefined when there is no configuration file
+// SPEC §9.3 steps 2 to 4: the Configuration file of one directory, as far as its version
+export interface Source {
+  name: string;
+  value: Map<string, Value>;
+  plugins: unknown;
+}
+
+// SPEC §6: where the Configuration file and the Lockfile are, below Root; `dir` is '' for Root
+export interface Place {
+  configDir: string;
+  source?: Source | undefined;
+}
+
+export const AT_ROOT: Place = { configDir: '' };
+
 function readValue(
   host: Host,
-  root: string,
-): { value: Value; plugins: unknown; script?: string } | undefined {
-  const names = CONFIG_NAMES.filter((name) => host.fs.kind(join(root, name)) !== null);
+  dir: string,
+): (Omit<Source, 'value'> & { value: Value }) | undefined {
+  const names = CONFIG_NAMES.filter((name) => host.fs.kind(join(dir, name)) !== null);
   if (names.length > 1)
     throw new Raised([diag('E_CONFIG_AMBIGUOUS', { subject: names.join(', ') })]);
   const [name] = names;
   if (name === undefined) return undefined;
-  if (host.fs.kind(join(root, name)) !== 'file') throw new Raised([diag('E_CONFIG_MISSING')]);
-  const path = join(root, name);
+  if (host.fs.kind(join(dir, name)) !== 'file') throw new Raised([diag('E_CONFIG_MISSING')]);
+  const path = join(dir, name);
   return name === 'docstamp.yaml'
-    ? { value: readYaml(host, path), plugins: undefined }
-    : { ...loadScript(path), script: name };
+    ? { name, value: readYaml(host, path), plugins: undefined }
+    : { name, ...loadScript(path) };
+}
+
+// SPEC §9.3 steps 2 to 4; undefined when `dir` has no configuration file
+export function readSource(host: Host, dir: string): Source | undefined {
+  const loaded = readValue(host, dir);
+  if (loaded === undefined) return undefined;
+  const { value } = loaded;
+  if (!isMap(value)) throw new Raised([diag('E_CONFIG')]);
+  if (value.get('version') !== 2) {
+    // §9.3 step 4: name the migration only when an old key shows a version 1 file
+    const fresh = !value.has('version') && !value.has('dependents');
+    const message = fresh ? 'Add "version: 2" to the configuration file.' : undefined;
+    throw new Raised([diag('E_CONFIG_VERSION', optional(message))]);
+  }
+  return { ...loaded, value };
 }
 
 function collectDeclaration(
@@ -369,6 +400,7 @@ const unknownTopKeyMessage = (key: string): string | undefined => {
 export function readConfig(
   host: Host,
   root: string,
+  place: Place = AT_ROOT,
 ): {
   config: Config;
   attached: Diagnostic[];
@@ -376,7 +408,7 @@ export function readConfig(
   plugins: DocstampPlugin[];
   script?: string;
 } {
-  const loaded = readValue(host, root);
+  const loaded = place.source ?? readSource(host, join(root, place.configDir));
   const top = loaded?.value;
   if (top === undefined) {
     const config = {
@@ -391,13 +423,6 @@ export function readConfig(
       declarations: [],
     };
     return { config, attached: [], present: false, plugins: [] };
-  }
-  if (!isMap(top)) throw new Raised([diag('E_CONFIG')]);
-  if (top.get('version') !== 2) {
-    // §9.3 step 4: name the migration only when an old key shows a version 1 file
-    const fresh = !top.has('version') && !top.has('dependents');
-    const message = fresh ? 'Add "version: 2" to the configuration file.' : undefined;
-    throw new Raised([diag('E_CONFIG_VERSION', optional(message))]);
   }
   const fatal: Diagnostic[] = [];
   const attached: Diagnostic[] = [];
@@ -456,7 +481,8 @@ export function readConfig(
   }
   const ruled = top.get('rules');
   const rules = ruled === undefined ? [] : collectRules(ruled, top.has('default-presets'), fatal);
-  if (fatal.length > 0) throw new Raised(fatal);
+  const hinted = top.has('root') ? (d: Diagnostic) => d : withRootHint;
+  if (fatal.length > 0) throw new Raised(fatal.map(hinted));
   declarations.sort((a, b) => comparePaths(a.file, b.file));
   return {
     config: {
@@ -470,9 +496,12 @@ export function readConfig(
       rules,
       declarations,
     },
-    attached,
+    attached: attached.map(hinted),
     present: true,
     plugins,
-    ...(loaded?.script === undefined ? {} : { script: loaded.script }),
+    // SPEC §12.3: a script Carrier by its RepoPath
+    ...(loaded === undefined || loaded.name === 'docstamp.yaml'
+      ? {}
+      : { script: joinRepoPath(place.configDir, loaded.name).normalize('NFC') }),
   };
 }

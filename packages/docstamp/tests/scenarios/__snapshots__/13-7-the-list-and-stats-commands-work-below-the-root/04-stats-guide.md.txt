@@ -1,0 +1,13 @@
+$ docstamp stats guide.md
+cwd: docs
+exit: 0
+--- stdout ---
+file           patterns  files  commits  days   stale   sweep
+docs/guide.md         1      1        0     0  0.0000  0.0000
+window: 0 commits in the last 30 days, 0 make no file stale
+legend: patterns declared, files they select, commits and distinct days that would make the file stale; stale = commits / window commits; sweep = share of those commits that touch over 200 paths
+
+docs/guide.md
+dependency  commits  only
+src               0     0
+--- stderr ---

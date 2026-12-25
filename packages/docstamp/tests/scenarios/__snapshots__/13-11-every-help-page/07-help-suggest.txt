@@ -38,7 +38,8 @@ Options:
                    skipped.
   --json           Print one JSON document instead of text (docstamp help json).
   --cwd <dir>      Act as if run from <dir>: the root is searched upward from it, and file arguments
-                   are resolved against it.
+                   are resolved against it. With a root key, name the folder of the configuration
+                   file.
   --write          Write the proposal into the file as a docstamp block without hash, so the file
                    stays unrecorded until reviewed. A block that already declares patterns keeps
                    them, in order, and gains only new ones; an addition that would change what they

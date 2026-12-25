@@ -1,0 +1,8 @@
+$ docstamp suggest guide.md
+cwd: docs
+exit: 0
+--- stdout ---
+suggest docs/guide.md
+  no paths found
+  only declared  src
+--- stderr ---
