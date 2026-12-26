@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.8.3](https://github.com/nam-hle/docstamp/compare/v0.8.2...v0.8.3) (2026-12-26)
+
+
+### Performance
+
+* match patterns in one pass and remember what they match ([#203](https://github.com/nam-hle/docstamp/issues/203)) ([c5f2303](https://github.com/nam-hle/docstamp/commit/c5f2303a6709906b15abb4787d034e9e063c1ad9))
+
 ## [0.8.2](https://github.com/nam-hle/docstamp/compare/v0.8.1...v0.8.2) (2026-12-25)
 
 

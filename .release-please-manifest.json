@@ -1,5 +1,5 @@
 {
-  "packages/docstamp": "0.8.2",
+  "packages/docstamp": "0.8.3",
   "packages/docstamp-plugin-js": "0.1.2",
   "packages/docstamp-plugin-markdown": "0.1.0",
   "packages/docstamp-plugin-asciidoc": "0.1.0"
