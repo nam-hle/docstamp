@@ -1,5 +1,5 @@
 import { sortPaths } from '../core/order.ts';
-import type { Atom, ParsedPattern, Segment } from './parse.ts';
+import { literalPath, type Atom, type ParsedPattern, type Segment } from './parse.ts';
 
 type Node =
   | { kind: 'char'; accepts: (cp: string) => boolean; next: number }
@@ -9,6 +9,8 @@ type Node =
 
 export interface Glob {
   test(path: string): boolean;
+  // SPEC §8.3: the path matches, or a prefix of it that ends immediately before a "/"
+  testWithPrefixes(path: string): boolean;
 }
 
 const isSlash = (cp: string) => cp === '/';
@@ -81,43 +83,81 @@ export function compileGlob(segments: Segment[]): Glob {
     if (node.kind === 'eps') node.nexts.forEach((n) => close(into, n));
     else if (node.kind === 'star') close(into, node.next);
   };
-  return {
-    test(path) {
-      let states = new Set<number>();
-      close(states, start);
-      for (const cp of path) {
-        const advanced = new Set<number>();
-        for (const id of states) {
-          const node = nodes[id]!;
-          if (node.kind === 'char' && node.accepts(cp)) close(advanced, node.next);
-          else if (node.kind === 'star' && cp !== '/') close(advanced, id);
+  // the states a node leads to without reading a code point, computed once per glob
+  const closures = nodes.map((_, id) => {
+    const into = new Set<number>();
+    close(into, id);
+    return [...into].filter((reached) => nodes[reached]!.kind !== 'eps');
+  });
+  const isMatch = (id: number) => nodes[id]!.kind === 'match';
+  const seenAt = new Uint32Array(nodes.length);
+  let step = 0;
+  const run = (path: string, withPrefixes: boolean): boolean => {
+    let states = closures[start]!;
+    for (const cp of path) {
+      if (withPrefixes && cp === '/' && states.some(isMatch)) return true;
+      step += 1;
+      const advanced: number[] = [];
+      for (const id of states) {
+        const node = nodes[id]!;
+        const reached =
+          node.kind === 'char' && node.accepts(cp)
+            ? closures[node.next]!
+            : node.kind === 'star' && cp !== '/'
+              ? closures[id]!
+              : [];
+        for (const next of reached) {
+          if (seenAt[next] === step) continue;
+          seenAt[next] = step;
+          advanced.push(next);
         }
-        if (advanced.size === 0) return false;
-        states = advanced;
       }
-      return [...states].some((id) => nodes[id]!.kind === 'match');
-    },
+      if (advanced.length === 0) return false;
+      states = advanced;
+    }
+    return states.some(isMatch);
   };
+  return { test: (path) => run(path, false), testWithPrefixes: (path) => run(path, true) };
 }
 
-const cache = new WeakMap<ParsedPattern, Glob>();
-function regexOf(pattern: ParsedPattern): Glob {
-  let regex = cache.get(pattern);
-  if (!regex) {
-    regex = compileGlob(pattern.segments);
-    cache.set(pattern, regex);
+interface Matcher {
+  // the path of a pattern of Literals only, which needs no glob
+  literal: string | null;
+  // the leading literal segments of any other pattern, followed by "/": every match starts with it
+  head: string;
+  glob: Glob | null;
+}
+
+function headOf(pattern: ParsedPattern): string {
+  const firstGlob = pattern.segments.findIndex(
+    (segment) => literalPath({ negated: false, segments: [segment] }) === null,
+  );
+  const literals = pattern.segments.slice(0, firstGlob);
+  return literals
+    .map((segment) => `${literalPath({ negated: false, segments: [segment] })}/`)
+    .join('');
+}
+
+const cache = new WeakMap<ParsedPattern, Matcher>();
+function matcherOf(pattern: ParsedPattern): Matcher {
+  let matcher = cache.get(pattern);
+  if (!matcher) {
+    const literal = literalPath(pattern);
+    matcher = { literal, head: literal === null ? headOf(pattern) : '', glob: null };
+    cache.set(pattern, matcher);
   }
-  return regex;
+  return matcher;
 }
 
-// SPEC §8.3
+// SPEC §8.3: steps 2 and 3 in one pass over the path
 export function patternMatches(pattern: ParsedPattern, path: string): boolean {
-  const regex = regexOf(pattern);
-  if (regex.test(path)) return true;
-  for (let i = path.indexOf('/'); i !== -1; i = path.indexOf('/', i + 1)) {
-    if (regex.test(path.slice(0, i))) return true;
+  const matcher = matcherOf(pattern);
+  if (matcher.literal !== null) {
+    return path === matcher.literal || path.startsWith(`${matcher.literal}/`);
   }
-  return false;
+  if (!path.startsWith(matcher.head)) return false;
+  matcher.glob ??= compileGlob(pattern.segments);
+  return matcher.glob.testWithPrefixes(path);
 }
 
 // SPEC §8.4
