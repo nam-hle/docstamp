@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.0](https://github.com/nam-hle/docstamp/compare/docstamp-plugin-asciidoc-v0.1.0...docstamp-plugin-asciidoc-v0.2.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* stamp one section of a doc through a Part Key ([#186](https://github.com/nam-hle/docstamp/issues/186))
+
+### Features
+
+* **plugin-asciidoc:** read a macro target through a configured attribute ([#206](https://github.com/nam-hle/docstamp/issues/206)) ([9bf5d05](https://github.com/nam-hle/docstamp/commit/9bf5d0573046b117362a13686f5e1844f5b64757))
+* show an object-form selected dependency as its Shorthand in text reports ([#191](https://github.com/nam-hle/docstamp/issues/191)) ([83db7f2](https://github.com/nam-hle/docstamp/commit/83db7f217d0f1886c71ae36fe211f1caf4ca458a))
+* stamp one section of a doc through a Part Key ([#186](https://github.com/nam-hle/docstamp/issues/186)) ([13a524f](https://github.com/nam-hle/docstamp/commit/13a524fea585f23760e5a57d6e69988448ccf2fc))
+
 ## 0.1.0 (2026-11-09)
 
 
