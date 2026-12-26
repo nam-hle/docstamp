@@ -112,13 +112,29 @@ function isDotSegment(atoms: Atom[]): boolean {
   return text === '.' || text === '..';
 }
 
+// one object per pattern text, so that what is learned about a pattern serves every Declaration
+const parsedBySource = [
+  new Map<string, ParsedPattern | null>(),
+  new Map<string, ParsedPattern | null>(),
+];
+
 // SPEC §8.1
 export function parsePattern(
   src: string,
   opts: { alternation?: boolean } = {},
 ): ParsedPattern | null {
-  if (src.normalize('NFC') !== src) return null;
   const alternation = opts.alternation ?? true;
+  const known = parsedBySource[alternation ? 1 : 0]!;
+  let parsed = known.get(src);
+  if (parsed === undefined) {
+    parsed = parseSource(src, alternation);
+    known.set(src, parsed);
+  }
+  return parsed;
+}
+
+function parseSource(src: string, alternation: boolean): ParsedPattern | null {
+  if (src.normalize('NFC') !== src) return null;
   const negated = src.startsWith('!');
   const body = negated ? src.slice(1) : src;
   if (body === '' || body.startsWith('/') || body.endsWith('/')) return null;
