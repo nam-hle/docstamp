@@ -8,7 +8,7 @@ import type {
   ValidateSelectResult,
 } from 'docstamp';
 
-import { mentions } from './mentions.ts';
+import { createMentions, type Attributes } from './mentions.ts';
 import { notFound } from './not-found.ts';
 import { formatSelect } from './format-select.ts';
 import { parseSelect } from './parse-select.ts';
@@ -106,16 +106,43 @@ const schema: JsonSchema = {
 };
 
 // SPEC §3
-const plugin = {
-  name: 'docstamp-plugin-asciidoc',
-  apiVersion: 1,
-  files: ['**/*.adoc', '**/*.asciidoc', '**/*.asc'],
-  extract,
-  validateSelect,
-  parseSelect,
-  formatSelect,
-  mentions,
-  meta: { schema },
-} satisfies DocstampPlugin;
+const createPlugin = (attributes: Attributes) =>
+  ({
+    name: 'docstamp-plugin-asciidoc',
+    apiVersion: 1,
+    files: ['**/*.adoc', '**/*.asciidoc', '**/*.asc'],
+    extract,
+    validateSelect,
+    parseSelect,
+    formatSelect,
+    mentions: createMentions(attributes),
+    meta: { schema },
+  }) satisfies DocstampPlugin;
+
+const plugin = createPlugin(new Map());
+
+const ATTRIBUTE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_-]*$/u;
+const UNUSABLE_VALUE = /[ \t{}]/u;
+
+// SPEC §3.1
+export function withAttributes(attributes: Readonly<Record<string, string>>): typeof plugin {
+  const values = new Map<string, string>();
+  for (const [name, value] of Object.entries(attributes)) {
+    const isUsable =
+      ATTRIBUTE_NAME.test(name) &&
+      typeof value === 'string' &&
+      value !== '' &&
+      !UNUSABLE_VALUE.test(value) &&
+      !values.has(name.toLowerCase());
+    if (!isUsable) {
+      throw new TypeError(
+        `docstamp-plugin-asciidoc: the attribute "${name}" needs a name of letters, digits, _ and - ` +
+          'that is given once, and a value that is a path without a blank, { or }.',
+      );
+    }
+    values.set(name.toLowerCase(), value);
+  }
+  return createPlugin(values);
+}
 
 export default plugin;

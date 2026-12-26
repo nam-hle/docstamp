@@ -3,9 +3,6 @@
 A [docstamp](https://github.com/nam-hle/docstamp#readme) plugin: depend on one **section** of an
 AsciiDoc file, by its title or its anchor, so a doc goes stale only when that section changes.
 
-> Not published yet: the first release follows the first docstamp release that has the plugin API
-> (0.6.0). Until then it is built and tested in the repository.
-
 ```sh
 pnpm add -D docstamp docstamp-plugin-asciidoc
 ```
@@ -84,6 +81,30 @@ reads the AsciiDoc ([SPEC §7](SPEC.md#7-mentions)):
 - code spans (`` `src/a.ts` ``) and bare words that contain a `/`;
 - nothing inside a listing (`----`), literal (`....`), comment (`////`) or passthrough (`++++`)
   block, nor on a `//` comment line.
+
+A target with an attribute reference, such as `include::{snippets}/a.ts[]`, is skipped: the plugin
+reads one file and cannot know a value that another file or the command line of the build sets. Give
+it the values with `withAttributes`, and such targets are read like any other:
+
+```ts
+import { defineConfig } from 'docstamp';
+import { withAttributes } from 'docstamp-plugin-asciidoc';
+
+export default defineConfig({
+  version: 2,
+  plugins: [withAttributes({ snippets: '/assets/code', images: '/assets/images' })],
+  files: {
+    'docs/guide.adoc': { dependencies: ['src/install.ts'] },
+  },
+});
+```
+
+- A value that starts with `/` is a path from the root of the repository; any other value is relative
+  to the doc that uses the attribute.
+- Names are compared without regard to case, as AsciiDoc does. A target with an attribute that has no
+  value here is still skipped.
+- Only what `suggest` and `check --undeclared` report changes; no hash does
+  ([SPEC §3.1](SPEC.md#31-withattributes)).
 
 This needs a docstamp that calls `mentions` (the member is ignored by one that does not), and a doc
 that is declared in the configuration file, as above.

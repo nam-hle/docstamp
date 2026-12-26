@@ -138,6 +138,30 @@ describe('§7 Mentions through the docstamp CLI', () => {
     expect(result.stdout).not.toContain('mentions src/a.ts');
     expect(result.stdout).not.toContain('not-a-mention');
   });
+
+  it('§3.1 reads a target through a configured attribute as a path from the Root', () => {
+    const repo = mentioning();
+    const config = [
+      `import { withAttributes } from ${JSON.stringify(pathToFileURL(PLUGIN).href)};`,
+      'export default {',
+      '  version: 2,',
+      "  plugins: [withAttributes({ snippets: '/assets/code' })],",
+      "  files: { 'docs/overview.adoc': { dependencies: ['src/a.ts'] } },",
+      '};',
+      '',
+    ].join('\n');
+    const page = '= Overview\n\n----\ninclude::{snippets}/install.ts[tags=main]\n----\n';
+    mkdirSync(join(repo.root, 'assets/code'), { recursive: true });
+    repo.write('assets/code/install.ts', 'export const install = 1;\n');
+    repo.write('docs/overview.adoc', page);
+    repo.write('docstamp.config.mjs', config);
+    repo.run('update', '--all');
+    const result = repo.run('check', '--undeclared');
+    expect(result.exit).toBe(1);
+    expect(result.stdout).toContain(
+      'UNDECLARED docs/overview.adoc  mentions assets/code/install.ts',
+    );
+  });
 });
 
 describe('§6 the plugin through the docstamp CLI', () => {
