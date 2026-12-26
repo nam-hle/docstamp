@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import plugin from '../../src/index.ts';
+import plugin, { withAttributes } from '../../src/index.ts';
 
 const read = (text: string) => plugin.mentions({ path: 'docs/guide.adoc', text });
 
@@ -46,6 +46,60 @@ describe('§7.1 Mentions step 2 macros', () => {
 
   it('reads image:: before image:', () => {
     expect(read('image::a.png[]\n').links).toEqual(['a.png']);
+  });
+});
+
+describe('§3.1 WithAttributes', () => {
+  const readWith = (attributes: Record<string, string>, text: string) =>
+    withAttributes(attributes).mentions({ path: 'docs/guide.adoc', text });
+
+  it('returns the plugin of §3 with another Mentions', () => {
+    const configured = withAttributes({ snippets: '/assets/code' });
+    expect({ ...configured, mentions: plugin.mentions }).toEqual(plugin);
+  });
+
+  it('replaces a configured attribute of a target by its value, as written', () => {
+    const text = [
+      '----',
+      'include::{snippets}/a.ts[tags=main]',
+      '----',
+      'image::{images}/b.png[Alt] and xref:{pages}/c.adoc#id[C]',
+      '',
+    ].join('\n');
+    const attributes = { snippets: '/assets/code', images: '../img', pages: 'more' };
+    expect(readWith(attributes, text).links).toEqual([
+      '/assets/code/a.ts',
+      '../img/b.png',
+      'more/c.adoc#id',
+    ]);
+  });
+
+  it('replaces every reference of a target, and compares names without regard to case', () => {
+    expect(
+      readWith({ root: '/docs', lang: 'en' }, 'include::{ROOT}/{lang}/a.adoc[]\n').links,
+    ).toEqual(['/docs/en/a.adoc']);
+  });
+
+  it('still drops a target with an attribute that has no value', () => {
+    const text = 'include::{snippets}/{other}/a.ts[]\ninclude::{other}/b.ts[]\n';
+    expect(readWith({ snippets: '/assets/code' }, text).links).toEqual([]);
+  });
+
+  it('refuses a value that holds a reference, so that no value is read again', () => {
+    expect(() => withAttributes({ a: '{b}', b: 'x' })).toThrow(TypeError);
+  });
+
+  it('refuses a name or a value it cannot use, and names the key', () => {
+    expect(() => withAttributes({ 'bad name': 'x' })).toThrow(/"bad name"/u);
+    expect(() => withAttributes({ snippets: '' })).toThrow(/"snippets"/u);
+    expect(() => withAttributes({ snippets: 'a b' })).toThrow(/"snippets"/u);
+    expect(() => withAttributes({ snippets: 1 as unknown as string })).toThrow(TypeError);
+    expect(() => withAttributes({ Snippets: 'a', snippets: 'b' })).toThrow(/"snippets"/u);
+  });
+
+  it('leaves the default export without attributes', () => {
+    withAttributes({ snippets: '/assets/code' });
+    expect(read('include::{snippets}/a.ts[]\n').links).toEqual([]);
   });
 });
 

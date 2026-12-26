@@ -39,6 +39,20 @@ The default export is a docstamp plugin (SPEC §8.7) with `name` `docstamp-plugi
 a Map with another key or a level outside 1 to 6 before `ValidateSelect` runs. The combinations the
 schema cannot say are `ValidateSelect`'s (§4 steps 2 and 4).
 
+### 3.1 WithAttributes
+
+The export `withAttributes(attributes)` returns the plugin of §3 with *attributes* as the Attributes of
+`Mentions` (§7.1); the default export has none. *attributes* is a Map from an attribute name to its
+value, for the attributes a doc uses in a macro target and does not get a value for here: ones set in
+another file or on the command line of the build. It raises a `TypeError`, whose message names the
+key, unless every name is of the form `[A-Za-z0-9_][A-Za-z0-9_-]*` and every value a non-empty String
+without a U+0020, a U+0009, a `{` or a `}`. Names are compared without regard to case, as AsciiDoc
+does, and two names that differ only in case raise too.
+
+NOTE: A value is used as written. One that starts with `/` is a path from the Root, any other is
+relative to the doc that uses it (§7.1 NOTE): `withAttributes({ snippets: '/assets/code' })` reads
+`include::{snippets}/a.ts[]` as the file `assets/code/a.ts` of the repository.
+
 ## 4 Selector
 
 `ParseSelector(v)` returns { `[[Kind]]`: `title`, `[[Title]]`: a String, `[[Level]]`: a Number or
@@ -223,7 +237,8 @@ about the file it depends on (§6). Its `mentions` is `Mentions` (§7.1) and it 
 
 ### 7.1 Mentions
 
-`Mentions({ path, text })` reads *source* = `Source(text)` (§5.1) line by line, in one pass:
+`Mentions({ path, text })` reads *source* = `Source(text)` (§5.1) line by line, in one pass, with the
+Attributes of the plugin (§3.1), which are none for the default export:
 
 1. *Blocks.* A line that, without its trailing U+0020 and U+0009, is four or more of one code point
    from `-`, `.`, `/` and `+` and nothing else, opens a listing, literal, comment or passthrough
@@ -235,8 +250,10 @@ about the file it depends on (§6). Its `mentions` is `Mentions` (§7.1) and it 
    starts with `//` and is not four or more `/` is a comment line and is not read either.
 2. *Macros.* In a line that is read, a *macro* is `include::`, `image::`, `image:`, `link:` or `xref:`
    at the start of the line or after a U+0020 or U+0009, then a *target*: the code points up to the
-   next `[`, which must be on the line. A target that is empty, holds a blank or a `{` (an attribute
-   reference, which has no value here) is dropped. Otherwise it is a *link*, as written: `./a.ts`,
+   next `[`, which must be on the line. Each `{name}` of the target whose *name* is one of the
+   Attributes (§3.1) is replaced by its value, once, from left to right; a value is not read again.
+   A target that is then empty, holds a blank or a `{` (an attribute reference that has no value
+   here) is dropped. Otherwise it is a *link*, as written: `./a.ts`,
    `../b.ts`, `c.ts#d` are links. The macro, its target and its `[`...`]` up to the `]` that closes
    it (or the end of the line) are replaced by one U+0020, which keeps the other steps from reading
    them twice. A macro nested in the text of another is not read.
@@ -249,7 +266,8 @@ about the file it depends on (§6). Its `mentions` is `Mentions` (§7.1) and it 
 5. Return { `links`: the links in order of appearance, `words`: the words in order of appearance }.
 
 NOTE: A *link* is relative to the directory of the doc and a *word* to Root, which is how SPEC §8.7
-reads them. `link:` with a URL (`https://...`) is returned as written and docstamp drops it; the
+reads them; a link that starts with `/` is relative to Root (SPEC §12.6 step 5), which is how the
+value of an Attribute names a folder of the repository. `link:` with a URL (`https://...`) is returned as written and docstamp drops it; the
 plugin does not judge what a target is.
 
 NOTE: Mentions never reads a file, so an `include::` of a file is a path to declare, not a text to

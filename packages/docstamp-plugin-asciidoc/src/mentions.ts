@@ -19,8 +19,20 @@ function delimiterOf(line: string): string | undefined {
   return line.slice(0, end);
 }
 
+// SPEC §3.1: the value of each attribute, by its name in lower case
+export type Attributes = ReadonlyMap<string, string>;
+
+const REFERENCE = /\{([^{}]*)\}/gu;
+
+// SPEC §7.1 step 2: each reference to an Attribute replaced by its value, once
+const resolve = (target: string, attributes: Attributes): string =>
+  target.replace(
+    REFERENCE,
+    (reference, name: string) => attributes.get(name.toLowerCase()) ?? reference,
+  );
+
 // SPEC §7.1 step 2: the macros of a line, as links, and the line with each replaced by a blank
-function macros(line: string): { links: string[]; rest: string } {
+function macros(line: string, attributes: Attributes): { links: string[]; rest: string } {
   const links: string[] = [];
   let rest = line;
   for (const name of MACROS) {
@@ -32,7 +44,7 @@ function macros(line: string): { links: string[]; rest: string } {
       if (at > 0 && !isBlank(rest[at - 1])) continue;
       const open = rest.indexOf('[', from);
       if (open === -1) continue;
-      const target = rest.slice(from, open);
+      const target = resolve(rest.slice(from, open), attributes);
       const close = rest.indexOf(']', open);
       const stop = close === -1 ? rest.length : close + 1;
       if (target !== '' && !/[ \t{]/u.test(target)) links.push(target);
@@ -78,7 +90,12 @@ function words(line: string): string[] {
 }
 
 // SPEC §7.1
-export function mentions({ text }: MentionsInput): MentionsResult {
+export const createMentions =
+  (attributes: Attributes) =>
+  (input: MentionsInput): MentionsResult =>
+    readMentions(input, attributes);
+
+function readMentions({ text }: MentionsInput, attributes: Attributes): MentionsResult {
   const links: string[] = [];
   const found: string[] = [];
   let closing: string | undefined;
@@ -87,7 +104,7 @@ export function mentions({ text }: MentionsInput): MentionsResult {
     if (closing !== undefined) {
       if (delimiter === closing) closing = undefined;
       else if (closing[0] !== '/' && line.startsWith('include::'))
-        links.push(...macros(line).links);
+        links.push(...macros(line, attributes).links);
       continue;
     }
     if (delimiter !== undefined) {
@@ -95,7 +112,7 @@ export function mentions({ text }: MentionsInput): MentionsResult {
       continue;
     }
     if (line.startsWith('//')) continue;
-    const read = macros(line);
+    const read = macros(line, attributes);
     links.push(...read.links);
     found.push(...words(read.rest));
   }
