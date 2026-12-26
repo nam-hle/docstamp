@@ -126,6 +126,8 @@ interface Matcher {
   // the leading literal segments of any other pattern, followed by "/": every match starts with it
   head: string;
   glob: Glob | null;
+  // every Declaration asks a shared pattern about the same files of the Universe
+  answers: Map<string, boolean>;
 }
 
 function headOf(pattern: ParsedPattern): string {
@@ -143,7 +145,8 @@ function matcherOf(pattern: ParsedPattern): Matcher {
   let matcher = cache.get(pattern);
   if (!matcher) {
     const literal = literalPath(pattern);
-    matcher = { literal, head: literal === null ? headOf(pattern) : '', glob: null };
+    const head = literal === null ? headOf(pattern) : '';
+    matcher = { literal, head, glob: null, answers: new Map() };
     cache.set(pattern, matcher);
   }
   return matcher;
@@ -156,8 +159,13 @@ export function patternMatches(pattern: ParsedPattern, path: string): boolean {
     return path === matcher.literal || path.startsWith(`${matcher.literal}/`);
   }
   if (!path.startsWith(matcher.head)) return false;
-  matcher.glob ??= compileGlob(pattern.segments);
-  return matcher.glob.testWithPrefixes(path);
+  let answer = matcher.answers.get(path);
+  if (answer === undefined) {
+    matcher.glob ??= compileGlob(pattern.segments);
+    answer = matcher.glob.testWithPrefixes(path);
+    matcher.answers.set(path, answer);
+  }
+  return answer;
 }
 
 // SPEC §8.4

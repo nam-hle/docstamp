@@ -1,6 +1,6 @@
 version: 4
 files:
-  "CLAUDE.md": 419987ffa59bca79db76d84a2cf938e1d76ffbd4bf45813ee97f16485d51b590
+  "CLAUDE.md": 49bcb965faf9946a7a90786c667da55d9feefa46994548ecffacefe08861f7b6
   "README.md": 21a734f4fa32ec6ef72589694b05c27039ce67ed77a0ae584f2da868b8a55bac
   "packages/docstamp-plugin-asciidoc/README.md": b215fe8e95bd2a608489376717f8a8ddeb76feac1e0da0f96542e1fad78444b1
   "packages/docstamp-plugin-asciidoc/SPEC.md": b215fe8e95bd2a608489376717f8a8ddeb76feac1e0da0f96542e1fad78444b1
@@ -12,7 +12,7 @@ files:
   "packages/docstamp/docs/spec/05-records.md": c85e389542bb5472ef1a68b4b2efe25cf6861dc1837fe005bfa3e54237bc9dfe
   "packages/docstamp/docs/spec/06-root.md": 0e90a05d337e86649c705fabc5d462c68365850527388a91fd709618b4ba22a7
   "packages/docstamp/docs/spec/07-universe.md": 0e90a05d337e86649c705fabc5d462c68365850527388a91fd709618b4ba22a7
-  "packages/docstamp/docs/spec/08-patterns.md": 5dd693c30fa1da3ad47c31a4dbdf4dea9cc67a86e7380f65eabf72b7c27abec6
+  "packages/docstamp/docs/spec/08-patterns.md": b27518a3000cf028a2c47451dc839bcee88abe2dcaf005101d7249c0ff920917
   "packages/docstamp/docs/spec/09-configuration-file.md": b1c03795e0ec5a4baf71f290c58eaf14a65dd2b82915ea0fc39cc59e45cc4685
   "packages/docstamp/docs/spec/10-hashing.md": 116f579c481734c7569e4148cf443c1b99cee5badc716fc94e94364d682eb2f9
   "packages/docstamp/docs/spec/11-lockfile.md": 7d0fc264b924252cf1443d338678e3d5762d3011ab04094e5e8ca73ac36319b8
@@ -24,7 +24,7 @@ files:
   "packages/docstamp/docs/spec/17-compatibility.md": 9dd06540af616725c2bbb38cdf987b4614cd2b8606c6f6fa57ddcf797ceeefa1
   "packages/site/content/get-started.md": 21a734f4fa32ec6ef72589694b05c27039ce67ed77a0ae584f2da868b8a55bac
   "packages/site/content/guide/ci.md": acbd70bf6be97217a2df30e4f601b1364ed2ec1c427df6b130e8c73f59a36bd7
-  "packages/site/content/guide/declare.md": c6f673b423d81a79886ca193660b2dd61342a41f840b80e9d0a9f0f014dc83bf
+  "packages/site/content/guide/declare.md": 7eb92d3e0d005ceb494eba57d0b584a96810a845ac18cba2b81e4a22c4d72b7d
   "packages/site/content/guide/plugins.md": dd86a34cf898200d1d7f2fb75cc000c4958cdd2e2fb1bb4bc21cc6aa992a0a3d
   "packages/site/content/guide/review.md": c9ce642e69014673785d0b4e1d9acd60762dff1d293c37369fa4ec9282aeed01
   "packages/site/content/guide/tune.md": 38267d154fdce9b8745944bff6813fd9581d3e75e70a303cfae6e845243fce7c
