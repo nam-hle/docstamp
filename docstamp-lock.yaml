@@ -1,6 +1,6 @@
 version: 4
 files:
-  "CLAUDE.md": 49bcb965faf9946a7a90786c667da55d9feefa46994548ecffacefe08861f7b6
+  "CLAUDE.md": e8366cab5b472e45a302e30adff95b464382e6ae5d3c51d058d666a82c262a9e
   "README.md": 21a734f4fa32ec6ef72589694b05c27039ce67ed77a0ae584f2da868b8a55bac
   "packages/docstamp-plugin-asciidoc/README.md": fea5190af8a079b41f8c403d95272bb3bacf05006ee68eefa147337626a9dc96
   "packages/docstamp-plugin-asciidoc/SPEC.md": fea5190af8a079b41f8c403d95272bb3bacf05006ee68eefa147337626a9dc96
