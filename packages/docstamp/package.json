@@ -1,6 +1,6 @@
 {
   "name": "docstamp",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Deterministic snapshot gate for hidden links between files",
   "license": "MIT",
   "author": {
