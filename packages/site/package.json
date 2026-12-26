@@ -4,6 +4,6 @@
   "type": "module",
   "description": "The documentation site of docstamp, built with VitePress and published on GitHub Pages.",
   "devDependencies": {
-    "vitepress": "1.6.4"
+    "vitepress": "2.0.0-alpha.21"
   }
 }

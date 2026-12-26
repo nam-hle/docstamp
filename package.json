@@ -14,7 +14,7 @@
   "engines": {
     "node": ">=24.0.0"
   },
-  "packageManager": "pnpm@12.5.1",
+  "packageManager": "pnpm@12.31.0",
   "devDependencies": {
     "@types/node": "^24.19.5",
     "knip": "^6.57.0",
