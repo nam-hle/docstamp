@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.2.0](https://github.com/nam-hle/docstamp/compare/docstamp-plugin-markdown-v0.1.0...docstamp-plugin-markdown-v0.2.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* stamp one section of a doc through a Part Key ([#186](https://github.com/nam-hle/docstamp/issues/186))
+
+### Features
+
+* show an object-form selected dependency as its Shorthand in text reports ([#191](https://github.com/nam-hle/docstamp/issues/191)) ([83db7f2](https://github.com/nam-hle/docstamp/commit/83db7f217d0f1886c71ae36fe211f1caf4ca458a))
+* stamp one section of a doc through a Part Key ([#186](https://github.com/nam-hle/docstamp/issues/186)) ([13a524f](https://github.com/nam-hle/docstamp/commit/13a524fea585f23760e5a57d6e69988448ccf2fc))
+
+
+### Bug Fixes
+
+* **plugin-markdown:** read a `#` that a non-breaking space follows as text, not as a heading ([59ee91e](https://github.com/nam-hle/docstamp/commit/59ee91e7ec8022bb5c9efad3568dcd25e956d8c7))
+
+
+### Internal
+
+* Bump the npm group across 1 directory with 7 updates ([#159](https://github.com/nam-hle/docstamp/issues/159)) ([3877bed](https://github.com/nam-hle/docstamp/commit/3877bed19639967ef93a1a79e6ea84d59db21b98))
+* Bump the npm group across 1 directory with 9 updates ([59ee91e](https://github.com/nam-hle/docstamp/commit/59ee91e7ec8022bb5c9efad3568dcd25e956d8c7))
+
 ## 0.1.0 (2026-10-14)
 
 
