@@ -17,7 +17,7 @@
   "packageManager": "pnpm@12.31.0",
   "devDependencies": {
     "@types/node": "^24.19.5",
-    "knip": "^6.57.0",
+    "knip": "^6.58.0",
     "nadle": "^0.6.3",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
