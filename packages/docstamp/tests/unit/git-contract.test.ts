@@ -251,3 +251,19 @@ describe.skipIf(process.platform === 'win32')('Git contract: the file mode', () 
     expect(built.memory.isWhitespaceOnly('HEAD', 'run.sh')).toBe(false);
   });
 });
+
+describe('Git contract: a changed binary file marked binary in .gitattributes', () => {
+  const built = pair();
+  for (const op of [
+    { write: '.gitattributes', content: '*.png binary\n' },
+    { write: 'docs/shot.png', content: '\x89PNG\r\n\x1a\n\0first' },
+    { commit: 'base', at: T0 },
+    { write: 'docs/shot.png', content: '\x89PNG\r\n\x1a\n\0second, other content' },
+  ] satisfies Op[]) {
+    built.apply(op);
+  }
+  it('is not reported as whitespace only', () => {
+    expect(built.real.isWhitespaceOnly('HEAD', 'docs/shot.png')).toBe(false);
+    expect(built.memory.isWhitespaceOnly('HEAD', 'docs/shot.png')).toBe(false);
+  });
+});
