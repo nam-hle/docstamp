@@ -184,10 +184,10 @@ Hash *entry*; for every other Result `[[Changes]]` is *unknown*.
 6. Set `[[Via]]` of each Change to the patterns of `result.[[Dependencies]]` that have no Negation
    and satisfy `PatternMatches(pattern, path)`, in declaration order (as §13.8 step 4.2 does).
 7. Set `[[WhitespaceOnly]]` of each Change: true iff its status is `modified`,
-   `git --literal-pathspecs diff --ignore-all-space --ignore-blank-lines --quiet <C> -- <path>`,
-   run in Root as step 1 does, exits with status 0, and `git --literal-pathspecs diff --raw
-   --no-renames <C> -- <path>` shows no change of file mode; false for any other status, any other
-   exit status and any failure.
+   `git --literal-pathspecs diff --ignore-all-space --ignore-blank-lines --numstat <C> -- <path>`,
+   run in Root as step 1 does, produces empty output, and `git --literal-pathspecs diff --raw
+   --no-renames <C> -- <path>` shows no change of file mode; false for any other status, any
+   non-empty output and any failure.
 8. Pair renamed files. Let *before* map each path to its object name in *C*, from
    `git ls-tree -r -z <C>` run in Root as step 1 does, for the entries of mode `100644` or
    `100755` only; and *after* map each path of an `added` Change that holds no LF to the object

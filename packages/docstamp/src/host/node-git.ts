@@ -107,7 +107,7 @@ export function nodeGit(root: string): Git {
     isWhitespaceOnly: (rev, path) => {
       const diff = (...options: string[]) => run([...LITERAL, 'diff', ...options, rev, '--', path]);
       try {
-        // `--quiet` exits 0 for paths marked `binary` in `.gitattributes` even when content differs;
+        // In some git versions, `--quiet` exits 0 for paths marked `binary` in `.gitattributes` even when content differs;
         // `--numstat` prints `-\t-\t<path>` for changed binary files and empty output for whitespace-only diffs.
         if (diff('--ignore-all-space', '--ignore-blank-lines', '--numstat').trim() !== '') {
           return false;
